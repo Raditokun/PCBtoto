@@ -1,0 +1,44 @@
+circuit "4-Bit Ripple Counter"
+board off
+
+part V1 voltage at 152 142 voltage=5
+part CLK1 clock at 152 272 frequency=1
+part GND1 ground at 235 416
+module Bit resistance=220
+  part U jk at 0 0
+  part R resistor at 0 88 resistance=$resistance
+  part D led at 0 151 color=green
+  wire U.q R.p1 color=amber
+  wire R.p2 D.anode color=green
+end
+use Bit B0 at 325 192
+use Bit B1 at 470 192
+use Bit B2 at 615 192
+use Bit B3 at 760 192
+wire V1.neg GND1.gnd color=blue
+wire CLK1.neg GND1.gnd color=blue
+wire CLK1.pos B0-U.clk color=purple
+wire B0-U.q B1-U.clk color=purple
+wire B1-U.q B2-U.clk color=purple
+wire B2-U.q B3-U.clk color=purple
+wire V1.pos B0-U.j color=red
+wire V1.pos B0-U.k color=red
+wire B0-D.cathode GND1.gnd color=blue
+probe "Q0" B0-U.q
+port output "Bit 0" B0-U.q
+wire V1.pos B1-U.j color=red
+wire V1.pos B1-U.k color=red
+wire B1-D.cathode GND1.gnd color=blue
+probe "Q1" B1-U.q
+port output "Bit 1" B1-U.q
+wire V1.pos B2-U.j color=red
+wire V1.pos B2-U.k color=red
+wire B2-D.cathode GND1.gnd color=blue
+probe "Q2" B2-U.q
+port output "Bit 2" B2-U.q
+wire V1.pos B3-U.j color=red
+wire V1.pos B3-U.k color=red
+wire B3-D.cathode GND1.gnd color=blue
+probe "Q3" B3-U.q
+port output "Bit 3" B3-U.q
+sim duration=16 step=0.05

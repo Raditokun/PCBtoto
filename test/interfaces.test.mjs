@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rmdir, unlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import test from 'node:test';
+import { fromTemplate, templates } from '../core/templates.mjs';
+
+test('localhost API validates, simulates and resolves proposals with revision checking',async t=>{
+  const data=await mkdtemp(join(tmpdir(),'ohmwork-api-'));
+  const saved=join(data,'workspace.json');
+  const server=spawn(process.execPath,['tools/server.mjs'],{env:{...process.env,PORT:'0',OHMWORK_DATA_DIR:data},stdio:['ignore','pipe','pipe']});
+  const exited=once(server,'exit');
+  t.after(async()=>{
+    server.kill();
+    await exited;
+    await unlink(saved).catch(error=>{if(error.code!=='ENOENT')throw error;});
+    await rmdir(data);
+  });
+  const url=await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('Test server did not start')),5000);
+    server.stdout.on('data',output=>{const match=output.toString().match(/http:\/\/127\.0\.0\.1:\d+/);if(match){clearTimeout(timer);resolve(match[0]);}});
+    server.once('error',error=>{clearTimeout(timer);reject(error);});
+    void exited.then(([code])=>{clearTimeout(timer);reject(new Error(`Test server exited (${code})`));});
+  });
+  const request=(path,method='GET',body)=>fetch(`${url}${path}`,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  assert.equal((await request('/')).status,200);
+  const first=await (await request('/api/workspace')).json();
+  assert.equal(first.project.name,'LED Blink Circuit');
+  const source=templates.rc.source;
+  assert.equal((await request('/api/validate','POST',{source})).status,200);
+  const sim=await (await request('/api/simulate','POST',{source,options:{mode:'ac',from:1,to:100,samples:3}})).json();
+  assert.equal(sim.frames.length,3);
+  assert.equal((await request('/api/proposal','POST',{source,title:'Stale',revision:'old'})).status,409);
+  const proposal=await request('/api/proposal','POST',{source,title:'Try a low-pass filter',revision:first.revision});
+  assert.equal(proposal.status,201);
+  const created=(await proposal.json()).proposal;
+  assert.equal(created.project.name,'RC Low-Pass Filter');
+  assert.ok(created.diff.parts.added.length);
+  assert.equal((await request('/api/proposal','DELETE',{id:'old',accept:true})).status,409);
+  const final=await (await request('/api/proposal','DELETE',{id:created.id,accept:true})).json();
+  assert.equal(final.proposal,null);
+  assert.equal(final.project.name,'RC Low-Pass Filter');
+  assert.notEqual(final.revision,first.revision);
+  assert.equal((await request('/api/workspace','PUT',{project:fromTemplate('blink'),revision:first.revision})).status,409);
+  assert.equal(JSON.parse(await readFile(saved,'utf8')).revision,final.revision);
+});
+
+test('MCP stdio exposes project tools and runs an offline analysis',async()=>{
+  const mcp=spawn(process.execPath,['tools/mcp.mjs'],{stdio:['pipe','pipe','pipe']});
+  const chunks=[];
+  mcp.stdout.on('data',chunk=>chunks.push(chunk));
+  const messages=[
+    {id:1,method:'initialize',params:{protocolVersion:'2025-06-18'}},
+    {method:'notifications/initialized'},
+    {id:2,method:'tools/list'},
+    {id:3,method:'tools/call',params:{name:'simulate_circuit',arguments:{source:templates.blink.source,duration:.05,step:.01}}}
+  ];
+  mcp.stdin.end(messages.map(message=>JSON.stringify({jsonrpc:'2.0',...message})).join('\n')+'\n');
+  const [code]=await once(mcp,'close');
+  assert.equal(code,0);
+  const [init,list,sim]=Buffer.concat(chunks).toString().trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(init.result.protocolVersion,'2025-06-18');
+  assert.ok(list.result.tools.some(tool=>tool.name==='propose_circuit'));
+  assert.equal(JSON.parse(sim.result.content[0].text).frames.length,6);
+});

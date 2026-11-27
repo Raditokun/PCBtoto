@@ -1,0 +1,18 @@
+circuit "LED Blink Circuit"
+board on
+
+# Components
+part P1 pulse at 228 266 voltage=5
+part R1 resistor at 380 198 resistance=220
+part D1 led at 503.5 210 color=red
+part S1 switch at 608 286
+
+# Connections
+wire P1.pos @D10 color=red via=266,220;317,220
+wire @D14 @E18 color=amber via=418,259;472,259
+wire @E19 @F23 color=green via=513,274;589,274
+wire @H25 @H6 color=blue via=627,351;266,351
+probe "LED forward voltage" D1.anode D1.cathode
+port output "LED drive" D1.anode
+
+sim duration=2 step=0.01

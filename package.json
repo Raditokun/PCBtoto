@@ -1,0 +1,14 @@
+{
+  "name": "ohmwork",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/server.mjs",
+    "dev": "node tools/server.mjs",
+    "circuit": "node tools/cli.mjs",
+    "mcp": "node tools/mcp.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

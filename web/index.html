@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14161c">
+  <title>Ohmwork — Circuit Studio</title>
+  <link rel="icon" href="/web/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" data-icon="brand"></span><span>Ohmwork<span class="brand-period">.</span></span></div>
+    <div class="top-divider"></div>
+    <button class="project-button" data-action="projects" title="Project menu"><span data-icon="folder"></span><span id="project-name">LED Blink Circuit</span><span data-icon="chevron"></span></button>
+    <span class="save-state" id="save-state"><span class="status-dot"></span> Saved locally</span>
+    <div class="top-spacer"></div>
+    <div class="top-history" aria-label="History"><button class="icon-btn" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" data-icon="undo"></button><button class="icon-btn" data-action="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-icon="redo"></button></div>
+    <div class="top-divider tools-divider"></div>
+    <button class="toolbar-button" data-action="export" title="Export options"><span data-icon="download"></span><span>Export</span><span class="small-icon" data-icon="chevron"></span></button>
+    <button class="run-button" data-action="run" id="run-button"><span data-icon="play"></span><span>Run simulation</span></button>
+  </header>
+
+  <div class="workspace">
+    <aside class="library sidebar" aria-label="Component library">
+      <div class="side-tabs" role="tablist" aria-label="Workspace sidebar">
+        <button class="side-tab active" data-action="library-tab" data-value="components" role="tab" aria-selected="true"><span data-icon="layers"></span>Components</button>
+        <button class="side-tab" data-action="library-tab" data-value="files" role="tab" aria-selected="false"><span data-icon="files"></span>Project</button>
+      </div>
+      <div id="component-library" class="library-pane">
+        <div class="library-controls">
+          <label class="search-field"><span data-icon="search"></span><input id="component-search" placeholder="Search components…" autocomplete="off" aria-label="Search components"><kbd>/</kbd></label>
+          <div class="library-filters"><button class="chip active" data-action="category" data-value="All">All</button><button class="chip" data-action="category" data-value="Passive">Passive</button><button class="chip" data-action="category" data-value="Logic">Logic</button><button class="chip more-filter" data-action="categories" title="More component categories" aria-label="More component categories" data-icon="dots"></button></div>
+        </div>
+        <div class="component-scroll" id="component-results"></div>
+        <div class="library-footer"><span id="library-count"></span><button class="subtle-icon" data-action="add-custom" title="Import a custom component model" aria-label="Import custom component"> <span data-icon="plus"></span></button></div>
+      </div>
+      <div id="project-files" class="library-pane" hidden></div>
+    </aside>
+
+    <main class="workbench">
+      <div class="mode-bar">
+        <nav class="view-tabs" aria-label="Circuit views">
+          <button class="view-tab active" data-action="mode" data-value="breadboard" aria-pressed="true"><span data-icon="breadboard"></span><span>Breadboard</span></button>
+          <button class="view-tab" data-action="mode" data-value="schematic" aria-pressed="false"><span data-icon="schematic"></span><span>Schematic</span></button>
+          <button class="view-tab" data-action="mode" data-value="pcb" aria-pressed="false"><span data-icon="pcb"></span><span>PCB Layout</span></button>
+        </nav>
+        <div class="canvas-actions" id="canvas-actions"></div>
+      </div>
+      <section class="canvas" id="canvas" aria-label="Circuit canvas">
+        <svg id="scene" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Circuit editor"></svg>
+        <div class="canvas-tools" id="canvas-tools" role="toolbar" aria-label="Canvas tools"></div>
+        <div class="canvas-label" id="canvas-label"></div>
+        <div class="canvas-instruction" id="canvas-instruction" hidden></div>
+        <div class="canvas-zoom" role="toolbar" aria-label="Zoom"><button data-action="zoom-out" aria-label="Zoom out" title="Zoom out" data-icon="minus"></button><button data-action="zoom-reset" id="zoom-value" title="Reset zoom">100%</button><button data-action="zoom-in" aria-label="Zoom in" title="Zoom in" data-icon="plus"></button><span></span><button data-action="fit" aria-label="Fit circuit" title="Fit circuit" data-icon="fit"></button></div>
+      </section>
+      <section class="dock" id="dock" aria-label="Code and simulation">
+        <div class="dock-head">
+          <div class="dock-tabs" role="tablist" aria-label="Code and simulation panels">
+            <button class="dock-tab active" data-action="dock-tab" data-value="code" role="tab" aria-selected="true"><span data-icon="code"></span>Circuit code</button>
+            <button class="dock-tab" data-action="dock-tab" data-value="scope" role="tab" aria-selected="false"><span data-icon="wave"></span>Oscilloscope</button>
+            <button class="dock-tab" data-action="dock-tab" data-value="console" role="tab" aria-selected="false"><span data-icon="terminal"></span>Console<span id="console-count" class="count-label" hidden></span></button>
+            <button class="dock-tab firmware-tab" data-action="dock-tab" data-value="firmware" role="tab" aria-selected="false"><span data-icon="chip"></span>Firmware</button>
+            <button class="dock-tab" data-action="dock-tab" data-value="serial" role="tab" aria-selected="false"><span data-icon="link"></span>Serial</button>
+          </div>
+          <div class="dock-actions"><button class="icon-btn" data-action="expand-dock" title="Expand panel" aria-label="Expand panel" data-icon="expand"></button><button class="icon-btn" data-action="collapse-dock" title="Collapse panel" aria-label="Collapse panel" data-icon="collapse"></button></div>
+        </div>
+        <div class="dock-body" id="dock-body">
+          <div class="editor-pane" id="editor-pane">
+            <div class="pane-header"><button class="file-tab" data-action="main-file" title="Circuit description"><span data-icon="filecode"></span><span id="code-filename">circuit.cdl</span></button><div class="firmware-files" id="firmware-files" hidden></div><span id="code-state" class="code-state">In sync</span><button class="text-btn" data-action="search-code" title="Find and replace" aria-label="Find and replace" data-icon="search"></button><button class="apply-btn" data-action="apply-code" id="apply-code" hidden>Apply code</button></div>
+            <div class="editor-search" id="editor-search" hidden><input id="code-find" placeholder="Find" aria-label="Find text"><input id="code-replace" placeholder="Replace" aria-label="Replace with"><button data-action="find-next">Next</button><button data-action="replace-all">Replace all</button></div>
+            <div class="code-scroll" id="code-scroll"><pre class="line-numbers" id="line-numbers" aria-hidden="true"></pre><div class="code-input-wrap"><pre class="highlight" id="code-highlight" aria-hidden="true"></pre><textarea id="code-input" aria-label="Circuit code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
+            <div id="code-error" class="code-error" role="alert" hidden></div>
+          </div>
+          <div class="scope-pane" id="scope-pane">
+            <div class="pane-header scope-header"><span class="preview-title"><span data-icon="wave"></span>Signal preview</span><select id="signal-select" aria-label="Signal to plot"></select></div>
+            <div class="chart-wrap" id="chart-wrap"></div>
+            <div id="scope-controls" class="scope-controls" hidden></div>
+          </div>
+          <div class="console-pane" id="console-pane" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="inspector sidebar" aria-label="Inspector">
+      <div class="side-tabs inspector-tabs" role="tablist" aria-label="Inspector panels">
+        <button class="side-tab active" data-action="inspector-tab" data-value="properties" role="tab" aria-selected="true"><span data-icon="sliders"></span>Inspector</button>
+        <button class="side-tab agent-tab" data-action="inspector-tab" data-value="agent" role="tab" aria-selected="false"><span data-icon="sparkles"></span>AI Agent<span id="agent-indicator" class="status-dot" hidden></span></button>
+      </div>
+      <div class="inspector-body" id="inspector-body"></div>
+    </aside>
+  </div>
+
+  <footer class="statusbar"><span class="status-brand"><span data-icon="circle-check"></span> Ohmwork Studio</span><span class="footer-divider"></span><span id="part-count"></span><span id="wire-count"></span><span id="net-count"></span><span class="status-spacer"></span><button id="check-status" data-action="checks"></button><span class="footer-divider"></span><button data-action="help" title="Keyboard shortcuts and help"><span data-icon="help"></span><span>Help</span></button></footer>
+  <div id="popover" class="popover" hidden></div>
+  <dialog class="dialog" id="dialog"><div id="dialog-content"></div></dialog>
+  <input type="file" id="import-input" accept=".json,.cdl,application/json,text/plain" hidden>
+  <div class="toast-region" id="toasts" aria-live="polite"></div>
+  <script type="module" src="/web/app.mjs"></script>
+</body>
+</html>
