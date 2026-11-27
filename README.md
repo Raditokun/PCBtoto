@@ -141,3 +141,5 @@ Before exporting the Gerber ZIP, the app checks routing completeness, trace and 
 | Extensions | Projects can import layout-only or two-pin resistive component definitions and use CDL modules. A general plugin runtime and third-party SPICE model imports are unimplemented. |
 
 Run `npm test` to check netlist round-trips, model behavior, numerical results, the ripple counter, and PCB export checks.
+#   P C B t o t o  
+ 
