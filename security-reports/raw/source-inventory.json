@@ -1,0 +1,202 @@
+{
+  "head": "9a43650dbc8f76604866110ccbad3777d0d33349",
+  "commits": "3",
+  "entries": [
+    {
+      "file": ".gitignore",
+      "sha256": "6b9798cbf9db2b53c00c4a9376d3eabed6e1a1de06f821dddfc880426621ed53"
+    },
+    {
+      "file": "README.md",
+      "sha256": "297debc514cdc3a409c11692c68a856c62579038617ae5b44b0208b215e8189d"
+    },
+    {
+      "file": "core/analog.mjs",
+      "sha256": "7ec3955d0509cd83171f592247fd97b9cafa977273c965933214efb8ed87f0e7"
+    },
+    {
+      "file": "core/catalog.mjs",
+      "sha256": "620098551e00f67c9a63f287491d71a3e1e3acf52ce52fd72ea32bd7a9d0a3f4"
+    },
+    {
+      "file": "core/copper.mjs",
+      "sha256": "418da8beb8f0a964f0c0221589d5640221ae6d21af59a3e511bbec44cfbfa7ec"
+    },
+    {
+      "file": "core/digital.mjs",
+      "sha256": "a8120a03895d08c6b25c897b14101e41223fefd6f2abe7ccccf704c3b1b26deb"
+    },
+    {
+      "file": "core/display-models.mjs",
+      "sha256": "b6463f04b0a0a4dc03b7fe6ce5d4039ce592b363d701a56ac34dac2286e9da7e"
+    },
+    {
+      "file": "core/erc.mjs",
+      "sha256": "d41588553c740d170ccb1291d413a833386bf680da52d38b0741d9da43b2a555"
+    },
+    {
+      "file": "core/exports.mjs",
+      "sha256": "d43fbe31279653c83d0583105b3adeeaa146130c7051a78b35d73f299e781670"
+    },
+    {
+      "file": "core/kicad.mjs",
+      "sha256": "a419379acf2f801abcb7c5c31600302a5fee1e6ed82dc9ed09687516f0f9e498"
+    },
+    {
+      "file": "core/layout.mjs",
+      "sha256": "7ebcefd69fd2ea112f203d5b7bc190b38c016575d98ecd2fa55f34d9196b0dbc"
+    },
+    {
+      "file": "core/pcb.mjs",
+      "sha256": "065722310279b20e79307b03d16bd67ea122dd899ccb79500e54dc723a7d7bc3"
+    },
+    {
+      "file": "core/physical.mjs",
+      "sha256": "14ed1085fc2b01e009a8438a80d50e1f76754b58c3ad9b87a3d442d1542c0cc5"
+    },
+    {
+      "file": "core/project.mjs",
+      "sha256": "71d9dc0dc1dbbe4aa2570c4b29deaf585cd4bd523f4a148c3bb1ffb98d678085"
+    },
+    {
+      "file": "core/prototyping.mjs",
+      "sha256": "f7c205189de760c858a26bc1f1cff6bd8478037b34d46478e16c18d81c151f77"
+    },
+    {
+      "file": "core/silkscreen.mjs",
+      "sha256": "04b7c88f07943ff48f5dd0bffafb4cd57576805d91fdbcf9e93fbfaf3290e0f5"
+    },
+    {
+      "file": "core/simulate.mjs",
+      "sha256": "04c0da179a246fba307e2b3590be3d93a848d96dc4c10d52c6460bf158207409"
+    },
+    {
+      "file": "core/spice-model.mjs",
+      "sha256": "7d880a9d505a50dbf086d10c1ca2067d51d9ecd965aa4f0ec29b6e83a9808730"
+    },
+    {
+      "file": "core/templates.mjs",
+      "sha256": "d6d2fe8fa9a88e63fe06d94a9525bcab08a79e4eeaab24b846cf22e85b43fcad"
+    },
+    {
+      "file": "docs/component-models.md",
+      "sha256": "ce1bc9e8b5593154bad04be1f77d7b1a48bdf267be78827d0c29523cbf342bb3"
+    },
+    {
+      "file": "docs/images/logic-timing.png",
+      "sha256": "41a033b1d54f93b06ebb371143e4cd61e4320fabf3318b5e8830d91aa8149211"
+    },
+    {
+      "file": "docs/images/pcb-routing.png",
+      "sha256": "0c6df427fbddcda0ce807702889287be565fba6579bb52db6d58f8d65cb3197d"
+    },
+    {
+      "file": "docs/images/studio.png",
+      "sha256": "72b050d1e2afc49914502a094620219bfc32aa2ed088d61d862291190e503e89"
+    },
+    {
+      "file": "examples/jk-ripple-counter.cdl",
+      "sha256": "6d49ebcfb29c211b0d0c602563857e4540e0290e909064921d14dd485126ab40"
+    },
+    {
+      "file": "examples/led-blink.cdl",
+      "sha256": "a66898e3d23a9ec01b13d5547ffcdc475c7ee30314cfbb19001c97967d9c1e8c"
+    },
+    {
+      "file": "examples/multi-board-logic.cdl",
+      "sha256": "18da8a70e17ea7bc5ba043c499c321f72c5deadf977f8bb7e30bbd5aa9f8d1ff"
+    },
+    {
+      "file": "examples/ne555-astable.cdl",
+      "sha256": "13a9d340fa3f2cf22e8bb32f5eba3a58819f14e2e07f99490ca915f872d742e6"
+    },
+    {
+      "file": "examples/rc-low-pass.cdl",
+      "sha256": "df2a6466a8fab21e11a0bbffad1019625325b76866c47290e7198220cce42265"
+    },
+    {
+      "file": "package.json",
+      "sha256": "c739c46f4d240b3bc81014ffb9bb3ecb98330b04d0ccbb186d7e8c195eea5bac"
+    },
+    {
+      "file": "test/core.test.mjs",
+      "sha256": "cbf6d6b89949f4c2bf3b65fd953d397c8f02e283d96696da1b8ee008d7521564"
+    },
+    {
+      "file": "test/devices.test.mjs",
+      "sha256": "d2a9cff73e7f23ee15d3af968970e5d94dac28c6d664b657616f2e20ad29998e"
+    },
+    {
+      "file": "test/interfaces.test.mjs",
+      "sha256": "096c20eea99316ada682029c4695866add93e46045ab6d902f5f6d17090a901f"
+    },
+    {
+      "file": "test/pcb.test.mjs",
+      "sha256": "20efbddd89bb08fbbaba56e0e292cf93ab496af4d6442ed655141e23af8d5b02"
+    },
+    {
+      "file": "test/prototyping.test.mjs",
+      "sha256": "c2f16fe1269599a5018f2315c036012dc501eced22244a964f2a6bc265f9bde4"
+    },
+    {
+      "file": "tools/cli.mjs",
+      "sha256": "d1e1c1af5bfa4bec6ec53c8afda41698717479b1edd4827d02f9d49b23f8057d"
+    },
+    {
+      "file": "tools/mcp.mjs",
+      "sha256": "3d17bd663b9d54db85ccd12ef221a90bd1f2028674858f84c35bac03bb879702"
+    },
+    {
+      "file": "tools/node-sim-worker.mjs",
+      "sha256": "98abf681cb78303888dd47d45586dcb25d7825377b22d950272e41bc4132f9e6"
+    },
+    {
+      "file": "tools/server.mjs",
+      "sha256": "ac177eaa5011c6c5225d82f7d5239cba0ee9298662cb0445b57286dfc7b03316"
+    },
+    {
+      "file": "web/app.mjs",
+      "sha256": "1410fd0b484bb6e69edfade24abc8fbacd6d2be02121d53485f8e2ae1ff3dcf2"
+    },
+    {
+      "file": "web/chart.mjs",
+      "sha256": "97026815aa95635fc942f7c6358918814b78eba929c42529b7fe0e22e9035eb0"
+    },
+    {
+      "file": "web/drawing.mjs",
+      "sha256": "7909a316f436caa5876b1e1fadb0ef72526c8647798f9af52a2573dc110b3775"
+    },
+    {
+      "file": "web/editor.mjs",
+      "sha256": "63e064e579d6d93b5f356b84b5079bd51a8eeea361be50ffbe2ff257ee7aed5b"
+    },
+    {
+      "file": "web/favicon.svg",
+      "sha256": "e285232c2f38ce806a201a5aa25d111201564654f2337660c8a4445131593605"
+    },
+    {
+      "file": "web/icons.mjs",
+      "sha256": "7d5d209278157dbf8a814c0d79a9b76f8cdfb6152a1e10045b9ea746e6efb102"
+    },
+    {
+      "file": "web/index.html",
+      "sha256": "e698345617e50ae098e043ac081d95463c908d3e010a177c80d0b6e38f47ef71"
+    },
+    {
+      "file": "web/panels.mjs",
+      "sha256": "eb03a30ed2a1551489ecfa5eb04e81956f3dd0a7b3e3bdf9e5940cf09218d856"
+    },
+    {
+      "file": "web/serial.mjs",
+      "sha256": "b3735bfdf1a8ef7d1aa917079ee4b3ff05e2740a3a090b45796c10c1b497ebdd"
+    },
+    {
+      "file": "web/sim-worker.mjs",
+      "sha256": "437fd43ac93581b82b47410c5348cc25f06465f18c29ffa15cf06ffef2dcc478"
+    },
+    {
+      "file": "web/styles.css",
+      "sha256": "ed5a5da2987cee9a4909513c8de97f6956d78f63c153b74819e30c8fb502c8d5"
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 import { buildNets, definition, validateProject } from './project.mjs';
 
-const cell = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
+function cell(value) {
+  let text = String(value ?? '');
+  if (typeof value === 'string' && (/^[\t\r\n]/.test(text) || /^[\s\u0000-\u001f\u007f-\u009f]*[=+\-@＝＋－＠]/u.test(text))) {
+    text = `'${text}`;
+  }
+  return `"${text.replaceAll('"', '""')}"`;
+}
 const csv = rows => `${rows.map(row => row.map(cell).join(',')).join('\n')}\n`;
 
 export function bom(input) {
@@ -31,10 +37,16 @@ export function spice(input) {
   const models = new Map();
   const mapping = Object.fromEntries(project.parts.map(part => [part.id, part.id.replaceAll('-', '_')]));
   for (const part of project.parts) {
-    const { type, props: p } = part;
+    const model=definition(project,part.type);
+    const type=model.primitive??part.type,p=part.props;
     const id = mapping[part.id];
     const nodes = (...pins) => pins.map(pin => { const n = pinNet.get(`${part.id}.${pin}`).index; return n === 0 ? '0' : `N${n}`; }).join(' ');
-    if (type === 'resistor') rows.push(`R_${id} ${nodes('p1','p2')} ${p.resistance}`);
+    if(model.analog?.spice) {
+      const device=model.analog.spice;
+      const isDiode=device.type==='D';
+      rows.push(`${isDiode?'D':'Q'}_${id} ${isDiode?nodes('anode','cathode'):nodes('c','b','e')} MODEL_${id}`);
+      models.set(id,`.model MODEL_${id} ${device.type}(IS=${device.is} N=${device.n}${isDiode?` RS=${device.rs}`:` BF=${p.gain}`})`);
+    } else if (type === 'resistor') rows.push(`R_${id} ${nodes('p1','p2')} ${p.resistance}`);
     else if (type === 'capacitor') rows.push(`C_${id} ${nodes('p1','p2')} ${p.capacitance}u`);
     else if (type === 'inductor') rows.push(`L_${id} ${nodes('p1','p2')} ${p.inductance}m`);
     else if (type === 'potentiometer') rows.push(`R_${id}_A ${nodes('a','w')} ${Math.max(0.01, p.resistance * p.position)}`, `R_${id}_B ${nodes('w','b')} ${Math.max(0.01, p.resistance * (1 - p.position))}`);
@@ -61,7 +73,7 @@ export function projectDiff(base, next) {
     const after = new Map(b.map(item => [item.id, item]));
     return { added: b.filter(item => !prior.has(item.id)), removed: a.filter(item => !after.has(item.id)), changed: b.filter(item => prior.has(item.id) && JSON.stringify(prior.get(item.id)) !== JSON.stringify(item)) };
   }
-  return { parts: diff(base.parts, next.parts), wires: diff(base.wires, next.wires), settings: ['name','board','probes','ports','simulation','schematic','pcb','files','custom'].filter(key => JSON.stringify(base[key]) !== JSON.stringify(next[key])) };
+  return { parts: diff(base.parts, next.parts), wires: diff(base.wires, next.wires), settings: ['name','board','boards','junctions','labels','groups','probes','ports','simulation','assertions','stimuli','schematic','pcb','files','custom'].filter(key => JSON.stringify(base[key]) !== JSON.stringify(next[key])) };
 }
 
 const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {

@@ -1,0 +1,3 @@
+The private owner link paired the existing tab and the app cleared the URL fragment.
+The project worker applied a valid CDL edit.
+The paired browser published the edited project and the isolated server persisted it.

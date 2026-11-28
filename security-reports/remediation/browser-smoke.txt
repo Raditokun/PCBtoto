@@ -1,0 +1,3 @@
+The plain editor address loaded without a workspace credential.
+The Agent panel directed the owner to the private launch link.
+The project worker parsed and applied valid CDL through the editable code panel.

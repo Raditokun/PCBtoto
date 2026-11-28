@@ -6,6 +6,20 @@ import { buildNets, copy, parseCDL, readProject, toCDL, validateProject } from '
 import { simulate, truthTable } from '../core/simulate.mjs';
 import { fromTemplate } from '../core/templates.mjs';
 
+test('CDL tracks cumulative work within a single source size limit',()=>{
+  const source='circuit "Many parameter declarations"\n'+'param ohms=330\n'.repeat(20000);
+  assert.throws(()=>parseCDL(source),/exceeds the instruction budget/);
+});
+
+test('BOM encodes free-form spreadsheet text and preserves signed simulation numbers',()=>{
+  const project=fromTemplate('blink');
+  project.pcb.placement.R1={x:14,y:15,footprint:'  +5V layout',
+    pads:[{x:-3,y:0,diameter:1.7,drill:.8},{x:3,y:0,diameter:1.7,drill:.8}]};
+  assert.ok(bom(project).includes(`"'  +5V layout"`));
+  const results=resultsCSV({mode:'transient',frames:[{time:0,nets:{N1:-2},components:{}}]});
+  assert.ok(results.includes('"-2"'));
+});
+
 const closeTo = (value, expected, tolerance) => assert.ok(Math.abs(value-expected)<tolerance,`${value} is within ${tolerance} of ${expected}`);
 
 test('breadboard contacts and jumpers preserve the LED netlist through CDL and JSON exports',()=>{
@@ -94,7 +108,7 @@ test('ERC and model diagnostics flag shorts, overloaded LEDs and layout-only com
   project.parts.find(part=>part.id==='R1').props.resistance=10;
   assert.ok(simulate(project).warnings.some(item=>item.message.includes('exceeds its 20 mA')));
   project.wires.push({id:'W5',a:'P1.pos',b:'P1.neg',color:'red',points:[]});
-  project.parts.push({id:'U1',type:'timer',x:0,y:0,props:{}});
+  project.parts.push({id:'U1',type:'arduino',x:0,y:0,props:{}});
   const notes=simulate(project).warnings;
   assert.ok(notes.some(item=>item.level==='error'&&item.message.includes('shorted')));
   assert.ok(notes.some(item=>item.message.includes('layout-only')));

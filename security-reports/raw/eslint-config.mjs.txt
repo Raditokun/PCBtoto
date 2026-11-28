@@ -1,0 +1,7 @@
+import security from 'eslint-plugin-security'
+export default [{
+  files: ['**/*.mjs', '**/*.js', '**/*.cjs'],
+  linterOptions: { noInlineConfig: true },
+  plugins: { security },
+  rules: { ...security.configs.recommended.rules }
+}]

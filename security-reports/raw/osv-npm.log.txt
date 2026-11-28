@@ -1,0 +1,4 @@
+Starting filesystem walk for root: C:\
+Scanned C:\Users\user\AppData\Local\Temp\ohmwork-security-audit-466abce9-e451-4189-970e-2032be81486f\npm-audit\package-lock.json file and found 0 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 2.1805ms elapsed, 2.1805ms wall time
+No package sources found, --help for usage information.

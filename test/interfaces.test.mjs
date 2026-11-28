@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdtemp, readFile, rmdir, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
 import test from 'node:test';
+import { promisify } from 'node:util';
 import { fromTemplate, templates } from '../core/templates.mjs';
 
-test('localhost API validates, simulates and resolves proposals with revision checking',async t=>{
+test('localhost API authenticates workspace access and keeps proposal resolution owner-only',async t=>{
   const data=await mkdtemp(join(tmpdir(),'ohmwork-api-'));
   const saved=join(data,'workspace.json');
-  const server=spawn(process.execPath,['tools/server.mjs'],{env:{...process.env,PORT:'0',OHMWORK_DATA_DIR:data},stdio:['ignore','pipe','pipe']});
+  const owner=randomBytes(32).toString('hex'),agent=randomBytes(32).toString('hex');
+  const server=spawn(process.execPath,['tools/server.mjs'],{env:{...process.env,PORT:'0',OHMWORK_DATA_DIR:data,OHMWORK_OWNER_TOKEN:owner,OHMWORK_AGENT_TOKEN:agent},stdio:['ignore','pipe','pipe']});
   const exited=once(server,'exit');
   t.after(async()=>{
     server.kill();
@@ -24,20 +27,38 @@ test('localhost API validates, simulates and resolves proposals with revision ch
     server.once('error',error=>{clearTimeout(timer);reject(error);});
     void exited.then(([code])=>{clearTimeout(timer);reject(new Error(`Test server exited (${code})`));});
   });
-  const request=(path,method='GET',body)=>fetch(`${url}${path}`,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
-  assert.equal((await request('/')).status,200);
+  const request=(path,method='GET',body,token=owner)=>fetch(`${url}${path}`,{method,
+    headers:{...(token?{Authorization:`Bearer ${token}`}:{}),...(body?{'Content-Type':'application/json'}:{})},
+    body:body?JSON.stringify(body):undefined});
+  assert.equal((await request('/','GET',undefined,null)).status,200);
+  assert.equal((await request('/api/catalog','GET',undefined,null)).status,200);
+  assert.equal((await request('/api/workspace','GET',undefined,null)).status,401);
+  assert.equal((await request('/api/proposal','GET',undefined,null)).status,401);
   const first=await (await request('/api/workspace')).json();
   assert.equal(first.project.name,'LED Blink Circuit');
   const source=templates.rc.source;
-  assert.equal((await request('/api/validate','POST',{source})).status,200);
-  const sim=await (await request('/api/simulate','POST',{source,options:{mode:'ac',from:1,to:100,samples:3}})).json();
+  assert.equal((await request('/api/validate','POST',{source},agent)).status,200);
+  const sim=await (await request('/api/simulate','POST',{source,options:{mode:'ac',from:1,to:100,samples:3}},agent)).json();
   assert.equal(sim.frames.length,3);
+  const kicad=await (await request('/api/export','POST',{source,format:'kicad'},agent)).json();
+  assert.match(kicad.content,/^\(kicad_pcb/);
+  const cli=await promisify(execFile)(process.execPath,['tools/cli.mjs','workspace','--url',url],{env:{...process.env,OHMWORK_TOKEN:agent}});
+  assert.equal(JSON.parse(cli.stdout).revision,first.revision);
+  const mcp=spawn(process.execPath,['tools/mcp.mjs'],{env:{...process.env,OHMWORK_URL:url,OHMWORK_TOKEN:agent},stdio:['pipe','pipe','pipe']});
+  const mcpOutput=[];
+  mcp.stdout.on('data',chunk=>mcpOutput.push(chunk));
+  mcp.stdin.end(JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'read_workspace'}})+'\n');
+  assert.equal((await once(mcp,'close'))[0],0);
+  const mcpReply=JSON.parse(Buffer.concat(mcpOutput).toString());
+  assert.equal(JSON.parse(mcpReply.result.content[0].text).revision,first.revision);
   assert.equal((await request('/api/proposal','POST',{source,title:'Stale',revision:'old'})).status,409);
-  const proposal=await request('/api/proposal','POST',{source,title:'Try a low-pass filter',revision:first.revision});
+  const proposal=await request('/api/proposal','POST',{source,title:'Try a low-pass filter',revision:first.revision},agent);
   assert.equal(proposal.status,201);
   const created=(await proposal.json()).proposal;
   assert.equal(created.project.name,'RC Low-Pass Filter');
   assert.ok(created.diff.parts.added.length);
+  assert.equal((await request('/api/workspace','PUT',{project:fromTemplate('rc'),revision:first.revision},agent)).status,403);
+  assert.equal((await request('/api/proposal','DELETE',{id:created.id,accept:true},agent)).status,403);
   assert.equal((await request('/api/proposal','DELETE',{id:'old',accept:true})).status,409);
   const final=await (await request('/api/proposal','DELETE',{id:created.id,accept:true})).json();
   assert.equal(final.proposal,null);

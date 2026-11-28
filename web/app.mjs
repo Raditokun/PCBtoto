@@ -1,8 +1,12 @@
 import { catalog, categories, wireColors } from '../core/catalog.mjs';
-import { addPart, buildNets, copy, definition, emptyProject, newWire, parseCDL, readProject, removePart, snapComponent, toCDL, validateProject } from '../core/project.mjs';
+import { addPart, buildNets, copy, definition, emptyProject, endpointPoint, engineeringValue, movePrototypingBoard, newWire, parseCDL, readProject, removeEndpoints, removePart, snapComponent, toCDL, validateProject } from '../core/project.mjs';
+import { addPrototypingBoard, boardIndex, boardPoint, boardTypes } from '../core/prototyping.mjs';
+import { connectedPlacement, routeCircuitWire } from '../core/layout.mjs';
+import { importSpiceModel } from '../core/spice-model.mjs';
 import { fromTemplate, templates } from '../core/templates.mjs';
 import { electricalChecks, simulate, truthTable } from '../core/simulate.mjs';
-import { addTrace, autoRoute, drc, gerbers, pcbGeometry } from '../core/pcb.mjs';
+import { addTrace, autoRoute, drc, gerbers, pcbGeometry, routeVia } from '../core/pcb.mjs';
+import { fromKiCad, toKiCad } from '../core/kicad.mjs';
 import { bom, projectDiff, resultsCSV, spice, zipFiles } from '../core/exports.mjs';
 import { availableSignals, chart } from './chart.mjs';
 import { draw, esc, pcbViewport, wirePreviewPath } from './drawing.mjs';
@@ -12,6 +16,21 @@ import { action, byId, consolePanel, filesPanel, inspectorPanel, libraryPanel, n
 import { createSerialMonitor } from './serial.mjs';
 
 const storageKey = 'ohmwork.project-library.v1';
+const workspaceTokenKey = 'ohmwork.workspace-access';
+let workspaceToken = '';
+try { workspaceToken = sessionStorage.getItem(workspaceTokenKey) ?? ''; }
+catch { /* Workspace access can remain in memory if browser storage is unavailable. */ }
+
+function readPrivateLink() {
+  const token = new URLSearchParams(location.hash.slice(1)).get('access');
+  if (token === null) return false;
+  window.history.replaceState(null,'',location.pathname+location.search);
+  if (!/^[a-f\d]{64}$/i.test(token)) return false;
+  workspaceToken = token;
+  try { sessionStorage.setItem(workspaceTokenKey,token); } catch { /* Storage can be disabled. */ }
+  return true;
+}
+readPrivateLink();
 const scene = byId('scene');
 const canvas = byId('canvas');
 const dialog = byId('dialog');
@@ -38,16 +57,19 @@ const record = library.records[library.active];
 const state = {
   project: record.project, source: record.source ?? toCDL(record.project), draft: record.draft ?? null, draftStale: false, codeError: '', file: 'circuit.cdl',
   selection: record.project.parts.find(part=>part.id==='R1') ? {kind:'part',id:'R1'} : null,
+  selectedParts:[], highlight:'', boardPlacement:'', wireStyle:'jumper',
   mode:'breadboard', libTab:'components', inspectorTab:'properties', dockTab:'code', dockSize:'normal', category:'All', search:'',
   tool:'select', wireColor:'green', wireStart:'', bends:[], pointer:null, snap:true, grid:true, labels:true, zoom:1, pan:{x:0,y:0}, transform:{x:0,y:0,scale:1},
   pcb3d:false, pcbLayer:'front', orbit:-29, drag:null, positions:null,
-  analysis:'transient', sweep:{from:10,to:100000,samples:100}, simulation:null, requested:0, pending:false, speed:1, cursor:0, transport:'stopped', signal:'probes|LED forward voltage', simError:'', logs:[],
-  agentOnline:false, proposal:null, localProposal:null, revision:null
+  analysis:'transient', sweep:{from:10,to:100000,samples:100}, simulation:null, requested:0, pending:false, speed:1, cursor:0, transport:'stopped', signal:'probes|LED forward voltage', simError:'', logs:[], live:null, heldButtons:new Set(),
+  agentOnline:false, agentPaired:Boolean(workspaceToken), proposal:null, localProposal:null, revision:null
 };
 let topology = buildNets(state.project);
 let validation = electricalChecks(state.project, topology);
 const history = { undo:[], redo:[] };
 let codeTimer;
+let pendingDraft;
+let pendingImport;
 let firmwareTimer;
 let firmwareDraft;
 let spacePan = false;
@@ -81,6 +103,7 @@ const snapshot = () => ({ project:state.project, source:state.source });
 
 function setProject(next, { source, preserveDraft = false, undoable = true, continuePlayback = false } = {}) {
   const normalized = validateProject(next);
+  pendingDraft?.abort();
   const code = source ?? toCDL(normalized);
   const libraryChanged = JSON.stringify(normalized.custom) !== JSON.stringify(state.project.custom);
   const changed = JSON.stringify(normalized) !== JSON.stringify(state.project) || code !== state.source;
@@ -95,6 +118,8 @@ function setProject(next, { source, preserveDraft = false, undoable = true, cont
   else { state.draft = null; state.draftStale = false; state.codeError = ''; }
   if (state.selection?.kind === 'part' && !partSelected()) state.selection = null;
   if (state.selection?.kind === 'wire' && !normalized.wires.some(wire=>wire.id===state.selection.id)) state.selection = null;
+  if (state.selection?.kind === 'board' && !normalized.boards.some(board=>board.id===state.selection.id)) state.selection=null;
+  state.selectedParts=state.selectedParts.filter(id=>normalized.parts.some(part=>part.id===id));
   if (state.file !== 'circuit.cdl' && !Object.hasOwn(normalized.files,state.file)) { state.file = 'circuit.cdl'; if (state.dockTab==='firmware') state.dockTab = 'code'; }
   topology = buildNets(normalized);
   validation = electricalChecks(normalized,topology);
@@ -126,7 +151,7 @@ function openProject(key, project, source) {
   if (project) library.records[key] = {project,source:source ?? toCDL(project),draft:null,edited:now()};
   const item = library.records[key];
   library.active = key;
-  Object.assign(state,{selection:null,file:'circuit.cdl',mode:'breadboard',dockTab:'code',draft:null,codeError:'',wireStart:'',bends:[],drag:null,zoom:1,pan:{x:0,y:0},signal:'',analysis:'transient'});
+  Object.assign(state,{selection:null,selectedParts:[],highlight:'',file:'circuit.cdl',mode:'breadboard',dockTab:'code',draft:null,codeError:'',wireStart:'',bends:[],drag:null,zoom:1,pan:{x:0,y:0},signal:'',analysis:'transient'});
   history.undo.length = history.redo.length = 0;
   setProject(item.project,{source:item.source,undoable:false});
   if (item.draft !== null && item.draft !== undefined) { state.draft = item.draft; state.draftStale = true; persist(); renderEditor(); }
@@ -150,6 +175,7 @@ const editor = makeEditor(text => {
     return;
   }
   state.draft = text === state.source ? null : text;
+  pendingDraft?.abort();
   if (state.draft === null) { state.codeError=''; state.draftStale=false; }
   clearTimeout(codeTimer);
   renderEditor();
@@ -159,21 +185,49 @@ const editor = makeEditor(text => {
   if (language !== 'cdl') return language==='python' ? ['def','from','import','machine','Pin','print','sleep','while'] : ['digitalWrite','digitalRead','delay','pinMode','Serial','void','setup','loop'];
   if (/^\s*wire\s/.test(head)) return [...topology.pinNet.keys()].sort();
   if (/^\s*part\s+\S+\s/.test(head)) return Object.keys({...catalog,...state.project.custom});
-  return ['circuit','board','part','wire','probe','port','sim','module','use','param','end'];
+  return ['circuit','board','breadboard','part','wire','junction','net','group','probe','port','sim','stimulus','assert','module','use','param','end'];
 });
 
-function applyCode(explicit) {
+async function readSourceInWorker({source,kicadName,cdlOnly},signal) {
+  signal.throwIfAborted();
+  if (typeof Worker !== 'function') return cdlOnly?parseCDL(source):kicadName===undefined?readProject(source):fromKiCad(source,kicadName);
+  return new Promise((resolve,reject)=>{
+    const parser = new Worker('/web/project-worker.mjs',{type:'module'});
+    function finish(error,project) {
+      clearTimeout(timer);
+      signal.removeEventListener('abort',abort);
+      parser.terminate();
+      if (error) reject(error);
+      else resolve(project);
+    }
+    const abort = () => finish(signal.reason);
+    const timer = setTimeout(()=>finish(new Error('Project parsing timed out')),5000);
+    signal.addEventListener('abort',abort,{once:true});
+    parser.onmessage = ({data}) => finish(data.error?new Error(data.error):null,data.project);
+    parser.onerror = () => finish(new Error('Unable to run the project parser'));
+    parser.postMessage({source,kicadName,cdlOnly});
+  });
+}
+
+async function applyCode(explicit) {
   clearTimeout(codeTimer);
   if (state.draft === null) return;
+  pendingDraft?.abort();
+  const controller = new AbortController();
+  pendingDraft = controller;
+  const source = state.draft;
   try {
-    const source = state.draft;
-    setProject(parseCDL(source),{source});
+    const project = await readSourceInWorker({source,cdlOnly:true},controller.signal);
+    if (controller.signal.aborted) return;
+    pendingDraft = null;
+    setProject(project,{source});
     if (explicit) toast('Circuit code applied');
   } catch (error) {
+    if (controller.signal.aborted) return;
     state.codeError = error.message;
     renderEditor();
     if (explicit) errorToast(error);
-  }
+  } finally { if (pendingDraft === controller) pendingDraft = null; }
 }
 
 function flushFirmware() {
@@ -205,19 +259,29 @@ const worker = typeof Worker === 'function' ? new Worker('/web/sim-worker.mjs',{
 if (worker) worker.addEventListener('message',({data})=>receiveSimulation(data));
 
 function requestSimulation(continuePlayback=false) {
-  const resume=continuePlayback&&state.transport==='running' ? state.cursor : null;
+  if(continuePlayback&&state.live) { refreshLiveInputs(); return; }
   stopTransport();
-  if(resume!==null){state.transport='queued';state.cursor=resume;}
   state.pending = true;
   state.simulation = null;
   state.simError = '';
-  const data = { id:++state.requested, project:state.project, options:{mode:state.analysis,...(state.analysis==='ac'?state.sweep:{})} };
-  if (worker) worker.postMessage(data);
-  else setTimeout(()=>{ try { receiveSimulation({id:data.id,result:simulate(data.project,data.options)}); } catch(e) {receiveSimulation({id:data.id,error:e.message});} },0);
+  dispatchSimulation({id:++state.requested,project:simulationProject(),options:{mode:state.analysis,...(state.analysis==='ac'?state.sweep:{})}});
 }
 
-function receiveSimulation({id,result,error}) {
+function simulationProject() {
+  if(!state.heldButtons.size)return state.project;
+  const project=copy(state.project);
+  for(const part of project.parts)if(state.heldButtons.has(part.id))part.props.closed=true;
+  return project;
+}
+
+function dispatchSimulation(data) {
+  if (worker) worker.postMessage(data);
+  else setTimeout(()=>{ try { receiveSimulation({...data,result:simulate(data.project,data.options)}); } catch(e) {receiveSimulation({...data,error:e.message});} },0);
+}
+
+function receiveSimulation({id,type,result,error}) {
   if (id !== state.requested) return;
+  if(type==='live') { receiveLive(result,error); return; }
   state.pending = false;
   state.simulation = result ?? null;
   state.simError = error ?? '';
@@ -238,6 +302,7 @@ function stopTransport() {
   animation = undefined;
   state.transport = 'stopped';
   state.cursor = 0;
+  state.live=null;
   lastGlow = '';
 }
 
@@ -254,13 +319,61 @@ function runTransport() {
     render();
     return;
   }
-  if (state.cursor >= state.simulation.frames.length-1) state.cursor = 0;
+  if(!state.live) {
+    state.live={checkpoints:[],busy:false};
+    state.cursor=0;
+    queueLive();
+  }
   state.transport = 'running';
   playbackStart = performance.now() - (currentFrame()?.time ?? 0)*1000/state.speed;
   lastPaint = 0;
   renderTransport();
   renderFrame(true);
   animation = requestAnimationFrame(tick);
+}
+
+function queueLive(continuation=state.live?.checkpoints.at(-1)) {
+  const live=state.live;
+  if(!live||live.busy)return;
+  live.busy=true;
+  const {step}=state.project.simulation;
+  const duration=step*Math.max(1,Math.min(30,Math.ceil(.28/step)));
+  dispatchSimulation({id:++state.requested,type:'live',project:simulationProject(),options:{mode:'transient',duration,step,trackState:true,continuation}});
+}
+
+function refreshLiveInputs() {
+  if(!state.live)return;
+  const live=state.live;
+  const checkpoint=live.checkpoints[state.cursor]??live.fork;
+  if(checkpoint){
+    live.checkpoints.length=state.cursor;
+    state.simulation.frames.length=state.cursor;
+    state.simulation.digitalEvents=(state.simulation.digitalEvents??[]).filter(event=>event.time<checkpoint.time);
+  }
+  live.fork=checkpoint;
+  live.busy=false;
+  queueLive(checkpoint);
+}
+
+function receiveLive(result,error) {
+  const live=state.live;
+  if(!live)return;
+  live.busy=false;
+  if(error){state.simError=error;pauseTransport();errorToast(error);return;}
+  const {checkpoints,...output}=result;
+  live.fork=null;
+  const prior=live.checkpoints.length?state.simulation.frames:[];
+  const first=prior.at(-1)?.time===output.frames[0]?.time?1:0;
+  const frames=prior.concat(output.frames.slice(first));
+  live.checkpoints=live.checkpoints.concat(checkpoints.slice(first));
+  const limit=Math.max(200,Math.min(1500,Math.ceil(state.project.simulation.duration/output.step)+1));
+  const discard=Math.max(0,frames.length-limit);
+  if(discard){frames.splice(0,discard);live.checkpoints.splice(0,discard);state.cursor=Math.max(0,state.cursor-discard);}
+  const events=prior.length?(state.simulation.digitalEvents??[]).concat(output.digitalEvents??[]):output.digitalEvents??[];
+  state.simulation={...output,frames,digitalEvents:events.filter(event=>event.time>=frames[0].time),duration:frames.at(-1).time-frames[0].time};
+  state.cursor=Math.min(state.cursor,frames.length-1);
+  renderFrame(true);
+  renderChecks();renderConsole();
 }
 
 function pauseTransport() {
@@ -274,14 +387,25 @@ function pauseTransport() {
 function tick(timestamp) {
   if (state.transport !== 'running' || !state.simulation) return;
   const elapsed = (timestamp-playbackStart)*state.speed/1000;
-  state.cursor = Math.max(0,Math.min(state.simulation.frames.length-1,Math.floor(elapsed/state.simulation.step)));
+  const frames=state.simulation.frames;
+  if(state.live?.checkpoints.length) {
+    const start=frames[0]?.time??0,end=frames.at(-1)?.time??start;
+    state.cursor = Math.max(0,Math.min(frames.length-1,Math.floor((elapsed-start)/state.simulation.step+1e-7)));
+    if(end-elapsed < Math.min(.18,Math.max(state.simulation.step,.1))*state.speed)queueLive();
+    if(elapsed>end)playbackStart=timestamp-end*1000/state.speed;
+  }
   if (timestamp - lastPaint > 60) { lastPaint = timestamp; renderFrame(); }
-  if (elapsed >= state.simulation.duration) { pauseTransport(); return; }
   animation = requestAnimationFrame(tick);
 }
 
 function renderFrame(force=false) {
-  const nextGlow = state.transport === 'stopped' ? '' : state.project.parts.filter(part=>part.type==='led' && (currentFrame()?.components?.[part.id]?.current ?? 0)>.001).map(part=>part.id).join(' ');
+  const nextGlow = state.transport === 'stopped' ? '' : state.project.parts.map(part=>{
+    const model=definition(state.project,part.type), reading=currentFrame()?.components?.[part.id];
+    if((model.primitive??part.type)==='led' && (reading?.current??0)>.001)return part.id;
+    if(reading?.segments)return `${part.id}:${Object.keys(reading.segments).filter(segment=>reading.segments[segment]>.0005).join('')}`;
+    if(reading?.display)return `${part.id}:${reading.display.on}:${reading.display.invert??false}:${reading.display.lines?.join('')??reading.display.pixels}`;
+    return '';
+  }).filter(Boolean).join(' ');
   if (force || nextGlow !== lastGlow) { lastGlow=nextGlow; renderCanvas(); }
   renderScope();
   renderMeasurements();
@@ -290,6 +414,7 @@ function renderFrame(force=false) {
 function renderMeasurements() {
   const part = partSelected(), element = byId('measurement-values');
   if (part && element) element.innerHTML = readings(part,currentFrame(),state.simulation,state.transport);
+  if(part)for(const pin of document.querySelectorAll('[data-logic]'))pin.textContent=currentFrame()?.components?.[part.id]?.logic[pin.dataset.logic]??'—';
 }
 
 function renderTransport() {
@@ -297,6 +422,7 @@ function renderTransport() {
   const [glyph,label]=state.transport==='running'?['pause','Pause simulation']:state.transport==='queued'?['stop','Cancel simulation']:state.transport==='paused' && state.cursor < (state.simulation?.frames.length ?? 1)-1?['play','Resume simulation']:['play','Run simulation'];
   button.innerHTML = `${icon(glyph)}<span>${label}</span>`;
   button.classList.toggle('running',state.transport==='running');
+  byId('stop-simulation').hidden=!state.live;
 }
 
 function renderScope() {
@@ -348,8 +474,13 @@ function viewTransform() {
 function renderCanvas() {
   viewTransform();
   const positions = state.mode==='schematic' ? {...state.project.schematic,...state.positions} : state.positions;
-  const project = state.mode==='pcb' && state.drag?.placement ? {...state.project,pcb:{...state.project.pcb,placement:{...state.project.pcb.placement,[state.drag.id]:state.drag.placement}}} : state.project;
-  scene.innerHTML = draw(project,{...state,positions,frame:currentFrame()});
+  let project = state.mode==='pcb' && state.drag?.placement ? {...state.project,pcb:{...state.project.pcb,placement:{...state.project.pcb.placement,[state.drag.id]:state.drag.placement}}} : state.project;
+  if(state.drag?.kind==='board'&&state.drag.placement) {
+    project=copy(state.project);
+    movePrototypingBoard(project,state.drag.id,state.drag.placement);
+  }
+  const connectedPins=new Set(topology.nets.find(net=>net.id===state.highlight||net.labels?.includes(state.highlight))?.members??[]);
+  scene.innerHTML = draw(project,{...state,positions,topology,connectedPins,frame:currentFrame()});
   canvas.classList.toggle('no-grid',!state.grid);
   canvas.classList.toggle('tool-wire',state.tool==='wire');
   canvas.classList.toggle('tool-pan',state.tool==='pan'||spacePan);
@@ -361,12 +492,17 @@ function renderCanvasControls() {
   const pcb = state.mode==='pcb';
   const toolButton = (value, glyph, label, key) => action('tool','',glyph,value,state.tool===value?'active':'',`title="${label} (${key})" aria-label="${label}" aria-pressed="${state.tool===value}"`);
   const color = `<button data-action="wire-colors" title="Wire color" aria-label="Choose wire color"><span class="wire-swatch" style="background:${wireColors[state.wireColor]}"></span></button>`;
-  byId('canvas-tools').innerHTML = `${toolButton('select','cursor','Select','V')}${toolButton('wire','wire',pcb?'Route trace':'Wire','W')}${toolButton('pan','hand','Pan','H')}<span class="tool-rule"></span>${action('rotate','','rotate','','','title="Rotate selection (R)" aria-label="Rotate selection"'+(partSelected()?'':' disabled'))}${pcb ? action('pcb-layer','','layers','','',`title="${state.pcbLayer==='front'?'Front':'Back'} copper layer" aria-label="Change copper layer"`) : color}`;
+  const cut=state.mode==='breadboard'&&state.project.boards.some(board=>board.type==='stripboard')?toolButton('cut','minus','Toggle strip cut','C'):'';
+  byId('canvas-tools').innerHTML = `${toolButton('select','cursor','Select','V')}${toolButton('wire','wire',pcb?'Route trace':'Wire','W')}${toolButton('pan','hand','Pan','H')}${cut}<span class="tool-rule"></span>${action('rotate','','rotate','','','title="Rotate selection (R)" aria-label="Rotate selection"'+(partSelected()||state.selection?.kind==='board'?'':' disabled'))}${pcb ? action('pcb-layer','','layers','','',`title="${state.pcbLayer==='front'?'Front':'Back'} copper layer" aria-label="Change copper layer"`)+action('pcb-via','','pin','',state.tool==='via'?'active':'',`title="Add routing via (L)" aria-label="Add routing via" ${state.wireStart?'':'disabled'}`) : color}`;
   byId('canvas-actions').innerHTML = (pcb ? `${action('autoroute','Auto-route','wire','','canvas-action','title="Auto-route unrouted PCB nets" aria-label="Auto-route unrouted PCB nets"')}${action('pcb-check','DRC','circle-check','','canvas-action','title="Check PCB" aria-label="Check PCB"')}${action('pcb-3d','3D preview','box','',`canvas-action${state.pcb3d?' active':''}`,'title="Toggle 3D PCB preview" aria-label="Toggle 3D PCB preview"')}` : `${action('grid','Grid','grid','',`canvas-action${state.grid?' active':''}`,'title="Toggle grid" aria-label="Toggle grid"')}${action('snap','Snap','pin','',`canvas-action${state.snap?' active':''}`,'title="Toggle snapping" aria-label="Toggle snapping"')}`) + action('show-inspector','','sliders','','canvas-action mobile-inspector','title="Toggle inspector" aria-label="Toggle inspector"');
-  byId('canvas-label').innerHTML = pcb ? `<span class="canvas-label-dot"></span>${state.pcb3d?'ASSEMBLY PREVIEW':`${state.pcbLayer==='front'?'FRONT':'BACK'} COPPER`}` : `<span class="canvas-label-dot"></span>${state.mode==='schematic'?'SCHEMATIC SHEET':state.project.board?'BREADBOARD · 30 COLUMNS':'FREE PLACEMENT'}`;
+  if(state.mode==='breadboard')byId('canvas-actions').insertAdjacentHTML('afterbegin',action('boards','Add board','breadboard','','canvas-action','title="Add prototyping board" aria-label="Add prototyping board"'));
+  if(!pcb)byId('canvas-actions').insertAdjacentHTML('beforeend',action('route-wires','','wire','','canvas-action','title="Route all jumper wires" aria-label="Route all jumper wires"'));
+  const count=boardIndex(state.project).layouts.length;
+  byId('canvas-label').innerHTML = pcb ? `<span class="canvas-label-dot"></span>${state.pcb3d?'ASSEMBLY PREVIEW':`${state.pcbLayer==='front'?'FRONT':'BACK'} COPPER`}` : `<span class="canvas-label-dot"></span>${state.mode==='schematic'?'SCHEMATIC SHEET':count?`${count} PROTOTYPING BOARD${count===1?'':'S'}`:'FREE PLACEMENT'}`;
   const instructions=byId('canvas-instruction');
-  instructions.hidden=state.tool!=='wire' && !state.wireStart && !state.pcb3d;
-  instructions.innerHTML=state.pcb3d?`${icon('box')} Drag to rotate the PCB`:`${icon('wire')} ${state.wireStart?'Choose the end point or click to add a bend.':pcb?'Select the first pad to route.':'Select a pin or breadboard hole to start a wire.'}`;
+  instructions.hidden=!['wire','cut','junction','via'].includes(state.tool)&&!state.wireStart&&!state.pcb3d&&!state.boardPlacement;
+  const hint=state.boardPlacement?'Click the canvas to place the board.':state.tool==='cut'?'Click a hole to cut the copper immediately before it.':state.tool==='junction'?'Click the canvas to place a junction.':state.tool==='via'?'Click the board to place a via and continue on the other layer.':state.wireStart?'Choose the end point or click to add a bend.':pcb?'Select the first pad to route.':'Select a pin or breadboard hole to start a wire.';
+  instructions.innerHTML=state.pcb3d?`${icon('box')} Drag to rotate the PCB`:`${icon('wire')} ${hint}`;
 }
 
 function renderInspector() { byId('inspector-body').innerHTML=inspectorPanel(state.project,{...state,proposal:state.localProposal??state.proposal},topology,currentFrame(),state.simulation); }
@@ -414,7 +550,17 @@ function render() {
   renderTransport();
 }
 
-function select(item, show = false) {
+function select(item, show = false, multi=false) {
+  if(item?.kind==='part'&&state.mode!=='pcb') {
+    const members=Object.values(state.project.groups).find(members=>members.includes(item.id))??[item.id];
+    if(multi) {
+      const previous=new Set(state.selectedParts);
+      if(members.every(id=>previous.has(id)))members.forEach(id=>previous.delete(id));
+      else members.forEach(id=>previous.add(id));
+      state.selectedParts=[...previous];
+      if(!previous.has(item.id))item=state.selectedParts.length?{kind:'part',id:state.selectedParts.at(-1)}:null;
+    } else if(!state.selectedParts.includes(item.id))state.selectedParts=members.slice();
+  } else state.selectedParts=[];
   state.selection=item;
   if (item) state.inspectorTab='properties';
   if (show && matchMedia('(max-width:760px)').matches) query('.workspace').classList.add('show-inspector');
@@ -425,12 +571,14 @@ function addComponent(type, point) {
   if (!definition(state.project,type)) return;
   if (state.mode==='pcb') { toast('Add components in Breadboard or Schematic.',true); return; }
   const index=state.project.parts.length;
-  const location=point ?? (state.project.board && state.mode==='breadboard' ? {x:340+(index%7)*55,y:299+(index%2)*38} : {x:320+(index%6)*58,y:165+(index%5)*35});
+  const selectedBoard=state.selection?.kind==='board'?boardIndex(state.project).layouts.find(board=>board.id===state.selection.id):null;
+  const location=point ?? (selectedBoard?boardPoint(selectedBoard,selectedBoard.width/2,selectedBoard.height/2):state.project.board && state.mode==='breadboard' ? {x:340+(index%7)*55,y:299+(index%2)*38} : {x:320+(index%6)*58,y:165+(index%5)*35});
   let added;
   commit(project=>{
     added=addPart(project,type,location.x,location.y);
     if (state.snap && state.mode==='breadboard') Object.assign(added,snapComponent(project,added));
     state.selection={kind:'part',id:added.id};
+    state.selectedParts=[added.id];
     state.inspectorTab='properties';
   });
   toast(`Added ${added.id} · ${definition(state.project,type).name}`);
@@ -439,25 +587,46 @@ function addComponent(type, point) {
 function deleteSelection() {
   if (!state.selection) return;
   const {kind,id}=state.selection;
+  const selected=state.selectedParts.length?state.selectedParts:[id];
   state.selection=null;
+  state.selectedParts=[];
   commit(project=>{
-    if(kind==='part')removePart(project,id);
+    if(kind==='part')selected.forEach(part=>removePart(project,part));
     if(kind==='wire')project.wires=project.wires.filter(wire=>wire.id!==id);
     if(kind==='trace')project.pcb.traces.splice(Number(id),1);
     if(kind==='hole')project.pcb.holes.splice(Number(id),1);
+    if(kind==='silk')project.pcb.silk.splice(Number(id),1);
+    if(kind==='via') {
+      project.pcb.vias=project.pcb.vias.filter(via=>via.id!==id);
+      project.pcb.traces=project.pcb.traces.filter(trace=>trace.a!==`~${id}`&&trace.b!==`~${id}`);
+    }
+    if(kind==='board'){project.boards=project.boards.filter(board=>board.id!==id);removeEndpoints(project,value=>value?.startsWith(`@${id}.`));}
+    if(kind==='junction'){project.junctions=project.junctions.filter(item=>item.id!==id);removeEndpoints(project,value=>value===`&${id}`);}
   });
 }
 
 function position(part) { return state.mode==='schematic' ? {...part,...state.project.schematic[part.id]} : part; }
 
+function pcbPlacement(project,id) {
+  const existing=project.pcb.placement[id];
+  if(existing)return existing;
+  const item=pcbGeometry(project,{zones:false}).parts.find(item=>item.part.id===id);
+  return {x:item?.x??10,y:item?.y??12,rotation:item?.rotation??0,side:item?.side??'front',...(item?{footprint:item.footprint}:{})};
+}
+
 function rotate() {
+  if(state.selection?.kind==='board') {
+    const board=state.project.boards.find(item=>item.id===state.selection.id);
+    if(board)commit(project=>movePrototypingBoard(project,board.id,{rotation:(board.rotation+90)%360}));
+    return;
+  }
   const part=partSelected();
   if(!part)return;
   commit(project=>{
     if(state.mode==='pcb') {
       const placement=pcbGeometry(project).parts.find(item=>item.part.id===part.id);
       if(!placement)throw new Error('Assign a PCB footprint first');
-      project.pcb.placement[part.id]={ x:placement.x,y:placement.y,rotation:((placement.rotation??0)+90)%360,footprint:placement.footprint };
+      project.pcb.placement[part.id]={...pcbPlacement(project,part.id),rotation:((placement.rotation??0)+90)%360};
     } else if(state.mode==='schematic') {
       const point=position(part);
       project.schematic[part.id]={ x:point.x,y:point.y,rotation:(point.rotation+90)%360 };
@@ -471,13 +640,15 @@ function duplicate() {
   commit(project=>{
     const next=addPart(project,part.type,part.x+38,part.y+34,copy(part.props));
     next.rotation=part.rotation;
+    if(part.note)next.note=part.note;
     state.selection={kind:'part',id:next.id};
+    state.selectedParts=[next.id];
   });
 }
 
 function cancelWire() { state.wireStart=''; state.bends=[]; state.pointer=null; }
 
-function tool(value) { cancelWire(); state.tool=value; renderCanvasControls(); renderCanvas(); }
+function tool(value) { cancelWire(); state.boardPlacement=''; state.tool=value; renderCanvasControls(); renderCanvas(); }
 
 function setMode(value) {
   if(value===state.mode) return;
@@ -488,6 +659,8 @@ function setMode(value) {
   state.pan={x:0,y:0};
   state.zoom=1;
   state.selection=null;
+  state.selectedParts=[];
+  state.boardPlacement='';
   if(value==='pcb')state.inspectorTab='properties';
   render();
 }
@@ -499,6 +672,20 @@ function canvasPoint(clientX,clientY) {
 
 function pcbPoint(point) { const view=pcbViewport(state.project); return {x:Math.round((point.x-view.x)/view.scale*10)/10,y:Math.round((point.y-view.y)/view.scale*10)/10}; }
 
+function pcbViaTool() {
+  if(state.mode!=='pcb'||!state.wireStart)return;
+  state.tool=state.tool==='via'?'wire':'via';
+  renderCanvasControls();renderCanvas();
+}
+
+function dropRoutingVia(point) {
+  let endpoint;
+  commit(project=>{endpoint=routeVia(project,state.wireStart,pcbPoint(point),state.pcbLayer,state.bends);});
+  state.pcbLayer=state.pcbLayer==='front'?'back':'front';
+  state.tool='wire';state.wireStart=endpoint;state.bends=[];
+  renderCanvasControls();renderCanvas();
+}
+
 function wireEnd(endpoint) {
   if (!state.wireStart) {
     state.wireStart=endpoint;
@@ -508,7 +695,11 @@ function wireEnd(endpoint) {
     const start=state.wireStart;
     const bends=state.bends;
     if(state.mode==='pcb') commit(project=>addTrace(project,start,endpoint,state.pcbLayer,bends));
-    else commit(project=>newWire(project,start,endpoint,state.wireColor,bends));
+    else commit(project=>{
+      const points=bends.length?bends:state.mode==='breadboard'?routeCircuitWire(project,start,endpoint):[];
+      const wire=newWire(project,start,endpoint,state.wireColor,points);
+      if(wire&&state.wireStyle==='solder')wire.kind='solder';
+    });
     cancelWire();
   }
   renderCanvasControls(); renderCanvas();
@@ -528,10 +719,11 @@ function changeZoom(multiplier, center) {
 }
 
 function fit() {
-  if (state.mode==='pcb' || (state.mode==='breadboard' && state.project.board) || !state.project.parts.length) {
+  const layouts=state.mode==='breadboard'?boardIndex(state.project).layouts:[];
+  if (state.mode==='pcb' || (!state.project.boards.length&&state.mode==='breadboard'&&state.project.board) || !state.project.parts.length&&!layouts.length) {
     state.pan={x:0,y:0}; state.zoom=1;
   } else {
-    const points=state.project.parts.map(position);
+    const points=state.project.parts.map(position).concat(layouts.flatMap(board=>[[0,0],[0,board.height],[board.width,0],[board.width,board.height]].map(([x,y])=>boardPoint(board,x,y))));
     const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
     const dx=(Math.max(...xs)-Math.min(...xs))/2,dy=(Math.max(...ys)-Math.min(...ys))/2;
     state.zoom=Math.min(1.8,world.width/(dx*2+200),world.height/(dy*2+150));
@@ -546,17 +738,48 @@ function renderDrag(event) {
   const dx=event.clientX-d.x,dy=event.clientY-d.y;
   if (!d.moved && Math.hypot(dx,dy)<3) return;
   d.moved=true;
+  if(d.button){setButton(d.button,false);d.button=null;}
   if(d.kind==='pan')state.pan={x:d.pan.x+dx,y:d.pan.y+dy};
   else if(d.kind==='orbit')state.orbit=d.angle+dx*.6;
   else if(d.kind==='pcb'){
     const scale=state.transform.scale*pcbViewport(state.project).scale;
     d.placement={...d.origin,x:Math.round((d.origin.x+dx/scale)*10)/10,y:Math.round((d.origin.y+dy/scale)*10)/10};
+  } else if(d.kind==='board') {
+    d.placement={x:Math.round(d.origin.x+dx/state.transform.scale),y:Math.round(d.origin.y+dy/state.transform.scale)};
   } else {
     const point={...d.origin,x:d.origin.x+dx/state.transform.scale,y:d.origin.y+dy/state.transform.scale};
     const rounded=state.snap && state.mode==='breadboard' ? snapComponent(state.project,point) : {x:Math.round(point.x*10)/10,y:Math.round(point.y*10)/10};
-    state.positions={[d.id]:{...rounded,rotation:point.rotation}};
+    const translate={x:rounded.x-d.origin.x,y:rounded.y-d.origin.y};
+    state.positions=Object.fromEntries((d.members??[d.origin]).map(origin=>[origin.id,{x:origin.x+translate.x,y:origin.y+translate.y,rotation:origin.rotation}]));
   }
   renderCanvas();
+}
+
+function setButton(id,pressed) {
+  if(state.heldButtons.has(id)===pressed)return;
+  if(pressed)state.heldButtons.add(id);else state.heldButtons.delete(id);
+  if(state.live)refreshLiveInputs();
+  else requestSimulation();
+  renderCanvas();
+}
+
+function addJunction(project,point) {
+  let index=1;
+  while(project.junctions.some(item=>item.id===`J${index}`))index++;
+  const junction={id:`J${index}`,x:Math.round(point.x),y:Math.round(point.y)};
+  project.junctions.push(junction);
+  return junction;
+}
+
+function cutStrip(endpoint) {
+  const hole=boardIndex(state.project).points.get(endpoint);
+  const board=state.project.boards.find(board=>board.id===hole?.board);
+  if(board?.type!=='stripboard'||hole.column<2){toast('Choose a stripboard hole after the first column.',true);return;}
+  const name=`${hole.row}${hole.column}`;
+  commit(project=>{
+    const target=project.boards.find(item=>item.id===board.id);
+    target.cuts=target.cuts.includes(name)?target.cuts.filter(cut=>cut!==name):[...target.cuts,name];
+  });
 }
 
 scene.addEventListener('pointerdown',event=>{
@@ -575,7 +798,24 @@ scene.addEventListener('pointerdown',event=>{
       const wire=target.closest('[data-wire]')?.dataset.wire;
       const trace=target.closest('[data-trace]')?.dataset.trace;
       const hole=target.closest('[data-hole]')?.dataset.hole;
-      if (pad && state.tool==='wire') wireEnd(pad);
+      const via=target.closest('[data-via]')?.dataset.via;
+      const silk=target.closest('[data-silk]')?.dataset.silk;
+      const board=target.closest('[data-board]')?.dataset.board;
+      const junction=target.closest('[data-junction]')?.dataset.junction;
+      const label=target.closest('[data-net-label]')?.dataset.netLabel;
+      if(state.tool==='via'&&state.wireStart)dropRoutingVia(point);
+      else if(state.boardPlacement) {
+        const type=state.boardPlacement;
+        state.boardPlacement='';
+        commit(project=>{state.selection={kind:'board',id:addPrototypingBoard(project,type,Math.round(point.x),Math.round(point.y)).id};});
+      } else if(state.tool==='cut'&&pin)cutStrip(pin);
+      else if(label)highlightNet(label.toUpperCase());
+      else if(state.tool==='junction') {
+        state.tool='select';
+        commit(project=>{state.selection={kind:'junction',id:addJunction(project,point).id};});
+      } else if(junction) {
+        if(state.tool==='wire')wireEnd(`&${junction}`);else select({kind:'junction',id:junction});
+      } else if (pad && state.tool==='wire') wireEnd(pad);
       else if (pin && (!pin.startsWith('@') || state.tool==='wire')) wireEnd(pin);
       else if (state.tool==='wire' && state.wireStart) {
         if(state.bends.length<80)state.bends.push(state.mode==='pcb'?pcbPoint(point):{x:Math.round(point.x),y:Math.round(point.y)});
@@ -583,13 +823,24 @@ scene.addEventListener('pointerdown',event=>{
       } else if (wire) select({kind:'wire',id:wire});
       else if (trace!==undefined) select({kind:'trace',id:trace});
       else if (hole!==undefined) select({kind:'hole',id:hole});
+      else if(via!==undefined)select({kind:'via',id:via});
+      else if(silk!==undefined)select({kind:'silk',id:silk});
       else if (part) {
-        select({kind:'part',id:part});
+        select({kind:'part',id:part},false,event.shiftKey);
+        if(event.shiftKey)return;
         if (state.mode==='pcb') {
           const item=pcbGeometry(state.project).parts.find(item=>item.part.id===part);
-          if(item)state.drag={...d,kind:'pcb',id:part,origin:{x:item.x,y:item.y,rotation:item.rotation??0,footprint:item.footprint}};
-        } else state.drag={...d,kind:'part',id:part,origin:position(partSelected())};
-      } else select(null);
+          if(item)state.drag={...d,kind:'pcb',id:part,origin:pcbPlacement(state.project,part)};
+        } else {
+          const item=partSelected();
+          const members=state.project.parts.filter(part=>state.selectedParts.includes(part.id)).map(position);
+          state.drag={...d,kind:'part',id:part,origin:position(item),members};
+          if(item.type==='button'&&state.mode==='breadboard'){state.drag.button=item.id;setButton(item.id,true);}
+        }
+      } else if(board) {
+        select({kind:'board',id:board});
+        state.drag={...d,kind:'board',id:board,origin:state.project.boards.find(item=>item.id===board)};
+      } else {state.highlight='';select(null);}
     }
     if(state.drag)scene.setPointerCapture(event.pointerId);
   } catch(error){errorToast(error);}
@@ -609,14 +860,18 @@ function finishDrag(commitDrag) {
   if(!d)return;
   state.drag=null;
   if(scene.hasPointerCapture(d.pointerId))scene.releasePointerCapture(d.pointerId);
-  const point=state.positions?.[d.id];
+  if(d.button)setButton(d.button,false);
+  const positions=state.positions;
   state.positions=null;
   if(d.moved&&commitDrag) {
     try {
       if(d.kind==='pcb' && d.placement) commit(project=>{project.pcb.placement[d.id]=d.placement;});
-      else if(d.kind==='part'&&point)commit(project=>{
-        if(state.mode==='schematic')project.schematic[d.id]=point;
-        else Object.assign(project.parts.find(item=>item.id===d.id),point);
+      else if(d.kind==='board'&&d.placement)commit(project=>movePrototypingBoard(project,d.id,d.placement));
+      else if(d.kind==='part'&&positions)commit(project=>{
+        for(const [id,point] of Object.entries(positions)) {
+          if(state.mode==='schematic')project.schematic[id]=point;
+          else Object.assign(project.parts.find(item=>item.id===id),point);
+        }
       });
     } catch(error){errorToast(error);}
   }
@@ -628,15 +883,35 @@ scene.addEventListener('pointercancel',()=>finishDrag(false));
 scene.addEventListener('dblclick',event=>{
   const id=event.target.closest('[data-part]')?.dataset.part;
   const part=state.project.parts.find(item=>item.id===id);
-  if(part && ['switch','button'].includes(part.type)) commit(project=>{const component=project.parts.find(item=>item.id===id);component.props.closed=!component.props.closed;},{continuePlayback:true});
+  if(part?.type==='switch') commit(project=>{const component=project.parts.find(item=>item.id===id);component.props.closed=!component.props.closed;},{continuePlayback:true});
+});
+
+scene.addEventListener('contextmenu',event=>{
+  if(state.mode==='pcb')return;
+  const pin=event.target.closest('[data-pin]')?.dataset.pin;
+  const wire=event.target.closest('[data-wire]')?.dataset.wire;
+  if(!wire&&!pin)return;
+  event.preventDefault();
+  if(pin) {
+    showMenu(event.target,menuItem('Inspect net','eye','highlight-pin',pin)+menuItem('Label net','pin','label-pin',pin));
+  } else {
+    const point=canvasPoint(event.clientX,event.clientY);
+    showMenu(event.target,menuItem('Highlight net','eye','highlight-wire',wire)+menuItem('Insert junction','plus','split-wire',JSON.stringify({wire,point})));
+  }
 });
 scene.addEventListener('keydown',event=>{
   if(!['Enter',' '].includes(event.key))return;
   const node=event.target;
-  const pin=node.dataset.pin, pad=node.dataset.pad, id=node.dataset.partKey??node.dataset.part, wire=node.dataset.wire;
-  if(!pin&&!pad&&!id&&!wire)return;
+  const pin=node.dataset.pin, pad=node.dataset.pad, id=node.dataset.partKey??node.dataset.part, wire=node.dataset.wire, junction=node.dataset.junction;
+  const label=node.dataset.netLabel;
+  if(!pin&&!pad&&!id&&!wire&&!junction&&!label)return;
   event.preventDefault(); event.stopPropagation();
-  try{if(pin||pad)wireEnd(pin||pad); else select({kind:wire?'wire':'part',id:wire||id},true);}catch(error){errorToast(error);}
+  try{
+    if(label){highlightNet(label.toUpperCase());return;}
+    if(event.key===' '&&id&&state.project.parts.find(part=>part.id===id)?.type==='button'){setButton(id,true);return;}
+    if(pin||pad||junction)wireEnd(pin||pad||`&${junction}`);
+    else select({kind:wire?'wire':'part',id:wire||id},true,event.shiftKey);
+  }catch(error){errorToast(error);}
 });
 canvas.addEventListener('wheel',event=>{event.preventDefault();changeZoom(event.deltaY<0?1.10:1/1.10,event);},{passive:false});
 canvas.addEventListener('dragover',event=>{if(event.dataTransfer.types.includes('application/x-ohmwork-part')){event.preventDefault();event.dataTransfer.dropEffect='copy';}});
@@ -674,11 +949,11 @@ const closeDialog = () => dialog.close();
 const inputField = (name,label,value,attrs='') => `<label>${esc(label)}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
 
 function projectMenu(element) {
-  showMenu(element,menuItem('New project','plus','new-project')+menuItem('Open saved project','folder','saved-projects')+menuItem('Start from template','layers','templates')+menuItem('Import JSON or CDL','upload','import')+'<div class="menu-rule"></div>'+menuItem('Rename project','filecode','rename')+menuItem('Toggle breadboard','breadboard','toggle-board')+menuItem('Arrange components','grid','arrange')+menuItem('Analysis settings','settings','analysis-setup'));
+  showMenu(element,menuItem('New project','plus','new-project')+menuItem('Open saved project','folder','saved-projects')+menuItem('Start from template','layers','templates')+menuItem('Import JSON, CDL, or KiCad PCB','upload','import')+'<div class="menu-rule"></div>'+menuItem('Rename project','filecode','rename')+menuItem('Toggle breadboard','breadboard','toggle-board')+menuItem('Arrange components','grid','arrange')+menuItem('Analysis settings','settings','analysis-setup'));
 }
 
 function exportMenu(element) {
-  showMenu(element,'<div class="menu-label">Project</div>'+menuItem('Project JSON','download','download','json')+menuItem('Circuit description (CDL)','code','download','cdl')+menuItem('Bill of materials','list','download','bom')+menuItem('SPICE netlist','schematic','download','spice')+menuItem('Gerber and drill archive','pcb','download','gerber')+'<div class="menu-rule"></div><div class="menu-label">Simulation</div>'+menuItem('Results CSV','wave','results-csv','',state.simulation?'':'disabled')+menuItem('Results JSON','code','results-json','',state.simulation?'':'disabled'),'right');
+  showMenu(element,'<div class="menu-label">Project</div>'+menuItem('Project JSON','download','download','json')+menuItem('Circuit description (CDL)','code','download','cdl')+menuItem('Bill of materials','list','download','bom')+menuItem('SPICE netlist','schematic','download','spice')+menuItem('Gerber and drill archive','pcb','download','gerber')+menuItem('KiCad PCB','pcb','download','kicad')+'<div class="menu-rule"></div><div class="menu-label">Simulation</div>'+menuItem('Results CSV','wave','results-csv','',state.simulation?'':'disabled')+menuItem('Results JSON','code','results-json','',state.simulation?'':'disabled'),'right');
 }
 
 function download(file,content,type='text/plain') {
@@ -696,6 +971,7 @@ function exportFile(value) {
   if(value==='bom')download(`${name}-bom.csv`,bom(project),'text/csv');
   if(value==='spice')download(`${name}.cir`,spice(project));
   if(value==='gerber')download(`${name}-fabrication.zip`,zipFiles(gerbers(project)),'application/zip');
+  if(value==='kicad')download(`${name}.kicad_pcb`,toKiCad(project));
 }
 
 function showTemplates() {
@@ -708,30 +984,84 @@ function showSaved() {
 }
 
 function analysisDialog() {
-  const {duration,step}=state.project.simulation;
-  formDialog('Simulation settings','analysis',`<label>Analysis<select name="mode"><option value="transient"${state.analysis==='transient'?' selected':''}>Transient</option><option value="dc"${state.analysis==='dc'?' selected':''}>DC operating point</option><option value="ac"${state.analysis==='ac'?' selected':''}>AC sweep</option></select></label><div data-analysis-fields="transient" ${state.analysis==='transient'?'':'hidden'}>${inputField('duration','Duration (seconds)',duration,'type="number" step="any" min="0.000001" max="10000"')}${inputField('step','Sample interval (seconds)',step,'type="number" step="any" min="0.000000001"')}</div><div data-analysis-fields="ac" ${state.analysis==='ac'?'':'hidden'}>${inputField('from','Start (Hz)',state.sweep.from,'type="number" step="any" min="0.001"')}${inputField('to','End (Hz)',state.sweep.to,'type="number" step="any" min="0.001"')}${inputField('samples','Logarithmic points',state.sweep.samples,'type="number" min="2" max="1000"')}</div>`,'Apply settings');
+  const {duration,step,adaptive}=state.project.simulation;
+  const modeNames={transient:'Transient',dc:'DC operating point',ac:'AC sweep'};
+  const strategyNames={auto:'Automatic',true:'Adaptive',false:'Fixed steps with scheduled events'};
+  const selectable=(name,label,choices,current)=>`<label>${label}<select name="${name}">${Object.entries(choices).map(([key,value])=>`<option value="${key}" ${current===key?'selected':''}>${value}</option>`).join('')}</select></label>`;
+  const transient=[inputField('duration','Preview duration (seconds)',duration,'type="number" step="any" min="0.000000001" max="10000"'),
+    inputField('step','Sample interval (seconds)',step,'type="number" step="any" min="0.000000001"'),
+    selectable('strategy','Integration steps',strategyNames,adaptive===undefined?'auto':String(adaptive))].join('');
+  const sweep=[inputField('from','Start (Hz)',state.sweep.from,'type="number" step="any" min="0.001"'),
+    inputField('to','End (Hz)',state.sweep.to,'type="number" step="any" min="0.001"'),
+    inputField('samples','Logarithmic points',state.sweep.samples,'type="number" min="2" max="1000"')].join('');
+  formDialog('Simulation settings','analysis',selectable('mode','Analysis',modeNames,state.analysis)+
+    `<div data-analysis-fields="transient" ${state.analysis==='transient'?'':'hidden'}>${transient}</div><div data-analysis-fields="ac" ${state.analysis==='ac'?'':'hidden'}>${sweep}</div>`,'Apply settings');
+}
+
+function showCustomEditor(key='') {
+  const model=state.project.custom[key]??{name:'',prefix:'U',model:'visual',pins:[]};
+  const modes={visual:'Layout only',resistive:'Two-pin resistor',digital:'Digital truth table',spice:'SPICE diode or BJT'};
+  const sizes={...{shape:'rectangle',color:'#35435a',width:66,height:38},...model.appearance};
+  const pinText=model.pins.map(pin=>[pin.id,pin.name,pin.number,pin.x,pin.y,pin.role??'passive'].join(', ')).join('\n');
+  const pads=model.footprintData?.map(pad=>[pad.x,pad.y,pad.diameter,pad.drill].join(', ')).join('\n')??'';
+  const input=(name,label,value,extra='')=>inputField(name,label,value,extra);
+  const area=(name,label,value,placeholder='',rows=4)=>`<label>${label}<textarea name="${name}" placeholder="${esc(placeholder)}" rows="${rows}">${esc(value)}</textarea></label>`;
+  const options=(values,current)=>values.map(value=>`<option ${value===current?'selected':''}>${value}</option>`).join('');
+  const logic=model.logic??{family:'HC',supply:{positive:'vcc',negative:'gnd',min:2,max:6},rows:[]};
+  const body=`<input type="hidden" name="original" value="${esc(key)}"><div class="custom-fields">${input('type','Type identifier',key||'custom_part',`required ${key?'readonly':''}`)}${input('name','Display name',model.name,'required')}${input('prefix','Reference prefix',model.prefix,'required')}${input('package','Package',model.package??'')}</div>${input('datasheet','Datasheet URL',model.datasheet??'','type="url"')}<label>Behavior <select name="behavior">${Object.entries(modes).map(([id,name])=>`<option value="${id}" ${id===model.model?'selected':''}>${name}</option>`).join('')}</select></label>${area('pins','Pins · ID, label, number, X, Y, role',pinText,'a, Input, 1, -38, 0, input')}<div class="custom-fields">${input('width','Artwork width',sizes.width,'type="number" min="8" max="400"')}${input('height','Artwork height',sizes.height,'type="number" min="8" max="400"')}<label>Shape<select name="shape">${options(['rectangle','circle'],sizes.shape)}</select></label>${input('color','Body color',sizes.color,'type="color"')}</div>${area('pads','PCB pads in pin order · X, Y, diameter, drill (mm)',pads,'0, 0, 1.7, 0.8')}
+  <div data-custom-fields="resistive" ${model.model==='resistive'?'':'hidden'}>${input('resistance','Resistance',model.resistance??330)}</div>
+  <div data-custom-fields="digital" ${model.model==='digital'?'':'hidden'}><div class="custom-fields"><label>Logic family<select name="family">${options(['TTL','LS','HC','HCT','CMOS'],logic.family)}</select></label>${input('positive','Power pin ID',logic.supply.positive)}${input('negative','Ground pin ID',logic.supply.negative)}${input('min','Minimum supply (V)',logic.supply.min,'type="number" step="any"')}${input('max','Maximum supply (V)',logic.supply.max,'type="number" step="any"')}</div>${area('truth','Truth-table rows',logic.rows.length?JSON.stringify(logic.rows,null,2):'','[{"if":{"a":0},"then":{"y":1}}]')}</div>
+  <div data-custom-fields="spice" ${model.model==='spice'?'':'hidden'}><p>Paste a diode, NPN, or PNP .MODEL. Leave pins empty to use the default diode or transistor pinout.</p>${area('spice','SPICE .MODEL statement',model.device?`.MODEL ${model.device.name} ${model.device.type} (IS=${model.device.is} N=${model.device.n} RS=${model.device.rs} BF=${model.device.bf})`:'','.MODEL Example D (IS=1e-14 N=1.9 RS=1.2)')}</div>`;
+  formDialog(key?'Edit custom component':'Create custom component','custom-editor',body,'Save component');
+}
+
+function saveCustomComponent(data) {
+  const key=data.type.trim();
+  if(!/^[A-Za-z][\w-]{0,47}$/.test(key)||['constructor','prototype'].includes(key)||(!data.original&&definition(state.project,key)))throw new Error('Use a new component type identifier');
+  const lines=text=>text.split(/\r?\n/).filter(line=>line.trim()).map(line=>line.split(',').map(cell=>cell.trim()));
+  const device=data.behavior==='spice'?importSpiceModel(data.spice):undefined;
+  const fallback=device?(device.type==='D'?'anode, Anode, 1, -38, 0, passive\ncathode, Cathode, 2, 38, 0, passive':'e, Emitter, 1, -19, 19, passive\nb, Base, 2, 0, 19, passive\nc, Collector, 3, 19, 19, passive'):'';
+  const pins=lines(data.pins.trim()||fallback).map(([id,name,number,x,y,role])=>({id,name,number:Number(number),x:Number(x),y:Number(y),role:role||'passive'}));
+  const footprintData=lines(data.pads).map(([x,y,diameter,drill])=>({x:Number(x),y:Number(y),diameter:Number(diameter),drill:Number(drill)}));
+  const model={name:data.name.trim(),prefix:data.prefix.trim(),model:data.behavior,pins,appearance:{shape:data.shape,color:data.color,width:Number(data.width),height:Number(data.height)}};
+  if(data.datasheet.trim())model.datasheet=data.datasheet.trim();
+  if(data.package.trim())model.package=data.package.trim();
+  if(footprintData.length){model.footprint='Custom';model.footprintData=footprintData;}
+  if(device)model.device=device;
+  if(data.behavior==='resistive')model.resistance=engineeringValue(data.resistance,'Ω');
+  if(data.behavior==='digital')model.logic={family:data.family,supply:{positive:data.positive,negative:data.negative,min:Number(data.min),max:Number(data.max)},rows:JSON.parse(data.truth)};
+  commit(project=>{
+    for(const part of project.parts.filter(item=>item.type===key))part.props={};
+    project.custom[key]=model;
+  });
+  state.libTab='components';state.category='Custom';state.search='';byId('component-search').value='';renderTabs();libraryPanel(state.project,state.category,state.search);
 }
 
 function toggleBoard() {
   commit(project=>{
     if(!project.board){project.board=true;return;}
     const nets=buildNets(project);
-    project.wires=project.wires.filter(wire=>!wire.a.startsWith('@')&&!wire.b.startsWith('@'));
-    for(const net of nets.nets) for(let i=1;i<net.pins.length;i++)newWire(project,net.pins[0],net.pins[i],net.index===0?'blue':'green');
-    const pin = name => name?.startsWith('@')?nets.pinNet.get(name)?.pins[0]:name;
+    const legacy=endpoint=>endpoint?.startsWith('@')&&!endpoint.includes('.');
+    project.wires=project.wires.filter(wire=>!legacy(wire.a)&&!legacy(wire.b));
+    for(const net of nets.nets.filter(net=>net.members.some(legacy)))for(let i=1;i<net.pins.length;i++)newWire(project,net.pins[0],net.pins[i],net.index===0?'blue':'green');
+    const pin = name => legacy(name)?nets.pinNet.get(name)?.pins[0]:name;
     project.probes=project.probes.flatMap(probe=>pin(probe.a)&&(!probe.b||pin(probe.b))?[{name:probe.name,a:pin(probe.a),...(probe.b?{b:pin(probe.b)}:{})}]:[]);
     project.ports=project.ports.flatMap(port=>pin(port.pin)?[{...port,pin:pin(port.pin)}]:[]);
+    project.labels=project.labels.flatMap(label=>pin(label.pin)?[{...label,pin:pin(label.pin)}]:[]);
+    project.assertions=project.assertions.flatMap(check=>check.kind==='pin'?pin(check.target)?[{...check,target:pin(check.target)}]:[]:[check]);
+    removeEndpoints(project,legacy);
     project.board=false;
   });
 }
 
 function arrange() {
   commit(project=>{
-    for (const [i,part] of project.parts.entries()) {
-      const point={x:180+(i%6)*106,y:132+Math.floor(i/6)*96,rotation:0};
+    const layout=connectedPlacement(project);
+    for (const part of project.parts) {
+      const point=layout[part.id];
       if(state.mode==='schematic') project.schematic[part.id]=point;
-      else if(!project.board || !definition(project,part.type).pins.some(pin=>topology.touching.has(`${part.id}.${pin.id}`))) {
-        if(project.board)point.y=63+Math.floor(i/6)*60+(i>=6?395:0);
+      else if(!definition(project,part.type).pins.some(pin=>topology.touching.has(`${part.id}.${pin.id}`))) {
+        if(boardIndex(project).layouts.length)point.y+=410;
         Object.assign(part,point);
       }
     }
@@ -740,21 +1070,90 @@ function arrange() {
   toast('Component positions updated');
 }
 
+function highlightNet(id) {
+  const net=topology.nets.find(item=>item.id===id||item.labels?.includes(id));
+  if(!net)return;
+  state.highlight=state.highlight===net.id?'':net.id;
+  renderCanvas();renderInspector();
+}
+
+function groupSelection(name) {
+  const members=state.selectedParts;
+  if(members.length<2)throw new Error('Shift-click at least two components to group them');
+  commit(project=>{
+    if(Object.hasOwn(project.groups,name))throw new Error('A group with that name already exists');
+    for(const [id,group] of Object.entries(project.groups)) {
+      project.groups[id]=group.filter(part=>!members.includes(part));
+      if(project.groups[id].length<2)delete project.groups[id];
+    }
+    project.groups[name]=members.slice();
+  });
+}
+
+function splitWire(data) {
+  const {wire,point}=JSON.parse(data);
+  commit(project=>{
+    const original=project.wires.find(item=>item.id===wire);
+    const path=[endpointPoint(project,original.a),...original.points,endpointPoint(project,original.b)];
+    let position, best=Infinity;
+    for(let i=0;i<path.length-1;i++) {
+      const a=path[i],b=path[i+1],dx=b.x-a.x,dy=b.y-a.y;
+      const t=Math.max(0,Math.min(1,((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+      const at={x:a.x+t*dx,y:a.y+t*dy};
+      const distance=Math.hypot(at.x-point.x,at.y-point.y);
+      if(distance<best){best=distance;position={i,at};}
+    }
+    const junction=addJunction(project,position.at), bid=`&${junction.id}`;
+    const second=newWire(project,bid,original.b,original.color,original.points.slice(position.i));
+    if(original.kind)second.kind=original.kind;
+    original.b=bid;
+    original.points=original.points.slice(0,position.i);
+    state.selection={kind:'junction',id:junction.id};
+  });
+}
+
 function showBoardReport() {
   const check=drc(state.project);
   const geometry=pcbGeometry(state.project);
   const assignments=state.project.parts.filter(part=>part.type!=='ground'&&!geometry.parts.some(item=>item.part.id===part.id));
-  showDialog('PCB design rule check',`<div class="dialog-body"><p>${check.pads} pads · ${check.routed} routed traces · ${check.unrouted} unrouted connections</p>${check.errors.length?`<ul class="inspector-console">${check.errors.slice(0,100).map(error=>`<li>${esc(error)}</li>`).join('')}</ul>`:'<p>No design rule issues detected by the local checks.</p>'}${assignments.map(part=>action('assign-footprint',`Assign footprint to ${part.id}`,'pcb',part.id,'soft-button action-wide')).join('')}</div>`);
+  showDialog('PCB design rule check',`<div class="dialog-body"><p>${check.pads} pads · ${check.routed} routed traces · ${check.vias??0} vias · ${check.unrouted} unrouted connections</p>${check.errors.length?`<ul class="inspector-console">${check.errors.slice(0,100).map(error=>`<li>${esc(error)}</li>`).join('')}</ul>`:'<p>No design rule issues detected by the local checks.</p>'}${assignments.map(part=>action('assign-footprint',`Assign footprint to ${part.id}`,'pcb',part.id,'soft-button action-wide')).join('')}</div>`);
+}
+
+const mm='type="number" step="any" required';
+const sideOptions=side=>`<label>Copper side<select name="layer"><option ${side==='front'?'selected':''}>front</option><option ${side==='back'?'selected':''}>back</option></select></label>`;
+
+function editPCBSettings() {
+  const labels={clearance:'Copper clearance',edge:'Board edge clearance',traceWidth:'Default trace width',padDiameter:'Default through-hole pad diameter',drill:'Default through-hole drill',viaDiameter:'Via diameter',viaDrill:'Via drill'};
+  formDialog('PCB rules and sizes','pcb-rules',Object.entries(labels).map(([key,label])=>inputField(key,`${label} (mm)`,state.project.pcb.rules[key],mm)).join(''),'Apply rules');
+}
+
+function addCopperDialog() {
+  const geometry=pcbGeometry(state.project,{zones:false});
+  const nets=new Map();
+  for(const pad of geometry.pads.values())if(!nets.has(pad.net))nets.set(pad.net,pad.name);
+  if(!nets.size){toast('Assign a footprint before adding a copper pour.',true);return;}
+  const net=`<label>Net<select name="anchor">${[...nets].map(([name,pad])=>`<option value="${esc(pad)}" ${name==='GND'?'selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
+  formDialog('Add copper pour','pcb-zone',net+sideOptions(state.pcbLayer)+`<div class="custom-fields">${inputField('x','X (mm)',.5,mm)}${inputField('y','Y (mm)',.5,mm)}${inputField('width','Width (mm)',geometry.width-1,mm)}${inputField('height','Height (mm)',geometry.height-1,mm)}</div>`,'Pour copper');
 }
 
 async function agentRequest(path,method='GET',data) {
-  const response=await fetch(`/api/${path}`,{method,headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined,cache:'no-store'});
+  if (!workspaceToken) throw new Error('Open the private owner link from the Ohmwork server terminal');
+  const token=workspaceToken;
+  const headers={Authorization:`Bearer ${token}`,...(data?{'Content-Type':'application/json'}:{})};
+  const response=await fetch(`/api/${path}`,{method,headers,body:data?JSON.stringify(data):undefined,cache:'no-store',redirect:'error'});
+  if (response.status===401 && token===workspaceToken) {
+    workspaceToken='';
+    state.agentPaired=false;
+    try { sessionStorage.removeItem(workspaceTokenKey); } catch { /* Storage can be disabled. */ }
+    throw new Error('Workspace access expired. Open the current private owner link from the server terminal.');
+  }
   const value=await response.json();
   if(!response.ok)throw new Error(value.error||`Agent API returned HTTP ${response.status}`);
   return value;
 }
 
 async function refreshAgent() {
+  if (!workspaceToken) return;
   try {
     const result=await agentRequest('workspace');
     const changed=state.agentOnline!==true||state.proposal?.id!==result.proposal?.id;
@@ -763,8 +1162,10 @@ async function refreshAgent() {
     state.proposal=result.proposal;
     if(changed && state.inspectorTab==='agent')renderInspector();
   } catch {
-    const changed=state.agentOnline;
+    const changed=state.agentOnline||!state.agentPaired;
     state.agentOnline=false;
+    state.proposal=null;
+    state.revision=null;
     if(changed&&state.inspectorTab==='agent')renderInspector();
   }
   byId('agent-indicator').hidden=!(state.localProposal||state.proposal);
@@ -804,7 +1205,7 @@ async function resolveProposal(accept) {
 }
 
 async function copyAgentInstructions() {
-  const instructions=`Use Ohmwork at ${location.origin}.\nGET /api/workspace to read the published project and revision.\nPOST /api/simulate with { project, options: { mode: "transient" } } for structured results.\nPOST /api/proposal with { title, revision, project } to preview your changes in the editor.\nGET /api/catalog for configurable component models. Run node tools/mcp.mjs for the stdio server. See README.md for the CDL grammar and exports.`;
+  const instructions=`Use Ohmwork at ${location.origin}.\nSet OHMWORK_TOKEN to the agent token from the Ohmwork server terminal. Send it as an Authorization: Bearer header for workspace requests.\nGET /api/workspace to read the published project and revision.\nPOST /api/simulate with { project, options: { mode: "transient" } } for structured results.\nPOST /api/proposal with { title, revision, project } to preview your changes in the editor.\nGET /api/catalog for configurable component models. Run node tools/mcp.mjs for the stdio server. See README.md for the CDL grammar and exports.`;
   if(navigator.clipboard){await navigator.clipboard.writeText(instructions);toast('Agent instructions copied');}
   else showDialog('Agent instructions',`<div class="dialog-body"><textarea aria-label="Agent instructions" readonly>${esc(instructions)}</textarea></div>`);
 }
@@ -814,6 +1215,8 @@ function handleAction(button) {
   const fromMenu=popover.contains(button);
   if(fromMenu)hideMenu();
   if(name==='projects')projectMenu(button);
+  else if(name==='boards')showMenu(button,Object.entries(boardTypes).map(([id,type])=>menuItem(type.name,'breadboard','board-place',id)).join('')+'<div class="menu-rule"></div>'+menuItem('Toggle original breadboard','breadboard','toggle-board')+menuItem('Place a junction','plus','tool','junction'));
+  else if(name==='board-place'){tool('select');state.boardPlacement=value;renderCanvasControls();}
   else if(name==='export')exportMenu(button);
   else if(name==='categories')showMenu(button,categories.map(category=>menuItem(category,'layers','category',category)).join(''));
   else if(name==='category'){state.category=value;libraryPanel(state.project,state.category,state.search);}
@@ -824,11 +1227,23 @@ function handleAction(button) {
   else if(name==='tool')tool(value);
   else if(name==='run')runTransport();
   else if(name==='step' && state.simulation){pauseTransport();state.cursor=Math.min(state.cursor+1,state.simulation.frames.length-1);renderFrame(true);}
-  else if(name==='reset'){stopTransport();renderTransport();renderFrame(true);}
+  else if(name==='reset'){requestSimulation();render();}
   else if(name==='undo'||name==='redo')navigateHistory(name);
   else if(name==='add-part')addComponent(value);
   else if(name==='rotate')rotate();
   else if(name==='duplicate')duplicate();
+  else if(name==='route-wires'){
+    commit(project=>{for(const wire of project.wires)wire.points=routeCircuitWire(project,wire.a,wire.b);});
+    toast('Jumper routes updated');
+  }
+  else if(name==='highlight-net')highlightNet(value);
+  else if(name==='highlight-pin')highlightNet(topology.pinNet.get(value)?.id);
+  else if(name==='highlight-wire')highlightNet(topology.pinNet.get(state.project.wires.find(wire=>wire.id===value)?.a)?.id);
+  else if(name==='label-pin')formDialog('Label electrical net','label',`<p>Matching labels connect electrically. Terminal ${esc(value)}.</p><input type="hidden" name="pin" value="${esc(value)}">${inputField('name','Net name','','maxlength="48" required')}`,'Place label');
+  else if(name==='split-wire')splitWire(value);
+  else if(name==='group-parts')formDialog('Group selected components','group',inputField('name','Group ID','','maxlength="48" required'),'Create group');
+  else if(name==='ungroup-parts')commit(project=>{delete project.groups[value];});
+  else if(name==='annotate')formDialog('Component annotation','annotation',inputField('note','Annotation',partSelected()?.note??'','maxlength="180"'),'Save annotation');
   else if(name==='delete')deleteSelection();
   else if(name==='straighten'&&state.selection?.kind==='wire')commit(project=>{project.wires.find(wire=>wire.id===state.selection.id).points=[];});
   else if(name==='grid'||name==='snap'){state[name]=!state[name];renderCanvasControls();renderCanvas();}
@@ -836,7 +1251,8 @@ function handleAction(button) {
   else if(name==='zoom-out')changeZoom(1/1.22);
   else if(name==='zoom-reset'){state.zoom=1;state.pan={x:0,y:0};renderCanvas();}
   else if(name==='fit')fit();
-  else if(name==='wire-colors')showMenu(button,Object.entries(wireColors).map(([color,hex])=>`<button class="menu-item${state.wireColor===color?' active':''}" data-action="wire-color" data-value="${color}"><span class="wire-swatch" style="background:${hex}"></span>${color.charAt(0).toUpperCase()+color.slice(1)}</button>`).join(''));
+  else if(name==='wire-colors')showMenu(button,Object.entries(wireColors).map(([color,hex])=>`<button class="menu-item${state.wireColor===color?' active':''}" data-action="wire-color" data-value="${color}"><span class="wire-swatch" style="background:${hex}"></span>${color.charAt(0).toUpperCase()+color.slice(1)}</button>`).join('')+menuItem('Jumper wire','wire','wire-style','jumper')+menuItem('Solder bridge','wire','wire-style','solder'));
+  else if(name==='wire-style'){state.wireStyle=value;tool('wire');toast(value==='solder'?'Solder bridge tool enabled':'Jumper wire tool enabled');}
   else if(name==='wire-color'){state.wireColor=value;renderCanvasControls();renderCanvas();}
   else if(name==='net-signal'){state.signal=`nets|${value}`;state.dockTab='scope';state.dockSize='normal';renderTabs();renderScope();}
   else if(name==='dock-tab'||name==='main-file'||name==='file-open') {
@@ -871,8 +1287,15 @@ function handleAction(button) {
   else if(name==='import')byId('import-input').click();
   else if(name==='toggle-board')toggleBoard();
   else if(name==='arrange')arrange();
-  else if(name==='add-custom')formDialog('Import custom component','custom',`<p>Set the type identifier, display name, pin offsets, and model. Use a layout-only model or a two-pin resistor.</p>${inputField('type','Type identifier','custom_resistor','required')}<label>Component JSON<textarea name="model" required>${esc(JSON.stringify({name:'Custom resistor',prefix:'RX',model:'resistive',resistance:330,pins:[{id:'p1',name:'Pin 1',x:-38,y:0},{id:'p2',name:'Pin 2',x:38,y:0}]},null,2))}</textarea></label>`,'Import model');
+  else if(name==='add-custom')showCustomEditor();
+  else if(name==='edit-custom')showCustomEditor(value);
+  else if(name==='import-custom-json')formDialog('Import component JSON','custom-json',inputField('name','Type identifier','custom_part','required maxlength="48"')+'<label>Component model JSON<textarea name="model" required></textarea></label>','Import model');
   else if(name==='pcb-layer' && state.mode==='pcb'){state.pcbLayer=state.pcbLayer==='front'?'back':'front';renderCanvasControls();renderCanvas();}
+  else if(name==='pcb-via')pcbViaTool();
+  else if(name==='pcb-rules')editPCBSettings();
+  else if(name==='pcb-zone')addCopperDialog();
+  else if(name==='remove-zone')commit(project=>{project.pcb.zones.splice(Number(value),1);});
+  else if(name==='pcb-silk')formDialog('Add PCB silkscreen label','pcb-silk',inputField('text','Text','','required maxlength="48"')+sideOptions(state.pcbLayer)+`<div class="custom-fields">${inputField('x','X (mm)',5,mm)}${inputField('y','Y (mm)',5,mm)}${inputField('size','Height (mm)',1,mm)}</div>`,'Add label');
   else if(name==='pcb-3d'){state.pcb3d=!state.pcb3d;cancelWire();state.tool='select';renderCanvasControls();renderCanvas();}
   else if(name==='pcb-check')showBoardReport();
   else if(name==='assign-footprint'){closeDialog();select({kind:'part',id:value},true);}
@@ -893,7 +1316,7 @@ function handleAction(button) {
     const values=key&&result.mode!=='ac'?result.frames.map(frame=>frame.probes[key]).filter(Number.isFinite):[];
     showDialog('Simulation summary',`<div class="dialog-body"><p>${result?`${esc(result.mode)} analysis produced ${result.frames.length} sample${result.frames.length===1?'':'s'}.`:'Run a simulation to inspect the circuit.'}</p>${values.length?`<p>${esc(key)} ranges from ${number(Math.min(...values),3)} V to ${number(Math.max(...values),3)} V.</p>`:''}<ul class="inspector-console">${(result?.warnings??validation).map(item=>`<li>${esc(item.message)}</li>`).join('')}</ul></div>`);
   }
-  else if(name==='help')showDialog('Ohmwork shortcuts',`<div class="dialog-body">${[['Select','V'],['Draw wire / route trace','W'],['Pan','H or Space + drag'],['Rotate selection','R'],['Duplicate selection','Ctrl+D'],['Delete selection','Delete'],['Undo / redo','Ctrl+Z / Ctrl+Shift+Z'],['Find / replace in editor','Ctrl+F'],['Complete code token','Ctrl+Space'],['Apply circuit code','Ctrl+Enter']].map(([label,key])=>`<div class="keyline"><span>${esc(label)}</span><kbd>${esc(key)}</kbd></div>`).join('')}<p>Click two pins to connect them. Click the canvas between pins to add wire bends. Double-click a switch or button to toggle it.</p></div>`);
+  else if(name==='help')showDialog('Ohmwork shortcuts',`<div class="dialog-body">${[['Select','V'],['Draw wire / route trace','W'],['Place junction','J'],['Cut stripboard','C'],['Multi-select','Shift + click'],['Pan','H or Space + drag'],['Rotate selection','R'],['Duplicate selection','Ctrl+D'],['Delete selection','Delete'],['Undo / redo','Ctrl+Z / Ctrl+Shift+Z'],['Find / replace in editor','Ctrl+F'],['Complete code token','Ctrl+Space'],['Apply circuit code','Ctrl+Enter']].map(([label,key])=>`<div class="keyline"><span>${esc(label)}</span><kbd>${esc(key)}</kbd></div>`).join('')}<p>Click two pins to connect them. Click the canvas between pins to add wire bends. Double-click a slide switch to toggle it. Hold a push button to close it.</p></div>`);
   else if(name==='close-dialog')closeDialog();
 }
 
@@ -915,7 +1338,15 @@ document.addEventListener('change',event=>{
       if(state.transport==='running')playbackStart=performance.now()-(currentFrame()?.time??0)*1000/state.speed;
     }
     if(target.name==='mode'&&target.closest('[data-form=analysis]'))for(const box of dialog.querySelectorAll('[data-analysis-fields]'))box.hidden=box.dataset.analysisFields!==target.value;
+    if(target.name==='behavior'&&target.closest('[data-form=custom-editor]'))for(const box of dialog.querySelectorAll('[data-custom-fields]'))box.hidden=box.dataset.customFields!==target.value;
     const part=partSelected();
+    if(target.dataset.boardField&&state.selection?.kind==='board') {
+      const key=target.dataset.boardField,id=state.selection.id;
+      commit(project=>{
+        if(key==='rails')project.boards.find(board=>board.id===id).rails=target.value;
+        else movePrototypingBoard(project,id,{[key]:target.valueAsNumber});
+      });
+    }
     if(target.dataset.field && part) {
       const key=target.dataset.field;
       const field=definition(state.project,part.type).props[key];
@@ -927,16 +1358,16 @@ document.addEventListener('change',event=>{
       commit(project=>{
         if(!part){project.pcb[key]=value;return;}
         if(state.mode==='pcb'){
-          const item=pcbGeometry(project).parts.find(item=>item.part.id===part.id);
-          if(item)project.pcb.placement[part.id]={x:item.x,y:item.y,rotation:item.rotation??0,footprint:item.footprint,[key]:value};
+          project.pcb.placement[part.id]={...pcbPlacement(project,part.id),[key]:value};
         } else if(state.mode==='schematic'){const point=position(part);project.schematic[part.id]={x:point.x,y:point.y,rotation:point.rotation,[key]:value};}
         else project.parts.find(item=>item.id===part.id)[key]=value;
       });
     }
     if(target.hasAttribute('data-footprint') && part) commit(project=>{
-      const placed=pcbGeometry(project).parts.find(item=>item.part.id===part.id);
-      project.pcb.placement[part.id]={x:placed?.x??10,y:placed?.y??12,rotation:placed?.rotation??0,...(target.value?{footprint:target.value}:{})};
+      const {footprint,pads,...placement}=pcbPlacement(project,part.id);
+      project.pcb.placement[part.id]={...placement,...(target.value?{footprint:target.value}:{})};
     });
+    if(target.hasAttribute('data-pcb-side')&&part)commit(project=>{project.pcb.placement[part.id]={...pcbPlacement(project,part.id),side:target.value};});
     if(target.hasAttribute('data-wire-color'))commit(project=>{const wire=project.wires.find(item=>item.id===state.selection?.id);if(wire)wire.color=target.value;});
   } catch(error){renderInspector();errorToast(error);}
 });
@@ -967,6 +1398,16 @@ dialog.addEventListener('submit',event=>{
   try {
     if(form.dataset.form==='new')openProject(crypto.randomUUID(),emptyProject(data.name.trim()));
     if(form.dataset.form==='rename')commit(project=>{project.name=data.name.trim();});
+    if(form.dataset.form==='group')groupSelection(data.name.trim());
+    if(form.dataset.form==='label')commit(project=>{
+      project.labels=project.labels.filter(label=>label.pin!==data.pin);
+      project.labels.push({pin:data.pin,name:data.name.trim()});
+      state.highlight=data.name.trim().toUpperCase();
+    });
+    if(form.dataset.form==='annotation'&&partSelected()) {
+      const id=partSelected().id;
+      commit(project=>{const part=project.parts.find(part=>part.id===id);if(data.note.trim())part.note=data.note.trim();else delete part.note;});
+    }
     if(form.dataset.form==='file') {
       const name=data.name.trim();
       if(Object.hasOwn(state.project.files,name))throw new Error('A file with that name already exists');
@@ -976,7 +1417,7 @@ dialog.addEventListener('submit',event=>{
     }
     if(form.dataset.form==='analysis') {
       const mode=data.mode;
-      if(mode==='transient')commit(project=>{project.simulation={duration:Number(data.duration),step:Number(data.step)};});
+      if(mode==='transient')commit(project=>{project.simulation={duration:Number(data.duration),step:Number(data.step),...(data.strategy==='auto'?{}:{adaptive:data.strategy==='true'})};});
       if(mode==='ac') {
         const sweep={from:Number(data.from),to:Number(data.to),samples:Number(data.samples)};
         if(sweep.to<=sweep.from)throw new Error('End frequency must exceed the start frequency');
@@ -985,14 +1426,16 @@ dialog.addEventListener('submit',event=>{
       state.analysis=mode;
       state.dockTab='scope';state.dockSize='normal';requestSimulation();render();
     }
-    if(form.dataset.form==='custom') {
-      const key=data.type.trim();
-      if(!/^[A-Za-z][\w-]{0,47}$/.test(key)||['constructor','prototype'].includes(key)||definition(state.project,key))throw new Error('Use a new component type identifier');
-      const model=JSON.parse(data.model);
-      commit(project=>{project.custom[key]=model;});
-      state.libTab='components';state.category='Custom';state.search='';byId('component-search').value='';renderTabs();libraryPanel(state.project,state.category,state.search);
-    }
+    if(form.dataset.form==='custom-editor')saveCustomComponent(data);
+    if(form.dataset.form==='custom-json')commit(project=>{
+      const id=data.name.trim();
+      if(!/^[A-Za-z][\w-]{0,47}$/.test(id)||['constructor','prototype'].includes(id)||definition(project,id))throw new Error('Use a new component type identifier');
+      project.custom[id]=JSON.parse(data.model);
+    });
     if(form.dataset.form==='hole')commit(project=>{project.pcb.holes.push({x:Number(data.x),y:Number(data.y),diameter:Number(data.diameter)});});
+    if(form.dataset.form==='pcb-rules')commit(project=>{project.pcb.rules=Object.fromEntries(Object.entries(data).map(([key,value])=>[key,Number(value)]));});
+    if(form.dataset.form==='pcb-zone')commit(project=>{project.pcb.zones.push({anchor:data.anchor,layer:data.layer,x:Number(data.x),y:Number(data.y),width:Number(data.width),height:Number(data.height)});});
+    if(form.dataset.form==='pcb-silk')commit(project=>{project.pcb.silk.push({text:data.text.trim(),layer:data.layer,x:Number(data.x),y:Number(data.y),size:Number(data.size)});});
     if(form.dataset.form==='prompt') {
       const prompt=data.prompt.toLowerCase();
       const key=/counter|flip.flop/.test(prompt)?'counter':/filter|rc\b/.test(prompt)?'rc':/blink|led/.test(prompt)?'blink':'';
@@ -1007,13 +1450,22 @@ dialog.addEventListener('submit',event=>{
 byId('import-input').addEventListener('change',async event=>{
   const file=event.target.files[0];
   if(!file)return;
+  event.target.value='';
+  pendingImport?.abort();
+  const controller=new AbortController();
+  pendingImport=controller;
   try {
     if(file.size>5_000_000)throw new Error('Import a project smaller than 5 MB');
     const source=await file.text();
-    openProject(crypto.randomUUID(),readProject(source),source.trim().startsWith('{')?undefined:source);
+    const kicad=/\.kicad_pcb$/i.test(file.name)||source.trim().startsWith('(kicad_pcb');
+    const project=await readSourceInWorker({source,kicadName:kicad?file.name.replace(/\.kicad_pcb$/i,''):undefined},controller.signal);
+    if(controller.signal.aborted)return;
+    openProject(crypto.randomUUID(),project,kicad||source.trim().startsWith('{')?undefined:source);
+    if(kicad)setMode('pcb');
     libraryPanel(state.project,state.category,state.search);
     toast(`Imported ${file.name}`);
-  } catch(error){errorToast(error);}finally{event.target.value='';}
+  } catch(error){if(!controller.signal.aborted)errorToast(error);}
+  finally{if(pendingImport===controller)pendingImport=null;}
 });
 
 document.addEventListener('keydown',event=>{
@@ -1028,13 +1480,25 @@ document.addEventListener('keydown',event=>{
     }
     if(key==='/'){event.preventDefault();state.libTab='components';renderTabs();byId('component-search').focus();}
     else if(key==='v')tool('select'); else if(key==='w')tool('wire'); else if(key==='h')tool('pan');
+    else if(key==='j'&&state.mode!=='pcb')tool('junction');
+    else if(key==='c'&&state.mode==='breadboard'&&state.project.boards.some(board=>board.type==='stripboard'))tool('cut');
+    else if(key==='l'&&state.mode==='pcb')pcbViaTool();
     else if(key==='r')rotate(); else if(key==='delete'||key==='backspace'){event.preventDefault();deleteSelection();}
-    else if(key==='escape'){cancelWire();state.tool='select';select(null);}
+    else if(key==='escape'){cancelWire();state.boardPlacement='';state.highlight='';state.tool='select';select(null);}
     else if(key===' ' && (event.target===document.body||event.target===scene)){event.preventDefault();spacePan=true;canvas.classList.add('tool-pan');}
   }catch(error){errorToast(error);}
 });
-document.addEventListener('keyup',event=>{if(event.key===' '&&spacePan){spacePan=false;canvas.classList.toggle('tool-pan',state.tool==='pan');}});
+document.addEventListener('keyup',event=>{
+  if(event.key!==' ')return;
+  if(spacePan){spacePan=false;canvas.classList.toggle('tool-pan',state.tool==='pan');}
+  for(const button of [...state.heldButtons])if(state.drag?.button!==button)setButton(button,false);
+});
 window.addEventListener('pagehide',flushFirmware);
+window.addEventListener('hashchange',()=>{
+  if (!readPrivateLink()) return;
+  state.agentPaired=true;
+  void refreshAgent();
+});
 
 for(const element of document.querySelectorAll('[data-icon]'))element.innerHTML=icon(element.dataset.icon);
 new ResizeObserver(()=>{renderCanvas();renderScope();}).observe(canvas);

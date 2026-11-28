@@ -1,3 +1,5 @@
+import { physicalCatalog } from './physical.mjs';
+
 const pin = (id, x, y, name = id) => ({ id, x, y, name });
 const number = (label, value, unit, min, max) => ({ label, value, unit, min, max, kind: 'number' });
 const choice = (label, value, options) => ({ label, value, options, kind: 'select' });
@@ -15,7 +17,7 @@ function part(name, category, prefix, pins, props, model = 'approximate', footpr
 export const categories = ['Passive', 'Semiconductors', 'Inputs', 'Sources', 'Logic', 'ICs', 'Boards', 'Outputs', 'Instruments', 'Prototyping', 'Custom'];
 
 export const catalog = {
-  resistor: part('Resistor', 'Passive', 'R', pair, { resistance: number('Resistance', 220, 'Ω', 0.001, 1e12), power: number('Power rating', 0.25, 'W', 0.001, 10000) }, 'electrical', 'Axial resistor'),
+  resistor: part('Resistor', 'Passive', 'R', pair, { resistance: number('Resistance', 220, 'Ω', 0.001, 1e12), power: number('Power rating', 0.25, 'W', 0.001, 10000), tolerance:number('Tolerance',5,'%',.1,100) }, 'electrical', 'Axial resistor'),
   capacitor: part('Capacitor', 'Passive', 'C', [pin('p1', -9.5, 23, 'Pin 1'), pin('p2', 9.5, 23, 'Pin 2')], { capacitance: number('Capacitance', 100, 'µF', 0.000001, 1e9) }, 'electrical', 'Radial capacitor'),
   inductor: part('Inductor', 'Passive', 'L', pair, { inductance: number('Inductance', 10, 'mH', 0.000001, 1e9) }, 'electrical', 'Axial resistor'),
   potentiometer: part('Potentiometer', 'Passive', 'RV', [pin('a', -19, 26, 'End A'), pin('w', 0, 26, 'Wiper'), pin('b', 19, 26, 'End B')], { resistance: number('Resistance', 10000, 'Ω', 0.01, 1e12), position: number('Wiper position', 0.5, '', 0, 1) }, 'electrical', '3-pin header'),
@@ -72,15 +74,42 @@ export const catalog = {
   header: part('3-pin connector', 'Prototyping', 'J', [pin('p1', -19, 0), pin('p2', 0, 0), pin('p3', 19, 0)], {}, 'visual', '3-pin header')
 };
 
+// Existing CDL IDs keep their terminal names and geometry.
+const legacy555 = catalog.timer;
+const legacy358 = catalog.opamp;
+const legacy7805 = catalog.regulator;
+const legacyHC00 = catalog['74hc00'];
+Object.assign(catalog,physicalCatalog);
+function upgradeLegacy(legacy, target) {
+  return { ...target, ...legacy, model:target.model, props:target.props,
+    pins:legacy.pins.map(pin=>({ ...target.pins.find(physical=>physical.id===pin.id),...pin })) };
+}
+catalog.timer=upgradeLegacy(legacy555,catalog.ne555);
+catalog.opamp=upgradeLegacy(legacy358,catalog.lm358);
+catalog.regulator={...upgradeLegacy(legacy7805,catalog['7805']),footprint:'TO-220-3'};
+catalog.sn74hc00=catalog['74hc00'];
+catalog['74hc00']=upgradeLegacy(legacyHC00,catalog['74hc00']);
+catalog.bjt={...catalog.bjt,model:'approximate',analog:{kind:'bjt',polarity:'NPN'},props:catalog['2n3904'].props};
+catalog.transformer={...catalog.transformer,model:'approximate',analog:{kind:'transformer'},props:{ratio:number('Secondary / primary turns ratio',1,'',.01,100),magnetizing:number('Magnetizing inductance',10,'mH',.01,1e8)}};
+for(const id of ['lcd','oled'])catalog[id]={...catalog[id],model:'approximate',analog:{kind:id==='lcd'?'hd44780':'ssd1306',positive:id==='lcd'?'vdd':'vcc',negative:id==='lcd'?'vss':'gnd'},props:{current:number('Powered load',id==='lcd'?2:15,'mA',.01,1000)}};
+
 export const featured = ['resistor', 'capacitor', 'led', 'button', 'voltage', 'arduino', 'potentiometer', 'diode', 'pulse', 'switch', 'inductor', 'ground'];
 export const wireColors = { red: '#ef5555', amber: '#f1ae42', green: '#58c383', blue: '#4a9aef', purple: '#ad82fa', white: '#e7e9ef', black: '#323640' };
 export const ledColors = { red: '#eb4b47', green: '#4fe181', blue: '#49a6ff', amber: '#ffc257', white: '#f4f7ff' };
 export const logicTypes = ['not', 'and', 'or', 'nand', 'nor', 'xor', 'xnor', 'dff', 'jk', 'mux', 'decoder', 'counter', 'register', '74hc00'];
+const dip = (count,width = 7.62) => Array.from({length:count},(_,i)=>[i<count/2?0:width,(i<count/2?i:count-1-i)*2.54]);
 export const footprints = {
   'Axial resistor': [[0, 0], [7.62, 0]], 'Radial capacitor': [[0, 0], [2.54, 0]], '2-pin LED': [[0, 0], [2.54, 0]],
   '2-pin header': [[0, 0], [2.54, 0]], '3-pin header': [[0, 0], [2.54, 0], [5.08, 0]],
   'DIP-8': [[0,0],[0,2.54],[0,5.08],[0,7.62],[7.62,7.62],[7.62,5.08],[7.62,2.54],[7.62,0]],
-  'DIP-14': Array.from({ length: 14 }, (_, i) => [i < 7 ? 0 : 7.62, (i < 7 ? i : 13 - i) * 2.54])
+  'DIP-14':dip(14),'DIP-16':dip(16),'DIP-20':dip(20),'DIP-28':dip(28,15.24),'DIP-40':dip(40,15.24),
+  'Socket DIP-8':dip(8),'Socket DIP-14':dip(14),'Socket DIP-16':dip(16),'Socket DIP-20':dip(20),'Socket DIP-28':dip(28,15.24),'Socket DIP-40':dip(40,15.24),
+  'Display-10':dip(10,7.62),'TO-92-3':[[0,0],[2.54,0],[5.08,0]],'TO-220-3':[[0,0],[2.54,0],[5.08,0]],
+  'Axial 7.62 mm':[[0,0],[7.62,0]],'Axial 10.16 mm':[[0,0],[10.16,0]],'DO-35':[[0,0],[7.62,0]],'DO-41':[[0,0],[10.16,0]],
+  'Radial 2.50 mm':[[0,0],[2.5,0]],'Radial 5.00 mm':[[0,0],[5,0]],'LED 3 mm':[[0,0],[2.54,0]],'LED 5 mm':[[0,0],[2.54,0]],
+  'SMD 0603':[[0,0],[1.55,0]],'SMD 0805':[[0,0],[1.9,0]],'SOT-23':[[0,0],[1.9,0],[.95,2.2]],'SOIC-8':[[0,0],[0,1.27],[0,2.54],[0,3.81],[5.4,3.81],[5.4,2.54],[5.4,1.27],[5.4,0]]
 };
+
+export const smdFootprints = new Set(['SMD 0603','SMD 0805','SOT-23','SOIC-8']);
 
 export const defaultProps = definition => Object.fromEntries(Object.entries(definition.props).map(([key, field]) => [key, field.value]));

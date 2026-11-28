@@ -1,0 +1,4 @@
+Scanning dir C:\Users\user\AppData\Local\Temp\ohmwork-security-audit-466abce9-e451-4189-970e-2032be81486f\snapshot
+Starting filesystem walk for root: C:\
+End status: 8 dirs visited, 57 inodes visited, 0 Extract calls, 11.7884ms elapsed, 11.7884ms wall time
+No package sources found

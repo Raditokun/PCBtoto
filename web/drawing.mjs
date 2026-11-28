@@ -1,6 +1,7 @@
 import { catalog, defaultProps, ledColors, wireColors } from '../core/catalog.mjs';
 import { board, buildNets, definition, endpointPoint, holes } from '../core/project.mjs';
-import { pcbGeometry, unrouted } from '../core/pcb.mjs';
+import { boardIndex } from '../core/prototyping.mjs';
+import { pcbGeometry, tracePoints, unrouted } from '../core/pcb.mjs';
 
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const r = (x,y,w,h,rx,attrs) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${attrs}/>`;
@@ -33,6 +34,34 @@ function resistorArt(id, value, type) {
 }
 
 export function artwork(type, props, id, energized = false, model = catalog[type]) {
+  if(model?.appearance) {
+    const {shape,color,width,height,label}=model.appearance;
+    const body=shape==='circle'?`<ellipse cx="0" cy="0" rx="${width/2}" ry="${height/2}" fill="${color}" stroke="#9eacba"/>`:r(-width/2,-height/2,width,height,4,`fill="${color}" stroke="#9eacba"`);
+    return model.pins.map(pin=>p(`M${pin.x} ${pin.y}L0 0`,metal)).join('')+body+t(0,3,label??model.name,`fill="#edf2e5" ${mono} text-anchor="middle" font-size="9"`);
+  }
+  if(model?.analog?.kind==='display') {
+    const color=ledColors[props.color]??'#eb4b47';
+    const shapes={a:'M-10 -17h20',b:'M13 -14v12',c:'M13 3v12',d:'M-10 18h20',e:'M-13 3v12',f:'M-13 -14v12',g:'M-10 0h20',dp:'M20 18h.1'};
+    const lamps=typeof energized==='object'?energized:{};
+    return model.pins.map(pin=>p(`M${pin.x} ${pin.y}L${pin.x} ${Math.sign(pin.y)*21}`,metal)).join('')+r(-47,-23,94,46,4,darkPart)+Object.entries(shapes).map(([segment,line])=>p(line,`stroke="${lamps[segment]>.0005?color:'#522f38'}" stroke-width="4" stroke-linecap="round"`)).join('');
+  }
+  if(model?.package?.startsWith('PDIP-') && !['timer','opamp','74hc00'].includes(type)) {
+    const half=Math.max(...model.pins.map(pin=>Math.abs(pin.x)))+7;
+    const body=r(-half,-21,half*2,42,5,darkPart);
+    const leads=model.pins.map(pin=>r(pin.x-3.2,Math.min(pin.y,Math.sign(pin.y)*20),6.4,9.5,.8,silver)).join('');
+    const numbering=model.pins.map(pin=>t(pin.x,Math.sign(pin.y)*15+3,pin.number,`fill="#afbad0" ${mono} font-size="6.7" text-anchor="middle"`)).join('');
+    const name=model.name.replace('IC socket · ','Socket ').slice(0,20);
+    return `${leads}${body}${p(`M${-half} -7a7 7 0 0 1 0 14`, 'fill="#161a26" stroke="#718097"')}${c(-half+10,-12,2.2,'fill="#bfc2c6"')}${numbering}${t(0,3,name,`fill="#d7dedc" ${mono} font-weight="bold" text-anchor="middle" font-size="10"`)}`;
+  }
+  if(model?.primitive && model.primitive!==type) {
+    const ref=catalog[model.primitive];
+    const span=(Math.max(...model.pins.map(pin=>pin.x))-Math.min(...model.pins.map(pin=>pin.x)))/(Math.max(...ref.pins.map(pin=>pin.x))-Math.min(...ref.pins.map(pin=>pin.x)));
+    if(type==='ceramic'||type==='film')return `${p(`M${model.pins[0].x} -8v8m${model.pins[1].x-model.pins[0].x}-8v8`,metal)}${type==='ceramic'?c(0,-13,12,'fill="#b67135" stroke="#d4a16b"'):r(-20,-27,40,20,3,'fill="#c78b39" stroke="#e1a65d"')}`;
+    if(type==='electrolytic')return `<g transform="translate(0 -23)">${artwork('capacitor',props,id,false,ref)}</g>`;
+    return `<g transform="scale(${span} 1)">${artwork(model.primitive,props,id,energized,ref)}</g>`;
+  }
+  if(model?.package==='TO-92-3')return artwork('bjt',props,id,false,catalog.bjt);
+  if(model?.package==='TO-220-3'&&type!=='regulator')return artwork('regulator',props,id,false,catalog.regulator);
   if (type === 'resistor' || type === 'inductor') return resistorArt(id, props.resistance ?? 1000, type);
   if (type === 'led' || type === 'buzzer') {
     const paint = ledColors[props.color] ?? '#5b616d';
@@ -59,7 +88,19 @@ export function artwork(type, props, id, energized = false, model = catalog[type
   }
   if (type === 'oled' || type === 'lcd' || type === 'seven' || type === 'analyzer') {
     const w = type === 'lcd' ? 118 : 69;
-    return `${r(-w/2,-26,w,52,5,`fill="url(#${id}-module)" stroke="#60928d"`)}${r(-w/2+6,-18,w-12,35,3,'fill="#242d3d" stroke="#45665a"')}${t(0,7,type === 'seven' ? '8.8' : type === 'analyzer' ? '0101' : type.toUpperCase(),`fill="${type === 'seven' ? '#ee7770' : '#98deaf'}" ${mono} font-size="17" text-anchor="middle"`)}${model.pins.map(pin => c(pin.x,pin.y,2.3,silver)).join('')}`;
+    let pixels='';
+    const screen=typeof energized==='object'?energized:null;
+    if(screen?.kind==='hd44780'&&screen.on)pixels=screen.lines.map((line,index)=>t(-48,-3+12*index,line,`fill="#d3eb97" ${mono} font-size="9" xml:space="preserve"`)).join('');
+    if(screen?.kind==='ssd1306'&&screen.on) {
+      let image='';
+      for(let i=0;i<1024;i++) {
+        const bits=parseInt(screen.pixels.slice(i*2,i*2+2),16)^(screen.invert?255:0);
+        for(let y=0;y<8;y++)if(bits&(1<<y))image+=`M${-27+i%128*.42} ${-14+(Math.floor(i/128)*8+y)*.42}h.4`;
+      }
+      pixels=p(image,'fill="none" stroke="#b5eeff" stroke-width=".39"');
+    }
+    if(!screen)pixels=t(0,7,type==='seven'?'8.8':type==='analyzer'?'0101':type.toUpperCase(),`fill="${type==='seven'?'#ee7770':'#98deaf'}" ${mono} font-size="17" text-anchor="middle"`);
+    return `${r(-w/2,-26,w,52,5,`fill="url(#${id}-module)" stroke="#60928d"`)}${r(-w/2+6,-18,w-12,35,3,'fill="#242d3d" stroke="#45665a"')}${pixels}${model.pins.map(pin=>c(pin.x,pin.y,2.3,silver)).join('')}`;
   }
   if (['mosfet','bjt','regulator'].includes(type)) return `${p('M-19 5v19m19-19v19m19-19v19',metal)}${r(-23,-17,46,30,4,darkPart)}${type === 'bjt' ? p('M-21 -8Q0-25 21-8','fill="none" stroke="#687484"') : c(0,-13,3,'fill="#a4aab0"')}${t(0,4,({mosfet:'MOS',bjt:'NPN',regulator:'7805'})[type],`fill="#b9c4d0" ${mono} font-size="9" text-anchor="middle"`)}`;
   if (type === 'header') return `${r(-27,-9,54,18,3,darkPart)}${model.pins.map(pin => r(pin.x-4,pin.y-4,8,8,1,'fill="#b89a62" stroke="#665337"')).join('')}`;
@@ -73,12 +114,12 @@ export function artwork(type, props, id, energized = false, model = catalog[type
 let artCounter = 0;
 export function thumbnail(type, model = catalog[type], props = defaultProps(model), energized = false) {
   const id = `thumbnail-${++artCounter}`;
-  const box = model.category === 'Boards' ? '-80 -45 160 90' : '-54 -34 108 68';
+  const half = Math.max(54,...model.pins.map(pin=>Math.abs(pin.x)+10));
+  const box = model.category === 'Boards' ? '-80 -45 160 90' : `${-half} -34 ${half*2} 68`;
   return `<svg viewBox="${box}" aria-hidden="true">${defs(id)}${artwork(type, props, id, energized, model)}</svg>`;
 }
 
 const holesDrawing = holes.map(hole => `<g><rect x="${hole.x - 3.1}" y="${hole.y - 3.1}" width="6.2" height="6.2" rx="1.17" fill="${hole.strip.length === 2 ? '#b5aea2' : '#c0bbb1'}"/><rect x="${hole.x - 2.1}" y="${hole.y - 2.2}" width="4.2" height="4.4" rx=".45" fill="#696964"/><path d="M${hole.x-1.65} ${hole.y+1.5}h3.3" stroke="#9a998e" stroke-width=".55"/></g>`).join('');
-const holeTargets = start => holes.map(hole => `<circle data-pin="${hole.id}" cx="${hole.x}" cy="${hole.y}" r="7" class="hole-hit${hole.id===start?' source':''}"><title>${hole.id.slice(1)}</title></circle>`).join('');
 const boardDrawing = (() => {
   const { x,y,width,height } = board;
   const labels = Array.from({length:30},(_,i) => t(171+i*19,172,String(i+1),'text-anchor="middle"') + t(171+i*19,351,String(i+1),'text-anchor="middle"')).join('');
@@ -87,15 +128,37 @@ const boardDrawing = (() => {
     <g ${mono} font-size="7.1" font-weight="600" fill="#807d74">${labels}${[181,198,215,232,249,269,286,303,320,337].map((y,i)=>t(154,y+2.7,'ABCDEFGHIJ'[i],'text-anchor="middle"')+t(744,y+2.7,'ABCDEFGHIJ'[i],'text-anchor="middle"')).join('')}</g>${holesDrawing}`;
 })();
 
+function prototypeDrawing(layout,selected) {
+  if(!layout.id)return boardDrawing;
+  const wood=layout.grid;
+  const bg=wood?'#785031':'url(#scene-board)';
+  const labels=new Map();
+  for(const hole of layout.local) {
+    if(!labels.has(hole.row))labels.set(hole.row,hole.y);
+  }
+  const strips=layout.type==='stripboard'?[...labels.values()].map(y=>p(`M23 ${y}H${layout.width-23}`,'stroke="#b7804b" stroke-width="10" opacity=".8" pointer-events="none"')).join(''):'';
+  const cuts=(layout.cuts??[]).map(cut=>{
+    const hole=layout.local.find(hole=>`${hole.row}${hole.column}`===cut);
+    return hole?p(`M${hole.x-9.5} ${hole.y-7}v14`,'stroke="#422720" stroke-width="4" pointer-events="none"'):'';
+  }).join('');
+  const rails=layout.local.filter(hole=>hole.rail&&hole.column===1).map(hole=>p(`M25 ${hole.y+8}H${layout.width-25}`,`stroke="${hole.row.includes('+')?'#bf645e':'#537ead'}" stroke-width="1.2" stroke-dasharray="${layout.rails==='split'?`${layout.width/2-35} 20`:'none'}"`)).join('');
+  const physical=layout.local.filter(hole=>!hole.rail);
+  const trench=!wood?p(`M8 ${(labels.get('E')+labels.get('F'))/2}H${layout.width-8}`,'stroke="#bdb9af" stroke-width="14"'):'';
+  const pad=hole=>wood?c(hole.x,hole.y,4.2,'fill="#c99857" stroke="#e6b47d" stroke-width=".5"')+c(hole.x,hole.y,1.9,'fill="#37282a"'):r(hole.x-2.7,hole.y-2.7,5.4,5.4,.6,'fill="#797871" stroke="#bdb7a9" stroke-width="1"');
+  const text=`pointer-events="none" fill="${wood?'#ead3ac':'#7c786e'}" font-size="8" ${mono}`;
+  return `<g transform="translate(${layout.x} ${layout.y}) rotate(${layout.rotation})" data-board="${layout.id}">${r(-2,4,layout.width+4,layout.height+2,8,'fill="#090a13" opacity=".4"')}${r(0,0,layout.width,layout.height,7,`fill="${bg}" stroke="${selected?'#c2ef76':wood?'#b98964':'#f3efe2'}" stroke-width="${selected?2:1.1}"`)}${trench}${strips}${cuts}${rails}${layout.local.map(pad).join('')}${[...labels].map(([row,y])=>t(25,y+2.4,row,`${text} text-anchor="end"`)).join('')}${physical.filter(hole=>hole.row==='A').map(hole=>t(hole.x,hole.y-10,hole.column,`${text} text-anchor="middle"`)).join('')}${t(layout.width-10,layout.height-9,`${layout.id} · ${layout.name}`,`${text} text-anchor="end"`)}</g>`;
+}
+
 const bounds = { resistor:[-31,-15,62,30], inductor:[-31,-15,62,30], led:[-20,-22,40,34], capacitor:[-20,-25,40,45], switch:[-30,-17,60,40], button:[-30,-17,60,39], pulse:[-41,-34,77,66], voltage:[-41,-34,77,66], clock:[-41,-34,77,66], ac:[-41,-34,77,66], arduino:[-75,-38,150,76], diode:[-27,-14,54,28], potentiometer:[-28,-24,56,46], ground:[-18,-15,36,30] };
 function physicalPart(project, part, state) {
   const model = definition(project, part.type);
-  const selected = state.selection?.kind === 'part' && state.selection.id === part.id;
+  const selected = state.selection?.kind === 'part' && (state.selection.id === part.id || state.selectedParts?.includes(part.id));
   const reading = state.frame?.components?.[part.id];
-  const energized = state.transport !== 'stopped' && (reading?.current ?? 0) > .001;
-  const frame = bounds[part.type] ?? [-47,-30,94,60];
+  const energized = reading?.display ?? reading?.segments ?? (state.transport !== 'stopped' && (reading?.current ?? 0) > .001);
+  const width=Math.max(47,...model.pins.map(pin=>Math.abs(pin.x)+5));
+  const frame = bounds[part.type] ?? [-width,-30,width*2,60];
   const label = selected || state.labels ? `<g pointer-events="none" transform="rotate(${-part.rotation})">${r(-17,frame[1]-18,34,15,3,`fill="${selected ? '#29382a' : '#242a30'}" stroke="${selected ? '#799b45' : '#646b65'}" stroke-width=".8"`)}${t(0,frame[1]-7,part.id.length > 9 ? `${part.id.slice(0,8)}…` : part.id,`text-anchor="middle" fill="${selected ? '#ddf8ae' : '#f0eee5'}" font-size="9" font-weight="700" ${mono}`)}</g>` : '';
-  return `<g class="scene-part${selected ? ' selected' : ''}" data-part="${part.id}" transform="translate(${part.x} ${part.y}) rotate(${part.rotation})"><g tabindex="0" role="button" aria-label="${esc(part.id)} ${esc(model.name)}" data-part-key="${part.id}"><title>${esc(part.id)} · ${esc(model.name)}</title>${r(...frame,5,'class="part-frame"')}${artwork(part.type,part.props,'scene',energized,model)}</g>${model.pins.map(pin => `<circle cx="${pin.x}" cy="${pin.y}" r="5.4" tabindex="0" role="button" aria-label="${esc(`${part.id} ${pin.name}`)}" class="pin-hit${state.wireStart === `${part.id}.${pin.id}` ? ' source' : ''}" data-pin="${part.id}.${pin.id}"><title>${esc(`${part.id}.${pin.id} · ${pin.name}`)}</title></circle>`).join('')}${label}</g>`;
+  return `<g class="scene-part${selected ? ' selected' : ''}" data-part="${part.id}" transform="translate(${part.x} ${part.y}) rotate(${part.rotation})"><g tabindex="0" role="button" aria-label="${esc(part.id)} ${esc(model.name)}" data-part-key="${part.id}"><title>${esc(part.id)} · ${esc(model.name)}</title>${r(...frame,5,'class="part-frame"')}${artwork(part.type,state.heldButtons?.has(part.id)?{...part.props,closed:true}:part.props,'scene',energized,model)}</g>${model.pins.map(pin => `<circle cx="${pin.x}" cy="${pin.y}" r="5.4" tabindex="0" role="button" aria-label="${esc(`${part.id} ${pin.name}`)}" class="pin-hit${state.wireStart === `${part.id}.${pin.id}`||state.connectedPins?.has(`${part.id}.${pin.id}`) ? ' source' : ''}" data-pin="${part.id}.${pin.id}"><title>${esc(`${part.id}.${pin.id} · ${pin.number?`Pin ${pin.number} · `:''}${pin.name}`)}</title></circle>`).join('')}${label}${part.note?t(0,frame[1]+frame[3]+15,part.note,`fill="#ddedbe" text-anchor="middle" font-size="9" transform="rotate(${-part.rotation})" pointer-events="none"`):''}</g>`;
 }
 
 function rounded(points, radius = 11) {
@@ -117,7 +180,7 @@ function physicalWire(project, wire, state) {
   const b = endpointPoint(project,wire.b,state.positions);
   if (!a || !b) return '';
   const d = rounded([a,...wire.points,b]);
-  const paint = wireColors[wire.color];
+  const paint = state.connectedPins?.has(wire.a) ? '#d8ff8b' : wire.kind==='solder'?'#dbb071':wireColors[wire.color];
   const joined = [a,b].map(end => c(end.x,end.y,4.2,`fill="${paint}" stroke="#252833" stroke-width="1.2" pointer-events="none"`)).join('');
   return `<g class="wire-group${state.selection?.kind === 'wire' && state.selection.id === wire.id ? ' selected' : ''}">${p(d,'fill="none" stroke="#171a22" stroke-opacity=".65" stroke-width="6.5" stroke-linecap="round" pointer-events="none"')}${p(d,`fill="none" stroke="${paint}" stroke-width="4.3" stroke-linecap="round" pointer-events="none"`)}${p(d,'class="wire-shine" fill="none" stroke="#fff" stroke-width="1.1" opacity=".28" pointer-events="none"')}${joined}<path d="${d}" class="wire-hit" data-wire="${wire.id}" tabindex="0" role="button" aria-label="Wire ${wire.a} to ${wire.b}"><title>${wire.a} → ${wire.b}</title></path></g>`;
 }
@@ -141,7 +204,7 @@ function schematicSymbol(part, model) {
 }
 
 function schematicDrawing(project, state) {
-  const { nets, pinNet } = buildNets(project);
+  const { nets, pinNet } = state.topology??buildNets(project);
   const parts = project.parts.map(part => ({ ...part, ...state.positions?.[part.id] }));
   const endpoints = new Map(parts.flatMap(part => definition(project,part.type).pins.map(pin => [`${part.id}.${pin.id}`,endpointPoint(project,`${part.id}.${pin.id}`,state.positions)])));
   const rendered = [];
@@ -159,7 +222,7 @@ function schematicDrawing(project, state) {
       const a=pins[index-1],b=pins[index],first=endpoints.get(a),last=endpoints.get(b);
       const explicit = wires.find(wire => (wire.a === a && wire.b === b) || (wire.a === b && wire.b === a));
       const wire = explicit ?? (wires.length === 1 ? wires[0] : undefined);
-      const color = wire ? wireColors[wire.color] : net.index === 0 ? '#73a5ed' : '#9bbc77';
+      const color = state.highlight===net.id?'#d8ff8b':wire ? wireColors[wire.color] : net.index === 0 ? '#73a5ed' : '#9bbc77';
       const mid = (first.x+last.x)/2;
       const path = `M${first.x} ${first.y}H${mid}V${last.y}H${last.x}`;
       rendered.push(`<g class="wire-group${wire && state.selection?.id === wire.id ? ' selected' : ''}">${p(path,`fill="none" stroke="${color}" stroke-width="1.8"`)}${c(first.x,first.y,2.9,`fill="${color}"`)}${c(last.x,last.y,2.9,`fill="${color}"`)}${wire ? p(path,`class="wire-hit" data-wire="${wire.id}" tabindex="0" aria-label="Wire ${a} to ${b}"`) : ''}</g>`);
@@ -167,7 +230,7 @@ function schematicDrawing(project, state) {
   }
   for (const part of parts) {
     const model = definition(project,part.type);
-    const focused = part.id === state.selection?.id;
+    const focused = part.id === state.selection?.id || state.selectedParts?.includes(part.id);
     rendered.push(`<g class="scene-part${focused ? ' selected' : ''}" data-part="${part.id}" tabindex="0" role="button" aria-label="${esc(part.id)} ${esc(model.name)}" transform="translate(${part.x} ${part.y}) rotate(${part.rotation})">${r(-31,-23,62,46,4,'class="part-frame"')}${schematicSymbol(part,model)}${model.pins.map(pin=>`<circle cx="${pin.x}" cy="${pin.y}" r="5.2" data-pin="${part.id}.${pin.id}" tabindex="0" class="pin-hit${state.wireStart===`${part.id}.${pin.id}`?' source':''}"><title>${esc(pin.name)}</title></circle>`).join('')}<g transform="rotate(${-part.rotation})" pointer-events="none">${t(0,-29,part.id,`fill="${focused?'#d6f4a4':'#c2d0e5'}" text-anchor="middle" font-size="10" ${mono}`)}</g></g>`);
   }
   return rendered.join('');
@@ -191,9 +254,11 @@ function pcbDrawing(project, state) {
     list.push(polygon(edgePoints.map(([x,y])=>iso(x,y,-1.6)),'#25443f'));
     for (let i=0;i<4;i++) {const [a,b]=[edgePoints[i],edgePoints[(i+1)%4]];if(iso(...b).x<iso(...a).x) list.push(polygon([iso(...a),iso(...b),iso(...b,-1.6),iso(...a,-1.6)],'#43514e'));}
     list.push(polygon(edgePoints.map(([x,y])=>iso(x,y)),'#246355'));
-    for (const trace of project.pcb.traces.filter(trace=>trace.layer==='front')) if (geometry.pads.has(trace.a) && geometry.pads.has(trace.b)) list.push(p(rounded([geometry.pads.get(trace.a),...trace.points,geometry.pads.get(trace.b)].map(point=>iso(point.x,point.y)),0),`fill="none" stroke="#9ac080" stroke-width="${Math.max(1,trace.width*scale*.65)}" opacity=".62"`));
+    for(const pour of geometry.zones.filter(pour=>pour.zone.layer==='front'))for(const rect of pour.rects)list.push(polygon([[rect.x,rect.y],[rect.x+rect.width,rect.y],[rect.x+rect.width,rect.y+rect.height],[rect.x,rect.y+rect.height]].map(([px,py])=>iso(px,py)),'#3e7f60'));
+    for (const trace of project.pcb.traces.filter(trace=>trace.layer==='front')) if (geometry.points.has(trace.a) && geometry.points.has(trace.b)) list.push(p(rounded(tracePoints(geometry,trace).map(point=>iso(point.x,point.y)),0),`fill="none" stroke="#9ac080" stroke-width="${Math.max(1,trace.width*scale*.65)}" opacity=".62"`));
     for (const hole of project.pcb.holes) {const point=iso(hole.x,hole.y);list.push(`<ellipse cx="${point.x}" cy="${point.y}" rx="${hole.diameter*scale*.45}" ry="${hole.diameter*scale*.235}" fill="#182027" stroke="#6e938a"/>`);}
-    for (const item of geometry.parts.sort((a,b)=>iso(a.x,a.y).y-iso(b.x,b.y).y)) {
+    for(const pad of geometry.vias) {const pt=iso(pad.x,pad.y);list.push(`<ellipse cx="${pt.x}" cy="${pt.y}" rx="${pad.radius*scale*.8}" ry="${pad.radius*scale*.45}" fill="#cbab64"/>`);}
+    for (const item of geometry.parts.filter(item=>item.side==='front').sort((a,b)=>iso(a.x,a.y).y-iso(b.x,b.y).y)) {
       for (const pad of item.pins) {const point=iso(pad.x,pad.y);list.push(`<ellipse cx="${point.x}" cy="${point.y}" rx="${Math.max(2,scale*.71)}" ry="${Math.max(1.4,scale*.4)}" fill="#d9b971" stroke="#d9c28b"/>`);}
       const center = item.pins.reduce((sum,pad)=>({x:sum.x+pad.x/item.pins.length,y:sum.y+pad.y/item.pins.length}),{x:0,y:0});
       const top=iso(center.x,center.y,1.1);
@@ -203,23 +268,53 @@ function pcbDrawing(project, state) {
     return list.join('');
   }
   list.push(`<g transform="translate(${x} ${y}) scale(${scale})">${r(-.5,.7,geometry.width+1,geometry.height,1.6,'fill="#0b1c20" opacity=".8"')}${r(0,0,geometry.width,geometry.height,1.2,'fill="url(#scene-pcb)" stroke="#639987" stroke-width=".18"')}`);
+  for(const pour of geometry.zones) {
+    const color=pour.zone.layer==='front'?'#ba9657':'#5279b6';
+    const path=pour.rects.map(rect=>`M${rect.x} ${rect.y}h${rect.width}v${rect.height}h${-rect.width}Z`).join('');
+    list.push(p(path,`fill="${color}" opacity="${pour.zone.layer===state.pcbLayer?'.26':'.12'}" pointer-events="none"`));
+  }
   for (let bx = 2.5; bx < geometry.width; bx += 2.5) for (let by = 2.5; by < geometry.height; by += 2.5) if (geometry.width*geometry.height < 12000) list.push(c(bx,by,.055,'fill="#92ba8d" opacity=".32" pointer-events="none"'));
   for (const {a,b} of unrouted(geometry,project.pcb.traces)) list.push(p(`M${a.x} ${a.y}L${b.x} ${b.y}`,'stroke="#bddde8" stroke-width=".15" opacity=".58" stroke-dasharray=".5 .37" pointer-events="none"'));
   const paint = { front:'#ef856a',back:'#6d9cf8' };
-  project.pcb.traces.forEach((trace,index) => { if (!geometry.pads.has(trace.a) || !geometry.pads.has(trace.b)) return;
-    const d = rounded([geometry.pads.get(trace.a),...trace.points,geometry.pads.get(trace.b)],0);
+  project.pcb.traces.forEach((trace,index) => { if (!geometry.points.has(trace.a) || !geometry.points.has(trace.b)) return;
+    const d = rounded(tracePoints(geometry,trace),0);
     list.push(p(d,`fill="none" stroke="${paint[trace.layer]}" stroke-width="${trace.width}" stroke-linecap="round" opacity="${trace.layer===state.pcbLayer ? '.92':'.55'}" data-trace="${index}" class="pad-hit"`));
   });
   project.pcb.holes.forEach((hole,index)=>list.push(c(hole.x,hole.y,hole.diameter/2,`fill="#182229" stroke="#8ea8a3" stroke-width=".16" data-hole="${index}" class="pad-hit"`)));
+  for(const via of geometry.vias)list.push(`<g data-pad="${via.name}" data-via="${via.id}" tabindex="0" role="button" aria-label="Via ${via.id}"><title>${via.id} · ${via.net}</title>${c(via.x,via.y,via.radius,`fill="${state.wireStart===via.name?'#dcfc9d':'#d5ba79'}" stroke="#f3d794" stroke-width=".08"`)}${c(via.x,via.y,via.drill/2,'fill="#253337" pointer-events="none"')}</g>`);
+  for(const point of geometry.points.values())if(point.junction)list.push(c(point.x,point.y,.2,`fill="${paint[point.layers[0]]}" data-pad="${point.name}"`));
+  project.pcb.silk.forEach((label,index)=>{if(label.layer===state.pcbLayer)list.push(t(label.x,label.y,label.text,`fill="#e4e4ce" font-size="${label.size}" ${mono} data-silk="${index}" class="pad-hit"`));});
   for (const item of geometry.parts) {
     const xs = item.pins.map(pad=>pad.x);
     const ys = item.pins.map(pad=>pad.y);
     const minX = Math.min(...xs)-1.4, minY=Math.min(...ys)-1.4;
-    list.push(`<g data-part="${item.part.id}" class="scene-part" tabindex="0" role="button" aria-label="${esc(`${item.part.id} ${item.footprint}`)}"><title>${esc(item.footprint)}</title>${r(minX,minY,Math.max(...xs)-minX+1.4,Math.max(...ys)-minY+1.4,.45,`fill="#6ca28719" stroke="${state.selection?.id===item.part.id?'#c5f279':'#88ad9a'}" stroke-width=".18"`)}${t(minX,minY-.4,item.part.id,`font-size="1.08" fill="#c6e2d0" ${mono} pointer-events="none"`)}${item.pins.map(pad=>`<g data-pad="${pad.name}" class="pad-hit" tabindex="0" role="button" aria-label="${pad.name} (${pad.net})"><title>${pad.name} · ${pad.net}</title>${c(pad.x,pad.y,.85,`fill="${state.wireStart===pad.name?'#e4ff9a':'#d1a960'}" stroke="#e1c684" stroke-width=".11"`)}${c(pad.x,pad.y,.4,'fill="#283a3d" pointer-events="none"')}</g>`).join('')}</g>`);
+    list.push(`<g data-part="${esc(item.part.id)}" class="scene-part" tabindex="0" role="button" aria-label="${esc(`${item.part.id} ${item.footprint}`)}"><title>${esc(item.footprint)}</title>${r(minX,minY,Math.max(...xs)-minX+1.4,Math.max(...ys)-minY+1.4,.45,`fill="#6ca28719" stroke="${state.selection?.id===item.part.id?'#c5f279':'#88ad9a'}" stroke-width=".18"`)}${t(minX,minY-.4,item.part.id,`font-size="1.08" fill="#c6e2d0" ${mono} pointer-events="none"`)}${item.pins.map(pad=>`<g data-pad="${pad.name}" class="pad-hit" tabindex="0" role="button" aria-label="${pad.name} (${pad.net})"><title>${pad.name} · ${pad.net}</title>${c(pad.x,pad.y,pad.radius,`fill="${state.wireStart===pad.name?'#e4ff9a':pad.layers.includes(state.pcbLayer)?'#d1a960':'#817365'}" stroke="#e1c684" stroke-width=".11"`)}${pad.drill?c(pad.x,pad.y,pad.drill/2,'fill="#283a3d" pointer-events="none"'):''}</g>`).join('')}</g>`);
   }
   if (state.wireStart) list.push(p(wirePreviewPath(project,state),`id="active-wire-preview" fill="none" stroke="${paint[state.pcbLayer]}" stroke-width=".32" stroke-dasharray=".5 .3" pointer-events="none"`));
   list.push('</g>');
   return list.join('');
+}
+
+function netLabels(project,state) {
+  const occupied=[];
+  const labels=[];
+  for(const label of project.labels??[]) {
+    if(state.mode==='schematic'&&label.pin.startsWith('@'))continue;
+    const point=endpointPoint(project,label.pin,state.positions);
+    if(!point)continue;
+    const width=label.name.length*6+8;
+    const overlaps=(p,q)=>p.x<q.x+q.width+2&&p.x+p.width+2>q.x&&Math.abs(p.y-q.y)<15;
+    const y=point.y-21;
+    const candidates=Array.from({length:7},(_,index)=>[{
+      x:point.x+7,y:y-index*16,width
+    },{x:point.x-width-7,y:y-index*16,width}]).flat();
+    const box=candidates.find(candidate=>!occupied.some(other=>overlaps(candidate,other)))??candidates.at(-1);
+    occupied.push(box);
+    const selected=state.highlight&&state.topology?.pinNet.get(label.pin)?.id===state.highlight;
+    labels.push(p(`M${point.x} ${point.y}L${box.x>point.x?box.x:box.x+width} ${box.y+10}`,'stroke="#72947e" stroke-width=".65" pointer-events="none"'));
+    labels.push(`<g data-net-label="${label.name}" class="net-label" tabindex="0" role="button" aria-label="Inspect net ${label.name}" transform="translate(${box.x} ${box.y})">${r(0,0,width,13,3,`fill="#252f37" stroke="${selected?'#d8ff8b':'#658579'}" stroke-width=".65"`)}${t(4,9,label.name,`fill="#c8eb98" ${mono} font-size="9"`)}</g>`);
+  }
+  return labels.join('');
 }
 
 export function draw(project, state) {
@@ -228,18 +323,25 @@ export function draw(project, state) {
   if (state.mode === 'pcb') layers = pcbDrawing(project,state);
   else if (state.mode === 'schematic') layers = schematicDrawing(project,state);
   else {
-    const base = project.board ? boardDrawing : '';
-    layers = base + project.wires.map(wire=>physicalWire(project,wire,state)).join('') + (project.board&&state.tool==='wire'?holeTargets(state.wireStart):'') + parts.map(part=>physicalPart(project,part,state)).join('');
+    const boards=boardIndex(project);
+    const base=boards.layouts.map(layout=>prototypeDrawing(layout,state.selection?.kind==='board'&&state.selection.id===layout.id)).join('');
+    const targets=state.tool==='wire'||state.tool==='cut'?boards.all.map(hole=>`<circle class="hole-hit${state.wireStart===hole.id?' source':''}" data-pin="${hole.id}" cx="${hole.x}" cy="${hole.y}" r="7" ${state.tool==='cut'?'style="pointer-events:auto"':''}><title>${hole.id}</title></circle>`).join(''):'';
+    layers=base+project.wires.map(wire=>physicalWire(project,wire,state)).join('')+targets+parts.map(part=>physicalPart(project,part,state)).join('');
+  }
+  if(state.mode!=='pcb') {
+    const junctions=project.junctions??[];
+    layers+=junctions.map(item=>`<circle class="pin-hit source" data-junction="${item.id}" cx="${item.x}" cy="${item.y}" r="3.8" tabindex="0" role="button" aria-label="Junction ${item.id}"/>`).join('');
+    layers+=netLabels(project,state);
   }
   if (state.mode !== 'pcb' && state.wireStart) layers+=p(wirePreviewPath(project,state),`id="active-wire-preview" fill="none" stroke="${wireColors[state.wireColor]}" stroke-width="3" stroke-dasharray="5 4" pointer-events="none"`);
-  if (state.mode !== 'pcb' && !parts.length && (!project.board || state.mode==='schematic')) layers += t(450,245,'Drag a component here to start', 'text-anchor="middle" font-size="17" fill="#9ba7bc"');
+  if (state.mode !== 'pcb' && !parts.length && (!project.board&&!project.boards?.length || state.mode==='schematic')) layers += t(450,245,'Drag a component here to start', 'text-anchor="middle" font-size="17" fill="#9ba7bc"');
   return `${defs('scene')}<g transform="translate(${state.transform.x} ${state.transform.y}) scale(${state.transform.scale})">${layers}</g>`;
 }
 
 export function wirePreviewPath(project,state) {
   if (!state.wireStart || !state.pointer) return '';
   if (state.mode === 'pcb') {
-    const first=pcbGeometry(project).pads.get(state.wireStart);
+    const first=pcbGeometry(project,{zones:false}).points.get(state.wireStart);
     const {x,y,scale}=pcbViewport(project);
     return first ? rounded([first,...state.bends,{x:(state.pointer.x-x)/scale,y:(state.pointer.y-y)/scale}],0) : '';
   }

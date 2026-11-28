@@ -1,0 +1,3 @@
+Node.js v24.22.3
+npm 11.19.1
+Node.js executable C:\Program Files\nodejs\node.exe

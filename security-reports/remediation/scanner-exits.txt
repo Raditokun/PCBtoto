@@ -1,0 +1,1 @@
+gitleaks=0 eslint=0 osv=0 npmLock=0 npmAudit=0

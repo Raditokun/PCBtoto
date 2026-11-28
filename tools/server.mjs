@@ -5,9 +5,15 @@ import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { catalog } from '../core/catalog.mjs';
-import { readProject, toCDL, validateProject } from '../core/project.mjs';
-import { bom, projectDiff, spice } from '../core/exports.mjs';
+import { validateProject } from '../core/project.mjs';
+import { projectDiff } from '../core/exports.mjs';
 import { fromTemplate } from '../core/templates.mjs';
+import { workspaceAccess } from './access.mjs';
+
+const [major,minor,patch] = process.versions.node.split('.').map(Number);
+if (!((major===24 && (minor>22 || minor===22 && patch>=3)) || (major===26 && (minor>13 || minor===13 && patch>=1)))) {
+  throw new Error('Ohmwork requires a current Node.js 24 LTS (24.22.3+) or 26 LTS (26.13.1+) patch release');
+}
 
 const root = fileURLToPath(new URL('..',import.meta.url));
 const file = resolve(process.env.OHMWORK_DATA_DIR ?? resolve(root,'.ohmwork'),'workspace.json');
@@ -16,9 +22,10 @@ const port = Number(process.env.PORT ?? 4173);
 const types = { '.html':'text/html','.css':'text/css','.mjs':'text/javascript','.svg':'image/svg+xml','.md':'text/plain' };
 const security = { 'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin' };
 const revisionOf = project => createHash('sha256').update(JSON.stringify(project)).digest('hex');
+const credentials = workspaceAccess();
 let workspace;
 let writes = Promise.resolve();
-let activeSimulations = 0;
+let activeRequests = 0;
 
 async function load() {
   try {
@@ -37,9 +44,9 @@ workspace = await load();
 function transaction(update) {
   const operation = writes.then(async () => {
     const next = update(workspace);
-    await mkdir(dirname(file),{recursive:true});
+    await mkdir(dirname(file),{recursive:true,mode:0o700});
     const temp = `${file}.${randomUUID()}.tmp`;
-    await writeFile(temp,JSON.stringify(next,null,2)+'\n');
+    await writeFile(temp,JSON.stringify(next,null,2)+'\n',{mode:0o600,flag:'wx'});
     await rename(temp,file);
     workspace = next;
     return next;
@@ -60,77 +67,81 @@ async function body(request) {
     if (size > 5_000_000) fail(413,'Request exceeds the 5 MB limit');
     chunks.push(chunk);
   }
-  try {
-    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(400,'Expected a JSON object');
-    return value;
-  } catch (error) { fail(400,error.status ? error.message : 'Invalid JSON'); }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
-function submitted(data) { return typeof data.source === 'string' ? readProject(data.source) : validateProject(data.project); }
-
-function simulateInWorker(project,options) {
-  if (activeSimulations >= 3) fail(429,'Too many running analyses');
-  activeSimulations++;
+function runWorker(workerData) {
   return new Promise((resolve,reject)=>{
-    const worker = new Worker(new URL('./node-sim-worker.mjs',import.meta.url),{workerData:{project,options}});
-    const timer = setTimeout(()=>{void worker.terminate();reject(Object.assign(new Error('Analysis timed out'),{status:408}));},20000);
-    worker.once('message',result=>result.error?reject(new Error(result.error)):resolve(result.result));
-    worker.once('error',reject);
-    worker.once('exit',code=>{clearTimeout(timer);activeSimulations--;if(code!==0)reject(new Error(`Simulation worker exited with code ${code}`));});
+    const worker = new Worker(new URL('./node-workspace-worker.mjs',import.meta.url),{workerData,env:{},resourceLimits:{maxOldGenerationSizeMb:256}});
+    let message, failure;
+    const timer = setTimeout(()=>{
+      failure=Object.assign(new Error('Workspace operation timed out'),{status:408});
+      void worker.terminate().catch(reject);
+    },20000);
+    worker.once('message',result=>{message=result;});
+    worker.once('error',error=>{failure??=error;});
+    worker.once('exit',code=>{
+      clearTimeout(timer);
+      if (failure) reject(failure);
+      else if (code!==0 || !message) reject(new Error(`Workspace worker exited with code ${code}`));
+      else if (message.error) reject(new Error(message.error));
+      else resolve(message.result);
+    });
   });
+}
+
+async function processRequest(request,action,published) {
+  if (activeRequests >= 3) fail(429,'Too many active workspace operations');
+  activeRequests++;
+  try { return await runWorker({action,body:await body(request),published}); }
+  finally { activeRequests--; }
 }
 
 async function api(request,response,path) {
   const method = request.method;
   if (path === '/api/catalog' && method==='GET') return json(response,200,catalog);
+  const role = credentials.role(request.headers.authorization);
+  if (!role) fail(401,'Use a valid Ohmwork workspace token');
+  if (role !== 'owner' && (path === '/api/workspace' && method==='PUT' || path === '/api/proposal' && method==='DELETE')) {
+    fail(403,'The workspace owner token is required');
+  }
   if (path === '/api/workspace' && method==='GET') return json(response,200,workspace);
   if (path === '/api/workspace' && method==='PUT') {
-    const data = await body(request);
-    const project = submitted(data);
+    const {project,revision} = await processRequest(request,'publish');
     const next = await transaction(current=>{
-      if (data.revision!==current.revision) fail(409,'Workspace changed. Read its current revision before retrying.');
+      if (revision!==current.revision) fail(409,'Workspace changed. Read its current revision before retrying.');
       return {...current,project,revision:revisionOf(project)};
     });
     return json(response,200,next);
   }
   if (path === '/api/proposal' && method==='GET') return json(response,200,{proposal:workspace.proposal});
   if (path === '/api/proposal' && method==='POST') {
-    const data = await body(request);
-    const project = submitted(data);
-    if (typeof data.title !== 'string' || !data.title.trim() || data.title.length > 160) fail(400,'Provide a proposal title of at most 160 characters');
+    const {project,revision,title} = await processRequest(request,'propose');
     const result = await transaction(current=>{
-      if (data.revision!==current.revision) fail(409,'Proposal revision does not match the published project');
+      if (revision!==current.revision) fail(409,'Proposal revision does not match the published project');
       if (current.proposal) fail(409,'A proposal is already pending review');
-      return {...current,proposal:{id:randomUUID(),title:data.title.trim(),revision:current.revision,submitted:new Date().toISOString(),project,diff:projectDiff(current.project,project)}};
+      return {...current,proposal:{id:randomUUID(),title,revision:current.revision,submitted:new Date().toISOString(),project,diff:projectDiff(current.project,project)}};
     });
     return json(response,201,{proposal:result.proposal});
   }
   if (path === '/api/proposal' && method==='DELETE') {
-    const data = await body(request);
+    const {id,accept} = await processRequest(request,'resolve');
     const next = await transaction(current=>{
-      if (!current.proposal || current.proposal.id!==data.id) fail(409,'This proposal is no longer pending');
-      if (data.accept === true && current.proposal.revision !== current.revision) fail(409,'The published circuit changed after this proposal. Dismiss it and ask the agent to submit a new proposal.');
-      const project = data.accept === true ? current.proposal.project : current.project;
+      if (!current.proposal || current.proposal.id!==id) fail(409,'This proposal is no longer pending');
+      if (accept && current.proposal.revision !== current.revision) fail(409,'The published circuit changed after this proposal. Dismiss it and ask the agent to submit a new proposal.');
+      const project = accept ? current.proposal.project : current.project;
       return {project,revision:revisionOf(project),proposal:null};
     });
     return json(response,200,next);
   }
   if (path === '/api/simulate' && method==='POST') {
-    const data = await body(request);
-    const project = data.project || data.source ? submitted(data) : workspace.project;
-    return json(response,200,await simulateInWorker(project,data.options ?? {}));
+    return json(response,200,await processRequest(request,'simulate',workspace.project));
   }
   if (path === '/api/validate' && method==='POST') {
-    const project = submitted(await body(request));
-    return json(response,200,{project,source:toCDL(project)});
+    return json(response,200,await processRequest(request,'validate'));
   }
   if (path === '/api/export' && method==='POST') {
-    const data = await body(request);
-    const project = data.project || data.source ? submitted(data) : workspace.project;
-    const render = { cdl:toCDL,bom,spice };
-    if (!Object.hasOwn(render,data.format)) fail(400,'Choose cdl, bom or spice');
-    return json(response,200,{content:render[data.format](project)});
+    return json(response,200,await processRequest(request,'export',workspace.project));
   }
   fail(404,'Unknown API route');
 }
@@ -156,4 +167,11 @@ const server = createServer(async (request,response)=>{
   }
 });
 
-server.listen(port,host,()=>process.stdout.write(`Ohmwork Circuit Studio is available at http://${host}:${server.address().port}\n`));
+server.requestTimeout = 30000;
+server.listen(port,host,()=>{
+  const url = `http://${host}:${server.address().port}`;
+  process.stdout.write(`Ohmwork Circuit Studio is available at ${url}\n`);
+  if (process.stdout.isTTY) {
+    process.stdout.write(`Private owner link: ${url}/#access=${credentials.owner}\nAgent token: ${credentials.agent}\n`);
+  }
+});

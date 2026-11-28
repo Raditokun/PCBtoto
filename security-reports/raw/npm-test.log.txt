@@ -1,0 +1,42 @@
+
+> ohmwork@0.1.0 test
+> node --test
+
+✔ breadboard contacts and jumpers preserve the LED netlist through CDL and JSON exports (9.1324ms)
+✔ CDL parameters and modules produce namespaced editable circuits (1.6012ms)
+✔ transient LED current follows pulses, resistance and switch position (33.9797ms)
+✔ DC divider and RC transient hold expected reference values (17.0179ms)
+✔ complex AC sweep captures RC attenuation and phase at cutoff (2.9329ms)
+✔ four falling-edge JK stages count 0 to 15 and roll over (42.4168ms)
+✔ ERC and model diagnostics flag shorts, overloaded LEDs and layout-only components (18.4224ms)
+✔ PCB checks enforce net and clearance rules before fabrication export (14.8099ms)
+✔ exports preserve model metadata and show proposal changes (12.3583ms)
+✔ physical ICs expose numbered package pins and keep the generic models (2.6276ms)
+✔ HC gate resolves X and an unpowered IC goes high impedance (16.1555ms)
+✔ physical D flip-flop honors asynchronous controls and setup timing (6.6031ms)
+✔ decoder drives seven-segment loads and warns on mismatched polarity (9.6057ms)
+✔ timed transient state continues across a changed switch (8.2051ms)
+✔ custom truth tables and imported SPICE model parameters are usable (4.1279ms)
+✔ NE555 oscillates in astable mode and ends an externally triggered one-shot (49.2232ms)
+✔ NPN and PNP switches drive loads in their expected polarity (3.124ms)
+✔ LM358 follower and 7805 produce stable DC voltages (1.9846ms)
+✔ 74HC595 stores data on separate edges and tri-states the parallel bus (4.9634ms)
+✔ LCD character writes update display RAM (7.4154ms)
+✔ OLED accepts I²C display enable and bitmap writes (8.2403ms)
+✔ localhost API validates, simulates and resolves proposals with revision checking (278.274ms)
+✔ MCP stdio exposes project tools and runs an offline analysis (79.5445ms)
+✔ vias join different PCB layers and export plated drill and silkscreen (13.3952ms)
+✔ copper pour connects pads on its net and respects copper clearance (85.7925ms)
+✔ KiCad PCB round-trip keeps routed connectivity and compatible board geometry (9.537ms)
+✔ multiple boards count tie points and isolate or connect their rails (31.9358ms)
+✔ perfboard pads are isolated and stripboard pads split at a cut (6.5496ms)
+✔ engineering units and timed assertions survive inputs and serialization (8.5975ms)
+✔ ERC identifies pins occupying the same hole (3.8446ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 485.8487

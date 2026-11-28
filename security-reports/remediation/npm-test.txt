@@ -1,0 +1,45 @@
+
+> ohmwork@0.1.0 test
+> node --test
+
+✔ CDL tracks cumulative work within a single source size limit (42.2461ms)
+✔ BOM encodes free-form spreadsheet text and preserves signed simulation numbers (6.4301ms)
+✔ breadboard contacts and jumpers preserve the LED netlist through CDL and JSON exports (5.3823ms)
+✔ CDL parameters and modules produce namespaced editable circuits (1.0148ms)
+✔ transient LED current follows pulses, resistance and switch position (26.7952ms)
+✔ DC divider and RC transient hold expected reference values (15.4553ms)
+✔ complex AC sweep captures RC attenuation and phase at cutoff (3.2088ms)
+✔ four falling-edge JK stages count 0 to 15 and roll over (37.6172ms)
+✔ ERC and model diagnostics flag shorts, overloaded LEDs and layout-only components (12.355ms)
+✔ PCB checks enforce net and clearance rules before fabrication export (9.9857ms)
+✔ exports preserve model metadata and show proposal changes (12.904ms)
+✔ physical ICs expose numbered package pins and keep the generic models (1.7965ms)
+✔ HC gate resolves X and an unpowered IC goes high impedance (14.2873ms)
+✔ physical D flip-flop honors asynchronous controls and setup timing (4.9614ms)
+✔ decoder drives seven-segment loads and warns on mismatched polarity (8.8783ms)
+✔ timed transient state continues across a changed switch (7.7865ms)
+✔ custom truth tables and imported SPICE model parameters are usable (2.9636ms)
+✔ NE555 oscillates in astable mode and ends an externally triggered one-shot (44.2851ms)
+✔ NPN and PNP switches drive loads in their expected polarity (2.573ms)
+✔ LM358 follower and 7805 produce stable DC voltages (2.9778ms)
+✔ 74HC595 stores data on separate edges and tri-states the parallel bus (5.593ms)
+✔ LCD character writes update display RAM (6.6505ms)
+✔ OLED accepts I²C display enable and bitmap writes (5.9851ms)
+✔ localhost API authenticates workspace access and keeps proposal resolution owner-only (913.708ms)
+✔ MCP stdio exposes project tools and runs an offline analysis (81.9886ms)
+✔ PCB geometry preserves canonical component identity and accepts imported pads (8.8749ms)
+✔ vias join different PCB layers and export plated drill and silkscreen (7.5454ms)
+✔ copper pour connects pads on its net and respects copper clearance (91.5921ms)
+✔ KiCad PCB round-trip keeps routed connectivity and compatible board geometry (5.5494ms)
+✔ multiple boards count tie points and isolate or connect their rails (23.5667ms)
+✔ perfboard pads are isolated and stripboard pads split at a cut (6.3496ms)
+✔ engineering units and timed assertions survive inputs and serialization (8.7058ms)
+✔ ERC identifies pins occupying the same hole (3.1438ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1150.387

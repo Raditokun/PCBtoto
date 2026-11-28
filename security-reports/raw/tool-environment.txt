@@ -1,0 +1,5 @@
+Node.js v24.11.1
+npm 11.6.2
+git version 2.52.0.windows.1
+Architecture x64, Windows
+Audit tools and isolated scans were run under the system temporary directory.

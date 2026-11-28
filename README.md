@@ -8,7 +8,7 @@ Ohmwork is a browser-based electronics workbench for building circuits, editing 
 
 ## Quick start
 
-Install **Node.js 20 or newer** and use a modern browser. Ohmwork has no package dependencies and needs no account or API key for local use.
+Install a current patch of **Node.js 24 LTS (24.22.3 or later)** or **Node.js 26 LTS (26.13.1 or later)** and use a modern browser. Ohmwork has no package dependencies and needs no account for local editing. [Node.js downloads](https://nodejs.org/en/download)
 
 ```sh
 git clone https://github.com/Raditokun/PCBtoto.git
@@ -16,7 +16,7 @@ cd PCBtoto
 npm start
 ```
 
-Keep the terminal running and open [Ohmwork at 127.0.0.1:4173](http://127.0.0.1:4173).
+Keep the terminal running and open the **Private owner link** it prints. The plain [local editor address](http://127.0.0.1:4173) also works for editing, simulating, and exporting from the browser.
 
 A fresh workspace opens with **LED Blink Circuit**. If you already have a saved project, open the project-name menu in the top bar, choose **Start from template**, then select **LED Blink Circuit**.
 
@@ -24,11 +24,11 @@ A fresh workspace opens with **LED Blink Circuit**. If you already have a saved 
 
 The starter circuit has a pulsed 5 V source (**P1**), a 220 Ω current-limiting resistor (**R1**), a red LED (**D1**), and a closed slide switch (**S1**). Current flows through them in series when the pulse is high.
 
-1. Click **Run simulation**. The LED lights during the high portion of the pulse. The default simulation covers 2 seconds, with one sample every 10 ms.
+1. Click **Run simulation**. The LED lights during the high portion of the pulse. The live simulation keeps running until you click **Stop simulation**. The starter's preview covers 2 seconds, with one sample every 10 ms.
 2. Open **Oscilloscope** in the bottom panel and choose **LED forward voltage**. Scrub the slider to inspect a sample, or use **Step** to move one sample at a time. At time zero, the LED is on and the preview shows about **1.97 V** across it.
 3. Select **R1** on the breadboard. At the first sample, the inspector shows about **13.75 mA** through the 220 Ω resistor. Change **Resistance** to **330 Ω**. The preview recalculates to about **9.29 mA**, and **Circuit code** updates to show `resistance=330`.
 4. In **Circuit code**, change the value back to `resistance=220`. A valid edit applies after a short delay and updates the inspector. Use **Apply code** or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to apply immediately. The top-bar **Undo** button reverses the last committed change.
-5. Double-click **S1** to open the switch. The recalculated waveform drops and the LED current falls to approximately zero. Double-click it again to close the circuit.
+5. Double-click **S1** to open the switch. The LED current falls to approximately zero. Double-click it again to close the circuit. During live simulation, prior samples and circuit state are preserved. Push buttons close while held and reopen on release.
 
 ### Build and wire a circuit visually
 
@@ -40,13 +40,23 @@ The starter circuit has a pulsed 5 V source (**P1**), a 220 Ω current-limiting 
 
 ### Open a worked example
 
-Choose **Start from template** in the project-name menu, or choose **Import JSON or CDL** and select the corresponding file from the checkout.
+Choose **Start from template** in the project-name menu for the built-in examples, or choose **Import JSON, CDL, or KiCad PCB** and select a file from the checkout.
 
 | Example | What to look for |
 | --- | --- |
 | [LED Blink Circuit](examples/led-blink.cdl) | Trace current through the resistor and LED as the pulse cycles. Open the switch or change the resistance and compare the result. |
 | [RC Low-Pass Filter](examples/rc-low-pass.cdl) | Sweep frequency and compare magnitude and phase. The 1 kΩ resistor and 10 µF capacitor give a cutoff near 15.9 Hz. |
 | [4-Bit Ripple Counter](examples/jk-ripple-counter.cdl) | Inspect the clock and four JK stages in the **Digital timing diagram**. The outputs count from 0 to 15 and roll over. |
+| [Two-board HC inverter](examples/multi-board-logic.cdl) | Connect a numbered 74HC04 package on a 400-point breadboard to an LED on a 170-point board. Run two timed assertions from the console or CLI. |
+| [NE555 astable oscillator](examples/ne555-astable.cdl) | Watch the timing capacitor and NE555 output. Three assertions check the first high, low, and high phases. |
+
+### Breadboards, perfboard, and stripboard
+
+Open **Breadboard → Add board**. Choose a 170-, 400-, or 830-point breadboard, isolated-pad perfboard, or row-connected stripboard. Click the canvas to place it. Select a board to drag or rotate it and its seated components. Choose **Fit circuit** to frame several boards. Boards with power rails offer split or continuous rails in the inspector.
+
+The Wire tool connects pads on the same board or across different boards. Its color menu also offers **Solder bridge**. On stripboard, choose **Cut strip** and click a pad to cut the copper immediately before it. The ERC reports conflicting pins occupying one physical hole. IC sockets are available in the component catalog and as PCB footprints.
+
+Shift-click components to select and move several together. Use **Group** in the inspector to save the selection as a group. Right-click a wire to insert a junction or highlight its net, and right-click a pin to name or inspect the net. Matching labels are electrically connected. The inspector shows physical pin numbers, names, and board contacts. **Arrange components** uses circuit connectivity and leaves seated parts in place. **Route all jumper wires** recomputes visual bends.
 
 ## Simulation and measurements
 
@@ -54,7 +64,7 @@ Open the project-name menu and choose **Analysis settings**, or use the settings
 
 | Analysis | Use it to | Setup |
 | --- | --- | --- |
-| Transient | See an LED blink, a capacitor charge, or a digital circuit count | Set the duration and sample interval. Use a short enough interval to capture the fastest signal. |
+| Transient | See an LED blink, a capacitor charge, or a digital circuit count | Set the preview duration, sample interval, and integration strategy. Use a short enough interval to see the fastest signal on the scope. |
 | DC operating point | Check steady voltages and currents in a DC circuit | Select **DC operating point**, then click **Apply settings**. |
 | AC sweep | Measure how magnitude and phase change with frequency | Add an **AC voltage source** and set the start, end, and number of logarithmic points. Choose a signal or its **Phase** trace. |
 
@@ -64,7 +74,7 @@ For the counter, open **Schematic**, select **Oscilloscope**, and choose **Digit
 
 ![Schematic of the four-bit JK counter above the expanded oscilloscope, showing the clock and logic traces](docs/images/logic-timing.png)
 
-The inspector reports measurements for the selected part. The **Console** shows electrical diagnostics such as unconnected pins, shorted sources, and overloaded parts. Export numerical data from the **Export** menu or the console. In transient results, each JSON frame has a sample time, net voltages relative to the reference, component readings, and any named probes, ports, and digital signals. AC frames use frequency and report magnitude and phase for the nets, probes, and ports.
+The inspector reports measurements for the selected part. The **Console** shows explanations and suggested fixes for checks such as missing supply pins, shorted sources, floating CMOS inputs, logic-level incompatibilities, mismatched display polarity, missing series resistors or decoupling capacitors, and excess driver load. Export numerical data from the **Export** menu or the console. Transient JSON includes sampled readings and, for physical digital outputs, a timestamped `digitalEvents` list. The digital timing view distinguishes unknown (`X`) and high impedance (`Z`). AC frames report magnitude and phase by frequency.
 
 ## Describe a circuit in code
 
@@ -98,15 +108,24 @@ The voltage source feeds the resistor and LED, and both return to the same groun
 | --- | --- |
 | `circuit "name"` | Declares the project name. Every file needs one. |
 | `board on` or `board off` | Enables or disables physical breadboard contacts. |
+| `breadboard ID bb400 at x y [rotate=90] [rails=split]` | Adds an independently positioned board. Types are `bb170`, `bb400`, `bb830`, `perfboard`, and `stripboard`. Stripboard accepts `cuts=A5,B8`. |
 | `part id type at x y [rotate=90] [property=value …]` | Adds a part. Coordinates use workspace units and rotation uses degrees. The catalog lists valid pin names, properties, and units. |
-| `wire from to [color=green] [id=W1] [via=x,y;x,y]` | Connects two endpoints and optionally adds visual bends. |
+| `wire from to [color=green] [id=W1] [via=x,y;x,y] [kind=solder]` | Connects two endpoints and optionally adds visual bends or marks a solder bridge. |
+| `junction J1 at x y` | Adds a branch point. Connect to it using `&J1`. |
+| `net CLOCK U1.2 U2.clk` | Names a net and joins its terminals. Repeated labels can be listed on separate lines. |
+| `group Outputs R1 D1` | Keeps named components together when selected or dragged. Use `note="..."` on a `part` to annotate it. |
 | `probe "label" from [to]` | Measures differential voltage. Omitting the second endpoint measures against ground. |
 | `port input "label" pin` or `port output "label" pin` | Names an interface signal in results. Drive input pins with source components. |
-| `sim duration=2 step=0.01` | Sets the transient duration and sample interval in seconds. |
+| `sim duration=2 step=0.01 [adaptive=true]` | Sets the transient duration, sample interval, and optional adaptive integration. Digital and stimulus events use their own scheduled times. |
+| `stimulus at 10ms S1.closed value=true` | Changes a property at an exact transient time. Use a second stimulus to release the input. Clock frequency and duty can be changed the same way. |
+| `assert at 15ms pin U1.3 logic=1` | Checks a logic value at an exact time. Supported logic values are `0`, `1`, `X`, and `Z`. |
+| `assert at 15ms component D1.current min=5mA max=20mA` | Checks a component reading. You can also use `probe "name"` or `net NAME` with voltage bounds. |
 | `param k=v`, `module name k=v`, `end`, `use name prefix at x y k=v` | Defines reusable sections and instantiates them with namespaced IDs and parameter values. |
 | `meta {"files":{},"schematic":{},"custom":{},"pcb":{…}}` | Carries optional project data for firmware, schematic placement, custom models, and PCB layout as a single line of JSON. |
 
 Quote strings using JSON syntax. A `#` outside a quoted string begins a comment. A component endpoint looks like `R1.p1` or `D1.anode`. On the breadboard, use `@A1` through `@J30` for the terminal strips and labels such as `@T+1`, `@T-1`, `@B+1`, and `@B-1` for the rails. Use an explicit ground in circuits with multiple sources. Without one, Ohmwork uses the first voltage source’s negative terminal as the reference.
+
+For added boards, qualify holes with the board ID, such as `@Logic.A1` or `@Logic.T+1`. Physical ICs accept either pin names or pin numbers, so `U1.vcc` and `U1.14` can refer to the same pin. Values accept engineering suffixes such as `10k`, `100nF`, `100uF`, `5V`, and `250ns`. Old CDL and unqualified holes still use the original board geometry.
 
 Modules let you define a group once and place it several times. In the ripple counter, `use Bit B0 at 325 192` expands the module’s local component `U` into `B0-U`, whose clock pin becomes `B0-U.clk`. The circuit instantiates the same module four times. [Parameterized JK counter example](examples/jk-ripple-counter.cdl)
 
@@ -118,13 +137,21 @@ The PCB editor uses the circuit’s electrical connections to determine which pa
 
 1. Open **PCB Layout** from the LED starter circuit. The outlines show component footprints, and dashed lines show connections that still need copper. The pulse-source header represents a connection to an external generator.
 2. Select a component to move it, rotate it, or assign a compatible footprint. Click empty board space to edit the board dimensions or add a mounting hole.
-3. Click **Auto-route** to try direct and orthogonal paths across the front and back copper. To route manually, choose **Route trace**, click a starting pad, add bends on the canvas as needed, and finish on a pad on the same net. Use the layers button to switch copper sides.
+3. Click **Auto-route** to try direct and orthogonal paths across front and back copper. To route manually, choose **Route trace**, select a starting pad, add any bends, then finish on a pad on the same net. To change sides while routing, click **Add routing via** or press <kbd>L</kbd>, then click the board to place the via and continue on the opposite layer.
 4. Click **DRC**. The unmodified LED starter should report **8 pads, 4 routed traces, and 0 unrouted connections** after auto-routing. Resolve any issues before exporting.
-5. Choose **3D preview** and drag the canvas to rotate the approximate assembly. Use **Export → Gerber and drill archive** for fabrication files or **Export → Bill of materials** for the part list.
+5. Select empty board space to set **Clearance and sizes**, add a rectangular **Copper pour** tied to a net such as GND, or add **Silkscreen**. Choose **3D preview** and drag the canvas to rotate the assembly. Use **Export → Gerber and drill archive** for fabrication files, **KiCad PCB** to transfer the board, or **Bill of materials** for the part list.
 
 ![Two-layer PCB layout of the LED blink circuit after routing, with separate front and back copper and board setup controls](docs/images/pcb-routing.png)
 
-The fabrication ZIP contains the front and back copper, front and back solder mask, board outline, and plated drill data. Mounting holes add non-plated drill data. Before ordering a board, inspect the files in an independent Gerber viewer and verify dimensions, footprint pinouts, drill registration, and your fabricator’s clearance rules.
+The fabrication ZIP contains both copper, mask, and silkscreen layers plus the board outline. Plated drill data is included for through-hole pads and vias. Mounting holes add non-plated drill data. Check the result in an independent Gerber viewer using your fabricator's clearance rules before ordering.
+
+The project menu imports supported `.kicad_pcb` board files. Exchange covers rectangular two-layer boards with footprints, straight tracks, through vias, mounting holes, silkscreen text, and rectangular zones. Refill zones in KiCad after exporting. [KiCad PCB file format](https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/)
+
+### Custom component creator
+
+Click **Create custom component** at the bottom of the library. Enter a name, reference prefix, package, datasheet link, and numbered pins with positions and roles. Set the body shape, dimensions, and color. Enter optional pad coordinates, diameters, and drills in pin order to create a PCB footprint. A zero drill creates a surface-mount pad.
+
+Choose layout-only, resistive, or a digital truth table. For a digital component, assign input, output, power, and ground roles, then set the logic family and operating supply. Each truth-table row maps an `if` set of input states to a `then` set of output states. Rows are evaluated in order. Unmatched outputs are `X`. The creator also imports diode, NPN, and PNP `.MODEL` statements using selected parameters in the approximation. Use **Edit model** on a placed custom part to open its definition again.
 
 ## Save, share, and export
 
@@ -138,6 +165,7 @@ The browser automatically saves the active project to its local library, includi
 | SPICE netlist | Run supported circuit primitives in an external SPICE tool. Omitted components are listed in comments. |
 | Simulation CSV or JSON | Plot data in another tool or inspect samples programmatically. |
 | Gerber and drill archive | Take a routed board into an independent fabrication-file viewer. |
+| KiCad PCB | Exchange supported two-layer PCB geometry with KiCad. |
 
 The **Firmware** tab stores and edits Arduino, C, C++, and Python source. The **Serial** tab can receive output from a physical serial device in a browser with Web Serial support. Connect the device, select its baud rate, and click **Connect device** to choose the port.
 
@@ -157,18 +185,24 @@ node tools/cli.mjs simulate examples/led-blink.cdl --format csv --out blink.csv
 # Save an AC sweep with magnitude and phase.
 node tools/cli.mjs simulate examples/rc-low-pass.cdl --mode ac --from 1 --to 1000 --samples 101 --out sweep.json
 
+# Run the checks in a circuit file. A failed check returns a nonzero exit code.
+node tools/cli.mjs test examples/multi-board-logic.cdl
+node tools/cli.mjs test examples/ne555-astable.cdl
+
 # Route the starter PCB, check it, and export the archive.
 node tools/cli.mjs pcb-route examples/led-blink.cdl --out routed.ohm.json
 node tools/cli.mjs pcb-check routed.ohm.json
 node tools/cli.mjs gerber routed.ohm.json --out fabrication.zip
+node tools/cli.mjs kicad-export routed.ohm.json --out starter.kicad_pcb
+node tools/cli.mjs kicad-import starter.kicad_pcb --out imported.ohm.json
 ```
 
 Use `catalog` to look up component IDs, pin names, properties, and units. Use `inspect` for project data plus electrical warnings, and `diff` to compare two project files.
 
 ### Send a change to the editor
 
-1. Start the studio, open **AI Agent**, and click **Share current circuit** to publish a copy to the local API.
-2. Read the shared state or submit a named proposal from another terminal. This example lets you preview a replacement circuit without immediately changing the editor.
+1. Start the studio, open its **Private owner link**, then open **AI Agent** and click **Share current circuit**.
+2. Set `OHMWORK_TOKEN` in the other terminal to the **Agent token** printed on startup. Read the shared state or submit a named proposal.
 3. Back in **AI Agent**, click **Review changes**. Inspect the proposed diagram, change list, and CDL. Click **Apply changes** or **Dismiss**. An applied proposal can be undone in the editor. Share the circuit again after further local changes to update the published copy.
 
 ```sh
@@ -182,6 +216,8 @@ The built-in **Describe a circuit** helper recognizes LED blink, RC filter, and 
 
 The default base URL is `http://127.0.0.1:4173`. Send JSON with `Content-Type: application/json`. A request that accepts a `project` field can instead receive a `source` string containing CDL or serialized project JSON.
 
+Send `Authorization: Bearer <token>` on workspace API requests. The catalog is public. The agent token can read the published workspace, run analysis and exports, and submit proposals. Publishing a workspace or accepting or dismissing a proposal requires the owner token. The private owner link grants the browser tab owner access.
+
 | Endpoint | Input or purpose |
 | --- | --- |
 | `GET /api/catalog` | Retrieve built-in components, pins, values, units, and model fidelity. |
@@ -189,7 +225,7 @@ The default base URL is `http://127.0.0.1:4173`. Send JSON with `Content-Type: a
 | `PUT /api/workspace` | Publish a `project` using the current `revision`. |
 | `POST /api/validate` | Validate a project or CDL and return the normalized data and canonical CDL. |
 | `POST /api/simulate` | Calculate a submitted or published project. Set `options.mode` to `transient`, `dc`, or `ac`. Transient controls are `duration` and `step`. AC controls are `from`, `to`, and `samples`. |
-| `POST /api/export` | Export a submitted or published project with `format` set to `cdl`, `bom`, or `spice`. |
+| `POST /api/export` | Export a submitted or published project with `format` set to `cdl`, `bom`, `spice`, or `kicad`. |
 | `GET /api/proposal` | Read the pending proposal. |
 | `POST /api/proposal` | Submit a `title`, current `revision`, and proposed `project` or `source`. |
 | `DELETE /api/proposal` | Resolve the proposal identified by `id`. Send `accept: true` to accept it or `accept: false` to dismiss it. |
@@ -200,9 +236,11 @@ To request a transient simulation from Node, save this script as `simulate-examp
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile('examples/led-blink.cdl', 'utf8');
+const token = process.env.OHMWORK_TOKEN;
+if (!token) throw new Error('Set OHMWORK_TOKEN to the agent token');
 const response = await fetch('http://127.0.0.1:4173/api/simulate', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
   body: JSON.stringify({
     source,
     options: { mode: 'transient', duration: 0.5, step: 0.01 }
@@ -217,6 +255,8 @@ console.log(warnings);
 
 Writes based on a stale revision return HTTP 409. Read the workspace again before retrying. Server-side sharing and proposals are stored in `.ohmwork/workspace.json`. Use `OHMWORK_DATA_DIR` to change the server’s data directory and `PORT` to change its port. The server listens on IPv4 loopback.
 
+The generated tokens expire when the server restarts. For a headless startup, set `OHMWORK_OWNER_TOKEN` and `OHMWORK_AGENT_TOKEN` before starting the server. Generate a separate token for each with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Open `http://127.0.0.1:4173/#access=<owner-token>` in the browser. Keep the tokens in a private environment or secret store. On a shared computer, choose a user-private workspace directory with `OHMWORK_DATA_DIR`.
+
 ### MCP over stdio
 
 Configure your MCP client to run Node directly. Replace the sample path with the absolute path to `tools/mcp.mjs` in your checkout.
@@ -227,7 +267,10 @@ Configure your MCP client to run Node directly. Replace the sample path with the
     "ohmwork": {
       "command": "node",
       "args": ["/absolute/path/to/PCBtoto/tools/mcp.mjs"],
-      "env": { "OHMWORK_URL": "http://127.0.0.1:4173" }
+      "env": {
+        "OHMWORK_URL": "http://127.0.0.1:4173",
+        "OHMWORK_TOKEN": "<agent-token>"
+      }
     }
   }
 }
@@ -263,16 +306,16 @@ Run `npm test` to verify the netlist round trip, RC cutoff and phase, the JK cou
 
 ## Model fidelity and current limits
 
-The inspector marks parts as **Simulated**, **Approximate**, **Layout only**, or **Resistive** for an imported two-pin resistive model. The labels explain which library parts contribute to the solver.
+The inspector labels model fidelity and links to available datasheets. The catalog preserves the generic logic blocks alongside numbered DIP and discrete packages. For a part-by-part list and model caveats, see the [component model guide](docs/component-models.md).
 
 | Area | Current scope |
 | --- | --- |
 | Electrical simulation | Resistors, capacitors, inductors, potentiometers, switches, sources, and idealized instruments have electrical models. Transient analysis uses backward Euler. AC analysis linearizes around the DC operating point. |
-| Approximate simulation | Diodes and LEDs use piecewise-linear models, MOSFETs and relays use thresholds, and digital devices use simplified logic. Playback uses sampled results. An interactive switch change recalculates the sequence with the new state. |
-| Layout-only components | MCU boards, timer and op-amp symbols, BJTs, transformers, and some peripherals have terminal definitions for drawing and connectivity. Some board symbols omit secondary headers or duplicate power pins. |
+| Approximate simulation | Semiconductor, transistor, op-amp, regulator, transformer, timer, logic, and display models use simplified electrical and timing characteristics. The deterministic model is intended for prototyping and teaching. |
+| Layout-only components | MCU boards, some peripherals, and generic display placeholders expose terminals for drawing and connectivity. Some board symbols omit secondary headers or duplicate power pins. |
 | Firmware | The app supports source editing and physical serial monitoring. Compilation, MCU emulation, simulated serial, breakpoints, and GPIO-driven simulation are unimplemented. |
-| PCB and formats | The editor supports basic through-hole footprints, two copper layers, a limited DRC, and an approximate assembly preview. Vias, copper pours, SMD footprint libraries, silkscreen artwork, full manufacturing-rule coverage, and KiCad exchange are unimplemented. |
-| Extensions | Projects support CDL modules and layout-only or two-pin resistive custom component definitions. A general plugin runtime and third-party SPICE model imports are unimplemented. |
+| PCB and formats | The editor supports two layers, through-hole and selected SMD footprints, vias, rectangular pours, silkscreen, and a basic DRC and assembly preview. KiCad exchange covers the PCB subset above. Full KiCad project files and arbitrary footprint outlines are outside that subset. |
+| Extensions | The component creator supports visual, resistive, truth-table, and basic diode or transistor SPICE models. Complete manufacturer `.SUBCKT` files and arbitrary simulation plugins require another simulator. |
 
 ## Troubleshooting
 

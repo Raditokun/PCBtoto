@@ -3,6 +3,7 @@ import { catalog } from '../core/catalog.mjs';
 import { fromTemplate, templates } from '../core/templates.mjs';
 import { electricalChecks, simulate } from '../core/simulate.mjs';
 import { readProject, toCDL, validateProject } from '../core/project.mjs';
+import { workspaceRequest } from './access.mjs';
 
 const text = {type:'string'};
 const shape = (properties, required=[]) => ({type:'object',properties,required});
@@ -19,12 +20,7 @@ const manifest = [
 const base=process.env.OHMWORK_URL??'http://127.0.0.1:4173';
 const projectFrom = args => args.source!==undefined?readProject(args.source):validateProject(args.project);
 
-async function request(path,method='GET',body) {
-  const response=await fetch(new URL(path,base),{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(25000)});
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error??`HTTP ${response.status}`);
-  return result;
-}
+const request = (path,method,body) => workspaceRequest(base,path,method,body);
 
 async function call(name,args) {
   if(name==='list_components')return catalog;

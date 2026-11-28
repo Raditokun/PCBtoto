@@ -1,0 +1,10 @@
+{
+  "files": 34,
+  "total": 281,
+  "counts": {
+    "security/detect-object-injection": 263,
+    "security/detect-possible-timing-attacks": 2,
+    "security/detect-unsafe-regex": 5,
+    "security/detect-non-literal-fs-filename": 11
+  }
+}

@@ -1,0 +1,29 @@
+circuit "Two-board HC inverter"
+board off
+breadboard Logic bb400 at 110 110
+breadboard Output bb170 at 860 123
+
+part V1 voltage at 58 350 voltage=5V
+part P1 clock at 58 180 voltage=5V frequency=2Hz
+part U1 74hc04 at 300 306.5 note="Powered HC inverter"
+part C1 ceramic at 780 135 capacitance=100nF
+part R1 resistor at 936 158 resistance=1k
+part D1 led at 983.5 155 color=green
+
+wire V1.pos @Logic.T+1 color=red
+wire V1.neg @Logic.B-1 color=blue
+wire U1.14 @Logic.T+4 color=red
+wire U1.7 @Logic.B-4 color=blue
+wire P1.neg @Logic.B-5 color=blue
+wire P1.pos @Logic.D6 color=purple
+wire U1.2 @Output.A1 color=green
+wire @Output.A6 @Logic.B-12 color=blue
+net VCC V1.pos C1.p1
+net GND V1.neg C1.p2 U1.3 U1.5 U1.9 U1.11 U1.13
+net CLOCK U1.1
+net Q0 U1.2
+probe "LED voltage" D1.anode D1.cathode
+
+sim duration=1s step=10ms
+assert at 100ms pin U1.2 logic=0
+assert at 350ms pin U1.2 logic=1

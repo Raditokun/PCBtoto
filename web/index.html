@@ -18,6 +18,7 @@
     <div class="top-history" aria-label="History"><button class="icon-btn" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" data-icon="undo"></button><button class="icon-btn" data-action="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-icon="redo"></button></div>
     <div class="top-divider tools-divider"></div>
     <button class="toolbar-button" data-action="export" title="Export options"><span data-icon="download"></span><span>Export</span><span class="small-icon" data-icon="chevron"></span></button>
+    <button class="icon-btn" data-action="reset" id="stop-simulation" aria-label="Stop simulation" title="Stop simulation" data-icon="stop" hidden></button>
     <button class="run-button" data-action="run" id="run-button"><span data-icon="play"></span><span>Run simulation</span></button>
   </header>
 
@@ -33,7 +34,7 @@
           <div class="library-filters"><button class="chip active" data-action="category" data-value="All">All</button><button class="chip" data-action="category" data-value="Passive">Passive</button><button class="chip" data-action="category" data-value="Logic">Logic</button><button class="chip more-filter" data-action="categories" title="More component categories" aria-label="More component categories" data-icon="dots"></button></div>
         </div>
         <div class="component-scroll" id="component-results"></div>
-        <div class="library-footer"><span id="library-count"></span><button class="subtle-icon" data-action="add-custom" title="Import a custom component model" aria-label="Import custom component"> <span data-icon="plus"></span></button></div>
+        <div class="library-footer"><span id="library-count"></span><button class="subtle-icon" data-action="add-custom" title="Create a custom component model" aria-label="Create custom component"> <span data-icon="plus"></span></button></div>
       </div>
       <div id="project-files" class="library-pane" hidden></div>
     </aside>
@@ -94,7 +95,7 @@
   <footer class="statusbar"><span class="status-brand"><span data-icon="circle-check"></span> Ohmwork Studio</span><span class="footer-divider"></span><span id="part-count"></span><span id="wire-count"></span><span id="net-count"></span><span class="status-spacer"></span><button id="check-status" data-action="checks"></button><span class="footer-divider"></span><button data-action="help" title="Keyboard shortcuts and help"><span data-icon="help"></span><span>Help</span></button></footer>
   <div id="popover" class="popover" hidden></div>
   <dialog class="dialog" id="dialog"><div id="dialog-content"></div></dialog>
-  <input type="file" id="import-input" accept=".json,.cdl,application/json,text/plain" hidden>
+  <input type="file" id="import-input" accept=".json,.cdl,.kicad_pcb,application/json,text/plain" hidden>
   <div class="toast-region" id="toasts" aria-live="polite"></div>
   <script type="module" src="/web/app.mjs"></script>
 </body>

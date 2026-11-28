@@ -1,0 +1,24 @@
+circuit "NE555 astable oscillator"
+board off
+
+part V1 voltage at 110 210 voltage=5V
+part U1 ne555 at 430 240
+part R1 resistor at 525 110 resistance=10k
+part R2 resistor at 640 170 resistance=10k
+part C1 ceramic at 640 290 capacitance=100nF
+part C2 ceramic at 285 325 capacitance=100nF
+part C3 ceramic at 515 325 capacitance=10nF
+
+net VCC V1.pos U1.vcc U1.reset R1.p1 C2.p1
+net GND V1.neg U1.gnd C1.p2 C2.p2 C3.p2
+net DISCH U1.disch R1.p2 R2.p1
+net TIMING U1.trig U1.thresh R2.p2 C1.p1
+net CONTROL U1.ctrl C3.p1
+net CLOCK U1.out
+probe "Timer output" U1.out
+probe "Timing capacitor" C1.p1 C1.p2
+
+sim duration=10ms step=25us
+assert at 1ms probe "Timer output" min=2.5V
+assert at 2.5ms probe "Timer output" max=0.5V
+assert at 3.5ms probe "Timer output" min=2.5V

@@ -1,0 +1,20 @@
+{
+  "snapshotManifests": [
+    "package.json"
+  ],
+  "historyManifests": [
+    "package.json"
+  ],
+  "snapshotLicenseFiles": [],
+  "historyLicenseFiles": [],
+  "packageLicense": null,
+  "dependencyFields": {
+    "dependencies": null,
+    "devDependencies": null,
+    "optionalDependencies": null,
+    "peerDependencies": null,
+    "bundledDependencies": null,
+    "bundleDependencies": null
+  },
+  "historicalCommitCount": 3
+}
