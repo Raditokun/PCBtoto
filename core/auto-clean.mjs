@@ -1,10 +1,14 @@
 import { buildNets, definition, endpointPoint, validateProject } from './project.mjs';
 import { boardIndex, boardPoint } from './prototyping.mjs';
 import { connectedPlacement, schematicLinks } from './layout.mjs';
+import { conventionalPlacement, conventionMetrics, electricalRoles, layoutContext, readConventions } from './auto-clean-conventions.mjs';
+import { normalizeObjectives, readObjectives } from './auto-clean-objectives.mjs';
+export { autoCleanWeights } from './auto-clean-objectives.mjs';
 
 const epsilon=0.00001;
 const grid=5;
 const maxCoordinate=10000;
+const standardMovement=480;
 const near=(a,b)=>Math.abs(a-b)<epsilon;
 const samePoint=(a,b)=>near(a.x,b.x)&&near(a.y,b.y);
 const byId=(a,b)=>a<b?-1:a>b?1:0;
@@ -17,7 +21,25 @@ const includes=(a,b)=>a.x0<=b.x0&&a.x1>=b.x1&&a.y0<=b.y0&&a.y1>=b.y1;
 const boxesOverlap=(a,b)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>epsilon&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>epsilon;
 const modelBounds={resistor:[31,15],inductor:[31,15],led:[20,22],capacitor:[20,25],switch:[30,22],button:[30,22],
   pulse:[41,34],voltage:[41,34],clock:[41,34],ac:[41,34],arduino:[75,38],diode:[27,14],potentiometer:[28,24],ground:[18,15]};
-export const autoCleanWeights=Object.freeze({crossings:160,overlaps:110,length:.3,bends:14,bodyHits:220,diagonal:90,alignment:3,displacement:.16,groupSpread:.18});
+const searchLimits=Object.freeze({timeMs:4500,expansions:48000,routeChecks:1300000,geometryChecks:2000000});
+
+class CleanupStopped extends Error {
+  constructor(status,message) { super(message);this.status=status; }
+}
+
+function cleanupControl(limits,signal,shouldCancel,started) {
+  const config={...searchLimits,...limits};
+  for(const key of Object.keys(searchLimits)) {
+    if(!Number.isInteger(config[key])||config[key]<1||config[key]>searchLimits[key])throw new Error('Invalid Auto Clean limit: '+key);
+  }
+  let checkpoints=0;
+  const check=(force=false)=>{
+    if(!force&&++checkpoints%64!==0)return;
+    if(signal?.aborted||shouldCancel?.())throw new CleanupStopped('cancelled','Optimization cancelled.');
+    if(performance.now()-started>=config.timeMs)throw new CleanupStopped('limited','Optimization reached its time limit.');
+  };
+  return {config,check};
+}
 
 function compareMembers(net) {
   return {members:[...net.members].sort(byId),labels:[...(net.labels??[])].sort(byId),ground:net.index===0};
@@ -31,7 +53,9 @@ export function normalizedNetlist(project,topology=buildNets(project)) {
 
 function bodies(project,positions,schematic=false) {
   return project.parts.map(part=>{
-    const {x,y,rotation}=positions&&Object.hasOwn(positions,part.id)?{...part,...positions[part.id]}:part;
+    const position=positions&&Object.hasOwn(positions,part.id)?positions[part.id]:part;
+    const {x,y}=position;
+    const rotation=position.rotation??part.rotation;
     const model=definition(project,part.type);
     const pinX=Math.max(20,...model.pins.map(pin=>Math.abs(pin.x)));
     const pinY=Math.max(20,...model.pins.map(pin=>Math.abs(pin.y)));
@@ -76,71 +100,102 @@ function path(link,points=link.points) {
 }
 
 function segment(a,b,id) {
-  return {a,b,id,x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)};
+  return {a,b,id,dx:b.x-a.x,dy:b.y-a.y,x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)};
 }
 
 function segments(link,points=link.points) {
-  const route=path(link,points);
-  return route.slice(1).map((b,i)=>segment(route[i],b,link.id));
+  if(link.cachedPoints===points&&link.edges)return link.edges;
+  const edges=[];
+  let previous=link.from;
+  for(let i=0;i<=points.length;i++) {
+    const next=i===points.length?link.to:points[i];
+    if(samePoint(previous,next))continue;
+    edges.push(segment(previous,next,link.id));
+    previous=next;
+  }
+  if(points===link.points) {
+    link.cachedPoints=points;
+    link.edges=edges;
+  }
+  return edges;
 }
 
-const cross=(a,b)=>a.x*b.y-a.y*b.x;
 const delta=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
 
-function interaction(first,second,links) {
+function interaction(first,second,links,classifyOnly=false) {
   if(first.id===second.id||!bboxOverlaps(first,second))return;
-  const r=delta(first.b,first.a),s=delta(second.b,second.a),difference=delta(second.a,first.a);
-  const determinant=cross(r,s);
+  const {dx:rx,dy:ry}=first,{dx:sx,dy:sy}=second;
+  const x=second.a.x-first.a.x,y=second.a.y-first.a.y;
+  const determinant=rx*sy-ry*sx;
   if(near(determinant,0)) {
-    if(!near(cross(difference,r),0))return;
-    const overlap=Math.abs(r.x)>Math.abs(r.y)
+    if(!near(x*ry-y*rx,0))return;
+    const overlap=Math.abs(rx)>Math.abs(ry)
       ? Math.min(first.x1,second.x1)-Math.max(first.x0,second.x0)
       : Math.min(first.y1,second.y1)-Math.max(first.y0,second.y0);
     return overlap>epsilon?'overlap':undefined;
   }
-  const t=cross(difference,s)/determinant,u=cross(difference,r)/determinant;
+  const t=(x*sy-y*sx)/determinant,u=(x*ry-y*rx)/determinant;
   if(t< -epsilon||t>1+epsilon||u< -epsilon||u>1+epsilon)return;
-  const at={x:first.a.x+t*r.x,y:first.a.y+t*r.y};
+  const px=first.a.x+t*rx,py=first.a.y+t*ry;
   const a=links.get(first.id),b=links.get(second.id);
-  if(a.a===b.a&&samePoint(at,a.from)||a.a===b.b&&samePoint(at,a.from)||a.b===b.a&&samePoint(at,a.to)||a.b===b.b&&samePoint(at,a.to))return;
-  return `${rounded(at.x)},${rounded(at.y)}`;
+  if((a.a===b.a||a.a===b.b)&&near(px,a.from.x)&&near(py,a.from.y)||
+     (a.b===b.a||a.b===b.b)&&near(px,a.to.x)&&near(py,a.to.y))return;
+  return classifyOnly?'crossing':`${rounded(px)},${rounded(py)}`;
 }
 
 function indexSegments() {
   const buckets=new Map(),wide=new Set(),byLink=new Map();
-  function grids(box) {
-    const x0=Math.floor(box.x0/64),x1=Math.floor(box.x1/64),y0=Math.floor(box.y0/64),y1=Math.floor(box.y1/64);
-    if((x1-x0+1)*(y1-y0+1)>64)return null;
-    const keys=[];
-    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)keys.push(`${x},${y}`);
-    return keys;
+  let visitId=0,total=0;
+  // The stride is wider than the supported workspace in 64-unit cells.
+  const key=(x,y)=>x*1024+y;
+  function update(item,add) {
+    const x0=Math.floor(item.x0/64),x1=Math.floor(item.x1/64),y0=Math.floor(item.y0/64),y1=Math.floor(item.y1/64);
+    if((x1-x0+1)*(y1-y0+1)>64) {
+      if(add)wide.add(item);
+      else wide.delete(item);
+      return;
+    }
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) {
+      const id=key(x,y);
+      let bucket=buckets.get(id);
+      if(add) {
+        if(!bucket)buckets.set(id,bucket=new Set());
+        bucket.add(item);
+      } else {
+        bucket.delete(item);
+        if(!bucket.size)buckets.delete(id);
+      }
+    }
   }
   return {
     set(link,list) {
-      for(const item of byLink.get(link)??[]) {
-        if(!item.keys)wide.delete(item);
-        else for(const key of item.keys) {
-          const bucket=buckets.get(key);
-          bucket.delete(item);
-          if(!bucket.size)buckets.delete(key);
-        }
-      }
+      const previous=byLink.get(link);
+      const size=total-(previous?.length??0)+list.length;
+      if(size>6000)return false;
+      if(previous)for(const item of previous)update(item,false);
+      total=size;
       byLink.set(link,list);
-      for(const item of list) {
-        item.keys=grids(item);
-        if(!item.keys)wide.add(item);
-        else for(const key of item.keys) {
-          if(!buckets.has(key))buckets.set(key,new Set());
-          buckets.get(key).add(item);
+      for(const item of list)update(item,true);
+      return true;
+    },
+    visit(edge,margin,consume) {
+      const x0=Math.floor((edge.x0-margin)/64),x1=Math.floor((edge.x1+margin)/64);
+      const y0=Math.floor((edge.y0-margin)/64),y1=Math.floor((edge.y1+margin)/64);
+      if((x1-x0+1)*(y1-y0+1)>64) {
+        for(const list of byLink.values())for(const item of list)if(consume(item)===false)return;
+        return;
+      }
+      const stamp=++visitId;
+      for(const item of wide)if(consume(item)===false)return;
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) {
+        const bucket=buckets.get(key(x,y));
+        if(!bucket)continue;
+        for(const item of bucket) {
+          if(item.visitId===stamp)continue;
+          item.visitId=stamp;
+          if(consume(item)===false)return;
         }
       }
-    },
-    search(segment) {
-      const keys=grids(segment);
-      if(!keys)return byLink.values().flatMap(list=>list);
-      const found=new Set(wide);
-      for(const key of keys)for(const item of buckets.get(key)??[])found.add(item);
-      return found;
     }
   };
 }
@@ -149,77 +204,94 @@ function obstacles(link,boxes) {
   return boxes.filter(box=>!link.owners.has(box.id));
 }
 
-function bodyHit(edge,box) {
-  if(!bboxOverlaps(edge,box))return false;
-  const {a,b}=edge;
-  let start=0,end=1;
-  for(const [key,low,high] of [['x',box.x0,box.x1],['y',box.y0,box.y1]]) {
-    const span=b[key]-a[key];
-    if(near(span,0)) {
-      if(a[key]<=low+epsilon||a[key]>=high-epsilon)return false;
-      continue;
-    }
-    const first=(low-a[key])/span,last=(high-a[key])/span;
-    start=Math.max(start,Math.min(first,last));
-    end=Math.min(end,Math.max(first,last));
-    if(end-start<=epsilon)return false;
-  }
-  return true;
+const expanded=(box,margin)=>({x0:box.x0-margin,x1:box.x1+margin,y0:box.y0-margin,y1:box.y1+margin});
+
+function parallelCrowding(a,b,gap) {
+  if(!gap||a.id===b.id)return 0;
+  const horizontal=near(a.y0,a.y1)&&near(b.y0,b.y1);
+  const vertical=near(a.x0,a.x1)&&near(b.x0,b.x1);
+  if(!horizontal&&!vertical)return 0;
+  const distance=horizontal?Math.abs(a.y0-b.y0):Math.abs(a.x0-b.x0);
+  if(distance<=epsilon||distance>=gap)return 0;
+  const overlap=horizontal?Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0):Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);
+  return Math.max(0,overlap)*(gap-distance)/gap;
 }
 
-function analyze(link,points,boxes,index,links,budget,onlyPrevious=false) {
-  const edges=segments(link,points), route=path(link,points);
-  const stats={length:0,bends:0,diagonal:0,bodyHits:0,crossings:0,overlaps:0};
+function bodyHit(edge,box) {
+  if(!bboxOverlaps(edge,box))return false;
+  const {a,dx,dy}=edge;
+  if(near(dx,0))return a.x>box.x0+epsilon&&a.x<box.x1-epsilon&&
+    (near(dy,0)?a.y>box.y0+epsilon&&a.y<box.y1-epsilon:Math.min(edge.y1,box.y1)-Math.max(edge.y0,box.y0)>Math.abs(dy)*epsilon);
+  if(near(dy,0))return a.y>box.y0+epsilon&&a.y<box.y1-epsilon&&
+    Math.min(edge.x1,box.x1)-Math.max(edge.x0,box.x0)>Math.abs(dx)*epsilon;
+  const left=(box.x0-a.x)/dx,right=(box.x1-a.x)/dx,top=(box.y0-a.y)/dy,bottom=(box.y1-a.y)/dy;
+  return Math.min(1,Math.max(left,right),Math.max(top,bottom))-Math.max(0,Math.min(left,right),Math.min(top,bottom))>epsilon;
+}
+
+function analyze(link,points,boxes,index,links,budget,rules,onlyPrevious=false) {
+  const edges=segments(link,points);
+  const stats={length:0,bends:0,diagonal:0,bodyHits:0,crossings:0,overlaps:0,parallel:0,clearance:0};
   const crossings=new Map();
   for(const [i,edge] of edges.entries()) {
-    const direction=delta(edge.b,edge.a);
-    stats.length+=Math.hypot(direction.x,direction.y);
-    if(!near(edge.a.x,edge.b.x)&&!near(edge.a.y,edge.b.y))stats.diagonal++;
+    budget.check();
+    const {dx,dy}=edge;
+    stats.length+=Math.hypot(dx,dy);
+    if(!near(dx,0)&&!near(dy,0))stats.diagonal++;
     if(i) {
-      const last=delta(route[i],route[i-1]);
-      if(!near(cross(last,direction),0)||last.x*direction.x+last.y*direction.y<0)stats.bends++;
+      const last=edges[i-1];
+      if(!near(last.dx*dy-last.dy*dx,0)||last.dx*dx+last.dy*dy<0)stats.bends++;
     }
-    for(const box of boxes)if(bodyHit(edge,box))stats.bodyHits++;
-    for(const other of index.search(edge)) {
-      if(other.id===edge.id||onlyPrevious&&byId(other.id,edge.id)>=0)continue;
-      if(--budget.comparisons<0)throw new Error('Auto Clean reached its geometry budget. Try a smaller circuit.');
+    for(const box of boxes) {
+      if(link.owners.has(box.id))continue;
+      if(bodyHit(edge,box))stats.bodyHits++;
+      else if(box.clearance&&bodyHit(edge,box.clearance))stats.clearance++;
+    }
+    index?.visit(edge,rules.parallelSpacing,other=>{
+      if(other.id===edge.id||onlyPrevious&&byId(other.id,edge.id)>=0)return;
+      if(--budget.comparisons<0)throw new CleanupStopped('limited','Optimization reached its geometry budget.');
+      if((budget.comparisons&255)===0)budget.check(true);
+      stats.parallel+=parallelCrowding(edge,other,rules.parallelSpacing);
       const hit=interaction(edge,other,links);
       if(hit==='overlap')stats.overlaps++;
       else if(hit!==undefined) {
         if(!crossings.has(other.id))crossings.set(other.id,new Set());
         crossings.get(other.id).add(hit);
       }
-    }
+    });
   }
   for(const set of crossings.values())stats.crossings+=set.size;
   return stats;
 }
 
-function buildIndex(links) {
+function buildIndex(links,check) {
   const index=indexSegments();
-  let count=0;
   for(const link of links.values()) {
-    const edges=segments(link);
-    count+=edges.length;
-    if(count>6000)throw new Error('Auto Clean supports up to 6,000 wire segments per preview.');
-    index.set(link.id,edges);
+    check();
+    if(!index.set(link.id,segments(link)))throw new CleanupStopped('limited','The layout exceeds 6,000 wire segments.');
   }
   return index;
 }
 
-function measure(links,boxes) {
-  const totals={crossings:0,overlaps:0,length:0,bends:0,bodyHits:0,diagonal:0,collisions:pairs(boxes).size};
-  const index=buildIndex(links), budget={comparisons:2000000};
+function measure(links,boxes,rules,{check,config},index=buildIndex(links,check)) {
+  const totals={crossings:0,overlaps:0,length:0,bends:0,bodyHits:0,diagonal:0,parallel:0,clearance:0,collisions:pairs(boxes).size};
+  const budget={comparisons:config.geometryChecks,check};
+  prepareClearance(boxes,rules);
   for(const link of links.values()) {
-    const stats=analyze(link,link.points,obstacles(link,boxes),index,links,budget,true);
+    const stats=analyze(link,link.points,boxes,index,links,budget,rules,true);
     for(const key of Object.keys(stats))totals[key]+=stats[key];
   }
   totals.length=rounded(totals.length);
   return totals;
 }
 
+function prepareClearance(boxes,rules) {
+  if(rules.bodyClearance)for(const box of boxes)if(!box.clearance)box.clearance=expanded(box,rules.bodyClearance);
+}
+
 function weightMetric(metrics,weights) {
-  return Object.keys(weights).reduce((sum,key)=>sum+(metrics[key]??0)*weights[key],0);
+  let score=0;
+  for(const key in weights)score+=(metrics[key]??0)*weights[key];
+  return score;
 }
 
 class Queue {
@@ -260,26 +332,44 @@ function axes(low,high,features,from,to) {
   return values;
 }
 
-function searchRoute(link,boxes,index,links,weights,budget,margin,clearance) {
+function interactionCost(edge,index,links,weights,budget,rules) {
+  let cost=0;
+  index.visit(edge,rules.parallelSpacing,other=>{
+    if(other.id===edge.id)return;
+    if(budget.routing<=0||budget.routing<=budget.routeFloor) { cost=Infinity;return false; }
+    budget.routing--;
+    const hit=interaction(edge,other,links,true);
+    if(hit!==undefined)cost+=hit==='overlap'?weights.overlaps:weights.crossings;
+    cost+=parallelCrowding(edge,other,rules.parallelSpacing)*weights.parallel;
+  });
+  return cost;
+}
+
+function searchRoute(link,boxes,index,links,weights,budget,rules,margin,clearance,scratch) {
   if(samePoint(link.from,link.to))return [];
   const bounds={x0:Math.max(-maxCoordinate,Math.min(link.from.x,link.to.x)-margin),x1:Math.min(maxCoordinate,Math.max(link.from.x,link.to.x)+margin),
     y0:Math.max(-maxCoordinate,Math.min(link.from.y,link.to.y)-margin),y1:Math.min(maxCoordinate,Math.max(link.from.y,link.to.y)+margin)};
   if(!includes(bounds,segment(link.from,link.to,link.id)))return;
-  const local=boxes.map(box=>({x0:box.x0-clearance,x1:box.x1+clearance,y0:box.y0-clearance,y1:box.y1+clearance})).filter(box=>bboxOverlaps(box,bounds));
+  const area=expanded(bounds,clearance);
+  const local=boxes.filter(box=>bboxOverlaps(box,area)).map(box=>expanded(box,clearance));
+  if(budget.routing<=budget.routeFloor)return;
   const xs=axes(bounds.x0,bounds.x1,local.flatMap(box=>[box.x0,box.x1]),link.from.x,link.to.x);
   const ys=axes(bounds.y0,bounds.y1,local.flatMap(box=>[box.y0,box.y1]),link.from.y,link.to.y);
   const width=xs.length,height=ys.length;
   const encode=(x,y,dir)=>(y*width+x)*3+dir;
   const start=encode(xs.indexOf(link.from.x),ys.indexOf(link.from.y),0);
   const finish=[xs.indexOf(link.to.x),ys.indexOf(link.to.y)];
-  const costs=new Float64Array(width*height*3).fill(Infinity);
-  const previous=new Int32Array(costs.length).fill(-1);
-  const queue=new Queue();
+  const {costs,previous,edgeCosts,queue}=scratch;
+  costs.fill(Infinity,0,width*height*3);
+  previous.fill(-1,0,width*height*3);
+  edgeCosts.fill(NaN,0,width*height*2);
+  queue.items.length=0;
   const xy=code=>({x:xs[Math.floor(code/3)%width],y:ys[Math.floor(code/3/width)]});
   const heuristic=(x,y)=>(Math.abs(link.to.x-xs[x])+Math.abs(link.to.y-ys[y]))*weights.length;
   costs[start]=0;queue.push({code:start,cost:0,priority:heuristic(xs.indexOf(link.from.x),ys.indexOf(link.from.y))});
   let expansions=0;
-  while(queue.items.length&&expansions<2500&&budget.expansions>0&&budget.routing>0) {
+  while(queue.items.length&&expansions<2500&&budget.expansions>0&&budget.routing>budget.routeFloor) {
+    budget.check();
     const {code,cost}=queue.pop();
     if(cost!==costs[code])continue;
     const cell=Math.floor(code/3),dir=code%3,x=cell%width,y=Math.floor(cell/width);
@@ -290,19 +380,23 @@ function searchRoute(link,boxes,index,links,weights,budget,margin,clearance) {
       return route.slice(1,-1).filter((p,i)=>!(near(route[i].x,p.x)&&near(p.x,route[i+2].x)||near(route[i].y,p.y)&&near(p.y,route[i+2].y)));
     }
     expansions++;budget.expansions--;
-    for(const [nx,ny,nextDir] of [[x+1,y,1],[x,y+1,2],[x-1,y,1],[x,y-1,2]]) {
+    for(let step=0;step<4;step++) {
+      const nextDir=step%2+1;
+      const nx=x+(step===0?1:step===2?-1:0),ny=y+(step===1?1:step===3?-1:0);
       if(nx<0||nx>=width||ny<0||ny>=height)continue;
-      const edge=segment({x:xs[x],y:ys[y]},{x:xs[nx],y:ys[ny]},link.id);
-      if(local.some(box=>bodyHit(edge,box)))continue;
-      let penalty=0;
-      for(const other of index.search(edge)) {
-        if(other.id===edge.id)continue;
-        if(--budget.routing<0)return;
-        const hit=interaction(edge,other,links);
-        if(hit!==undefined)penalty+=hit==='overlap'?weights.overlaps:weights.crossings;
+      const cacheKey=(Math.min(y,ny)*width+Math.min(x,nx))*2+nextDir-1;
+      let edgeCost=edgeCosts[cacheKey];
+      if(Number.isNaN(edgeCost)) {
+        const edge=segment({x:xs[x],y:ys[y]},{x:xs[nx],y:ys[ny]},link.id);
+        edgeCost=Infinity;
+        if(!local.some(box=>bodyHit(edge,box))) {
+          edgeCost=(edge.x1-edge.x0+edge.y1-edge.y0)*weights.length+interactionCost(edge,index,links,weights,budget,rules);
+          if(budget.routing<=budget.routeFloor)return;
+        }
+        edgeCosts[cacheKey]=edgeCost;
       }
       const next=encode(nx,ny,nextDir);
-      const total=cost+penalty+(edge.x1-edge.x0+edge.y1-edge.y0)*weights.length+(dir&&dir!==nextDir?weights.bends:0);
+      const total=cost+edgeCost+(dir&&dir!==nextDir?weights.bends:0);
       if(total>=costs[next])continue;
       costs[next]=total;previous[next]=code;
       queue.push({code:next,cost:total,priority:total+heuristic(nx,ny)});
@@ -310,42 +404,82 @@ function searchRoute(link,boxes,index,links,weights,budget,margin,clearance) {
   }
 }
 
-function optimizeRoutes(links,boxes,weights) {
-  const index=buildIndex(links);
-  const budget={expansions:48000,routing:1300000,comparisons:1300000};
-  const changed=new Map();
-  let kept=0;
-  const ordered=[...links.values()].sort((a,b)=>byId(a.id,b.id));
-  for(const link of ordered) {
-    if(link.fixed)continue;
-    if(!budget.expansions||budget.routing<=0) { kept++;continue; }
-    const blocked=obstacles(link,boxes);
-    const points=searchRoute(link,blocked,index,links,weights,budget,35,4)??searchRoute(link,blocked,index,links,weights,budget,95,0);
-    if(!points||points.length>80) { kept++;continue; }
-    const before=analyze(link,link.points,blocked,index,links,budget);
-    const after=analyze(link,points,blocked,index,links,budget);
-    if(after.bodyHits||weightMetric(after,weights)>weightMetric(before,weights)+epsilon) { kept++;continue; }
-    if(JSON.stringify(link.points)===JSON.stringify(points))continue;
-    link.points=points;
-    index.set(link.id,segments(link));
-    changed.set(link.id,points);
+function quickRoutes({from,to},blocked,rules) {
+  const aligned=near(from.x,to.x)||near(from.y,to.y);
+  const routes=aligned?[[]]:[[{x:to.x,y:from.y}],[{x:from.x,y:to.y}]];
+  if(aligned) {
+    // For a straight obstruction, try running just outside the bodies on either side.
+    const vertical=near(from.x,to.x),straight=segment(from,to,'');
+    let low=Infinity,high=-Infinity;
+    for(const box of blocked)if(bodyHit(straight,box)) {
+      low=Math.min(low,vertical?box.x0:box.y0);
+      high=Math.max(high,vertical?box.x1:box.y1);
+    }
+    const gap=Math.max(grid,rules.bodyClearance);
+    if(low!==Infinity) {
+      for(const lane of [low-gap,high+gap])routes.push(vertical?[{x:lane,y:from.y},{x:lane,y:to.y}]:
+        [{x:from.x,y:lane},{x:to.x,y:lane}]);
+    }
+  } else {
+    const x=onGrid((from.x+to.x)/2),y=onGrid((from.y+to.y)/2);
+    if(!near(x,from.x)&&!near(x,to.x))routes.push([{x,y:from.y},{x,y:to.y}]);
+    if(!near(y,from.y)&&!near(y,to.y))routes.push([{x:from.x,y},{x:to.x,y}]);
   }
-  return {changed,kept};
+  return routes;
+}
+
+function optimizeRoutes(links,boxes,weights,rules,index,budget,geometryChecks) {
+  const {check}=budget;
+  prepareClearance(boxes,rules);
+  budget.comparisons=geometryChecks;
+  const changed=new Map();
+  const ordered=[...links.values()].sort((a,b)=>byId(a.id,b.id));
+  let scratch;
+  for(const detailed of [false,true])for(const link of ordered) {
+    check();
+    if(link.fixed)continue;
+    if(budget.comparisons<=0||detailed&&(!budget.expansions||budget.routing<=0))break;
+    const blocked=obstacles(link,boxes);
+    let best=link.points;
+    try {
+      const before=analyze(link,link.points,blocked,index,links,budget,rules);
+      let score=weightMetric(before,weights),bestMetrics=before;
+      function consider(points) {
+        if(!points||points.length>80||points.some(p=>Math.abs(p.x)>maxCoordinate||Math.abs(p.y)>maxCoordinate))return;
+        if(points.length===link.points.length&&points.every((p,i)=>samePoint(p,link.points[i])))return;
+        const stats=analyze(link,points,blocked,index,links,budget,rules);
+        if(stats.bodyHits||stats.overlaps>before.overlaps)return;
+        const value=weightMetric(stats,weights);
+        if(value<score-epsilon) { best=points;bestMetrics=stats;score=value; }
+      }
+      if(!detailed)for(const points of quickRoutes(link,blocked,rules))consider(points);
+      // Reserve detailed search for obstructed or interacting paths. Large layouts get a per-wire cap.
+      const manhattan=Math.abs(link.to.x-link.from.x)+Math.abs(link.to.y-link.from.y);
+      const worthSearching=bestMetrics.bodyHits||bestMetrics.overlaps||bestMetrics.crossings||bestMetrics.parallel||
+        bestMetrics.diagonal||bestMetrics.length>manhattan+epsilon;
+      if(detailed&&worthSearching) {
+        budget.routeFloor=Math.max(0,budget.routing-(links.size>100?9000:22000));
+        scratch??={costs:new Float64Array(44*44*3),previous:new Int32Array(44*44*3),
+          edgeCosts:new Float64Array(44*44*2),queue:new Queue()};
+        consider(searchRoute(link,blocked,index,links,weights,budget,rules,35,rules.bodyClearance,scratch));
+        if(bestMetrics.bodyHits)consider(searchRoute(link,blocked,index,links,weights,budget,rules,95,0,scratch));
+      }
+    } catch(error) {
+      if(budget.comparisons>=0||!(error instanceof CleanupStopped)||error.status!=='limited')throw error;
+    }
+    if(best===link.points)continue;
+    const edges=segments(link,best);
+    if(!index.set(link.id,edges))continue;
+    link.points=best;
+    link.cachedPoints=best;
+    link.edges=edges;
+    changed.set(link.id,best);
+  }
+  return changed;
 }
 
 function netColors(project,topology) {
-  const power=new Set();
-  for(const part of project.parts) {
-    const pin=definition(project,part.type).power?.positive??(part.type==='voltage'?'pos':undefined);
-    if(pin)power.add(topology.pinNet.get(`${part.id}.${pin}`));
-  }
-  const {points}=boardIndex(project);
-  return new Map(topology.nets.map(net=>{
-    const ground=net.index===0||net.labels?.some(name=>/^(GND|VSS|GROUND)(_|$)/.test(name));
-    const supply=power.has(net)||net.labels?.some(name=>/^(VCC|VDD|VBAT|VPLUS|POWER)(_|$)/.test(name))||
-      net.members.some(member=>points.get(member)?.row.endsWith('+'));
-    return [net,ground?'black':supply?'red':'green'];
-  }));
+  return new Map([...electricalRoles(project,topology)].map(([net,role])=>[net,{ground:'black',power:'red',signal:'green'}[role]]));
 }
 
 function viewLinks(project,view,topology) {
@@ -373,77 +507,124 @@ function relatedParts(project,topology) {
 }
 
 function placeMetrics(positions,start,related) {
-  let alignment=0,displacement=0,groupSpread=0;
+  let alignment=0,displacement=0,groupSpread=0,excessDisplacement=0;
   for(const [id,position] of positions) {
     const old=start.get(id);
     alignment+=Math.abs(position.x-onGrid(position.x))+Math.abs(position.y-onGrid(position.y));
-    displacement+=Math.hypot(position.x-old.x,position.y-old.y);
+    const movement=Math.hypot(position.x-old.x,position.y-old.y);
+    displacement+=movement;
+    excessDisplacement+=Math.max(0,movement-standardMovement);
   }
   for(const [a,b] of related) {
     const from=positions.get(a),to=positions.get(b);
     groupSpread+=Math.abs(from.x-to.x)+Math.abs(from.y-to.y);
   }
-  return {alignment:rounded(alignment),displacement:rounded(displacement),groupSpread:rounded(groupSpread)};
+  return {alignment:rounded(alignment),displacement:rounded(displacement),groupSpread:rounded(groupSpread),excessDisplacement:rounded(excessDisplacement)};
 }
 
 const placementOffsets=[0,5,-5,10,-10,20,-20,35,-35,55,-55,80,-80];
 const offsets=placementOffsets.flatMap(x=>placementOffsets.map(y=>({x,y})))
   .sort((a,b)=>Math.abs(a.x)+Math.abs(a.y)-Math.abs(b.x)-Math.abs(b.y));
 
-function proposePositions(project,view,start,boxes,targets) {
+function proposePositions(project,view,start,boxes,targets,spacing,maxMove,check) {
   const parts=project.parts.slice().sort((a,b)=>byId(a.id,b.id));
   const occupied=[], originalBoxes=new Map(boxes.map(box=>[box.id,box]));
   const proposed=new Map(start);
   for(const part of parts)if(part.locked)occupied.push(originalBoxes.get(part.id));
   for(const part of parts) {
+    check();
     if(part.locked)continue;
-    const before=start.get(part.id), box=originalBoxes.get(part.id), target=targets.get(part.id);
+    const before=start.get(part.id), box=originalBoxes.get(part.id), requested=targets.get(part.id);
+    const shift=delta(requested,before);
+    const scale=Math.min(1,Math.max(0,maxMove-grid)/Math.max(1,Math.hypot(shift.x,shift.y)));
+    const target={x:before.x+shift.x*scale,y:before.y+shift.y*scale,rotation:requested.rotation};
+    const rotation=target.rotation??before.rotation;
+    const swapped=(rotation-before.rotation)%180!==0;
+    const width=(swapped?box.y1-box.y0:box.x1-box.x0)/2;
+    const height=(swapped?box.x1-box.x0:box.y1-box.y0)/2;
     let placed=false;
-    for(const offset of offsets) {
-      const x=onGrid(target.x)+offset.x,y=onGrid(target.y)+offset.y;
-      if(Math.abs(x)>maxCoordinate||Math.abs(y)>maxCoordinate)continue;
-      const dx=x-before.x,dy=y-before.y;
-      const moved={...box,x0:box.x0+dx,x1:box.x1+dx,y0:box.y0+dy,y1:box.y1+dy};
-      if(occupied.some(other=>boxesOverlap(other,moved)))continue;
-      occupied.push(moved);
-      proposed.set(part.id,{x,y,rotation:before.rotation});
-      placed=true;
-      break;
+    for(const gap of spacing?[spacing,0]:[0]) {
+      for(const offset of offsets) {
+        check();
+        const x=onGrid(target.x)+offset.x,y=onGrid(target.y)+offset.y;
+        if(Math.abs(x)>maxCoordinate||Math.abs(y)>maxCoordinate||Math.hypot(x-before.x,y-before.y)>maxMove)continue;
+        const moved={id:box.id,x0:x-width,x1:x+width,y0:y-height,y1:y+height};
+        const clearance=gap?expanded(moved,gap):moved;
+        if(occupied.some(other=>boxesOverlap(other,clearance)))continue;
+        occupied.push(moved);
+        proposed.set(part.id,{x,y,rotation});
+        placed=true;
+        break;
+      }
+      if(placed)break;
     }
     if(!placed)return;
   }
   const draft={...project};
   if(view==='schematic') {
     draft.schematic={...project.schematic};
-    for(const part of parts)if(!part.locked&&!samePoint(proposed.get(part.id),start.get(part.id)))draft.schematic[part.id]=proposed.get(part.id);
+    for(const part of parts) {
+      const next=proposed.get(part.id),old=start.get(part.id);
+      if(!part.locked&&(!samePoint(next,old)||next.rotation!==old.rotation))draft.schematic[part.id]=next;
+    }
   } else {
     draft.parts=project.parts.map(part=>part.locked?part:{...part,...proposed.get(part.id)});
   }
   return draft;
 }
 
-function optimizePlacement(project,view,topology,bounds,start,related,weights,before,signature) {
-  const layout=connectedPlacement(project);
+function placementMetrics(boxes,positions,start,related,context,control) {
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+  for(const box of boxes) {
+    left=Math.min(left,box.x0);top=Math.min(top,box.y0);
+    right=Math.max(right,box.x1);bottom=Math.max(bottom,box.y1);
+  }
+  return {...placeMetrics(positions,start,related),footprint:boxes.length?(right-left)*(bottom-top):0,
+    ...conventionMetrics(positions,boxes,context,control.check)};
+}
+
+function assessPlacement(links,boxes,positions,start,related,context,control,index) {
+  return {...measure(links,boxes,context.rules,control,index),...placementMetrics(boxes,positions,start,related,context,control)};
+}
+
+function placementCandidates(project,view,topology,bounds,start,related,weights,baseline,context,control) {
   const movable=project.parts.filter(part=>!part.locked);
-  if(!movable.length)return project;
+  if(!movable.length)return [];
+  const layout=connectedPlacement(project,topology);
   const shift=movable.reduce((sum,{id})=>({x:sum.x+start.get(id).x-layout[id].x,y:sum.y+start.get(id).y-layout[id].y}),{x:0,y:0});
   const clustered=new Map(movable.map(({id})=>[id,{x:layout[id].x+shift.x/movable.length,y:layout[id].y+shift.y/movable.length}]));
-  const oldCollisions=pairs(bounds);
-  const locked=new Set(project.parts.filter(part=>part.locked).map(part=>part.id));
-  const canRepair=[...oldCollisions].some(pair=>pair.split('|').some(id=>!locked.has(id)));
-  let best=project,bestScore=canRepair?Infinity:weightMetric(before,weights);
-  for(const targets of [start,clustered]) {
-    const draft=proposePositions(project,view,start,bounds,targets);
-    if(!draft)continue;
-    const boxes=bodies(draft,view==='schematic'?draft.schematic:null,view==='schematic');
-    if([...pairs(boxes)].some(key=>!oldCollisions.has(key)))continue;
-    const graph=buildNets(draft);
-    if(normalizedNetlist(draft,graph)!==signature)continue;
-    const metrics={...measure(viewLinks(draft,view,graph),boxes),...placeMetrics(positionsOf(draft,view),start,related)};
-    const score=weightMetric(metrics,weights);
-    if(score<bestScore-epsilon) { best=draft;bestScore=score; }
+  const shortlist=[];
+  const moveLimit=context.rules.maxDisplacement;
+  const existingLimit=moveLimit??maxCoordinate*3;
+  const attempts=[[start,0,existingLimit],[clustered,0,existingLimit]];
+  if(context.rules.spacing||context.ranks.size||context.symmetric.length||context.supplies.length||context.orientations.size||context.rules.grouping&&context.groups.length) {
+    attempts.push([conventionalPlacement(clustered,start,context),context.rules.spacing,moveLimit??standardMovement]);
   }
-  return best;
+  for(const [targets,spacing,maxMove] of attempts) {
+    control.check(true);
+    const draft=proposePositions(project,view,start,bounds,targets,spacing,maxMove,control.check);
+    if(!draft)continue;
+    const positions=positionsOf(draft,view);
+    if([...positions].every(([id,p])=>samePoint(p,start.get(id))&&p.rotation===start.get(id).rotation))continue;
+    if(shortlist.some(candidate=>[...positions].every(([id,p])=>samePoint(p,candidate.positions.get(id))&&p.rotation===candidate.positions.get(id).rotation)))continue;
+    const boxes=bodies(draft,view==='schematic'?draft.schematic:null,view==='schematic');
+    const collisions=pairs(boxes);
+    if([...collisions].some(key=>!baseline.has(key)))continue;
+    const links=viewLinks(draft,view,topology);
+    const metrics=placementMetrics(boxes,positions,start,related,context,control);
+    // Rank drafts by endpoint separation and placement conventions before spending an intersection pass.
+    metrics.length=0;
+    for(const link of links.values())metrics.length+=Math.hypot(link.from.x-link.to.x,link.from.y-link.to.y);
+    const score=weightMetric(metrics,weights);
+    shortlist.push({draft,boxes,links,positions,score,span:metrics.length,collisions:collisions.size});
+  }
+  shortlist.sort((a,b)=>a.collisions-b.collisions||a.score-b.score);
+  const preferred=shortlist[0];
+  if(!preferred||!baseline.size)return shortlist;
+  // A repair with much shorter pin separation can avoid hundreds of long detours.
+  const compact=shortlist.reduce((best,candidate)=>candidate.collisions===best.collisions&&candidate.span<best.span?candidate:best,preferred);
+  if(compact.span<preferred.span*.6)return [compact,...shortlist.filter(candidate=>candidate!==compact)];
+  return shortlist;
 }
 
 function previewBounds(project,view,boxes,links) {
@@ -463,52 +644,126 @@ function previewBounds(project,view,boxes,links) {
   return [left-42,top-42,Math.max(120,right-left+84),Math.max(100,bottom-top+84)];
 }
 
-export function autoClean(input,{mode='wires',view='breadboard',standardColors=false,weights={}}={}) {
+function contextFor(project,topology,view,rules,mode) {
+  // Routing alone cannot affect placement conventions.
+  const selected=mode==='wires'?{...rules,signalFlow:false,powerGround:false,grouping:false,symmetry:false,orientation:false,spacing:0}:rules;
+  return layoutContext(project,topology,view,selected);
+}
+
+export function measureAutoClean(input,{view='breadboard',mode='wires',conventions}={}) {
+  const project=validateProject(input),topology=buildNets(project);
+  const context=contextFor(project,topology,view,readConventions(conventions),mode);
+  const positions=positionsOf(project,view);
+  return assessPlacement(viewLinks(project,view,topology),bodies(project,view==='schematic'?project.schematic:null,view==='schematic'),
+    positions,positions,context.rules.grouping?relatedParts(project,topology):[],context,{check:()=>{},config:searchLimits});
+}
+
+const guardedMetrics=['crossings','overlaps','length','bends','bodyHits','diagonal','displacement','footprint'];
+function dominates(a,b) {
+  return guardedMetrics.every(key=>a[key]<=b[key]+epsilon)&&guardedMetrics.some(key=>a[key]<b[key]-epsilon);
+}
+
+function materialize(draft,links,changed,schematic,palette,topology) {
+  let recolored=false;
+  if(schematic) {
+    const schematicRoutes={...draft.schematicRoutes};
+    for(const link of links.values()) {
+      const color=palette?.get(topology.pinNet.get(link.a))??link.color;
+      if(color!==link.color)recolored=true;
+      if(!changed.has(link.id)&&color===link.color)continue;
+      schematicRoutes[link.id]={from:link.from,to:link.to,points:link.points,...(color?{color}:{})};
+    }
+    return {project:{...draft,schematicRoutes},recolored};
+  }
+  const wires=draft.wires.map(wire=>{
+    const color=wire.kind==='solder'?wire.color:palette?.get(topology.pinNet.get(wire.a))??wire.color;
+    if(color!==wire.color)recolored=true;
+    if(!changed.has(wire.id)&&color===wire.color)return wire;
+    return {...wire,points:changed.get(wire.id)??wire.points,color};
+  });
+  return {project:{...draft,wires},recolored};
+}
+
+export function autoClean(input,{mode='wires',view='breadboard',standardColors=false,preset='balanced',weights={},thresholds={},conventions,limits,signal,shouldCancel}={}) {
   const started=performance.now();
   if(!['wires','arrange','full'].includes(mode)||!['breadboard','schematic'].includes(view))throw new Error('This cleanup mode is unavailable for the current view.');
-  const scoring={...autoCleanWeights};
-  for(const key of Object.keys(scoring)) {
-    if(!Object.hasOwn(weights,key))continue;
-    const value=weights[key];
-    if(!Number.isFinite(value)||value<0||value>10000)throw new Error(`Invalid Auto Clean weight for ${key}`);
-    scoring[key]=value;
-  }
-  let project=validateProject(input);
-  const source=JSON.stringify(project);
-  if(mode!=='wires'&&view==='breadboard'&&boardIndex(project).layouts.length)throw new Error('Use Wires Only on prototyping boards, or switch to Schematic to arrange symbols.');
-  const topology=buildNets(project), signature=normalizedNetlist(project,topology);
-  const initial=bodies(project,view==='schematic'?project.schematic:null,view==='schematic');
-  const original=positionsOf(project,view), related=relatedParts(project,topology);
-  const before={...measure(viewLinks(project,view,topology),initial),...placeMetrics(original,original,related)};
-  if(mode!=='wires')project=optimizePlacement(project,view,topology,initial,original,related,scoring,before,signature);
-  const graph=buildNets(project);
-  const boxes=bodies(project,view==='schematic'?project.schematic:null,view==='schematic');
-  const links=viewLinks(project,view,graph);
-  const {changed,kept}=mode==='arrange'?{changed:new Map(),kept:0}:optimizeRoutes(links,boxes,scoring);
-  const palette=standardColors?netColors(project,graph):null;
-  if(view==='schematic') {
-    for(const link of links.values()) {
-      if(!changed.has(link.id)&&!palette)continue;
-      const color=palette?.get(graph.pinNet.get(link.a))??link.color;
-      project.schematicRoutes[link.id]={from:link.from,to:link.to,points:link.points,...(color?{color}:{})};
+  const objectives=readObjectives(preset,weights,thresholds);
+  const rules=readConventions(conventions),control=cleanupControl(limits,signal,shouldCancel,started);
+  const {config,check}=control;
+  const snapshot=validateProject(input);
+  if(mode!=='wires'&&view==='breadboard'&&boardIndex(snapshot).layouts.length)throw new Error('Use Wires Only on prototyping boards, or switch to Schematic to arrange symbols.');
+  const schematic=view==='schematic';
+  let before=null,initialBounds=[0,0,900,483],search=null,best;
+  const unchanged=(status,reason)=>({project:snapshot,changed:false,status,reason,before,after:before,
+    bounds:initialBounds,kept:0,search,elapsedMs:performance.now()-started});
+  const improved=reason=>({...best,changed:true,before,status:'improved',reason,search,elapsedMs:performance.now()-started});
+  try {
+    check(true);
+    const topology=buildNets(snapshot),signature=normalizedNetlist(snapshot,topology);
+    const context=contextFor(snapshot,topology,view,rules,mode);
+    const initial=bodies(snapshot,schematic?snapshot.schematic:null,schematic);
+    const original=positionsOf(snapshot,view),related=context.rules.grouping?relatedParts(snapshot,topology):[];
+    const oldLinks=viewLinks(snapshot,view,topology);
+    initialBounds=previewBounds(snapshot,view,initial,oldLinks);
+    const initialIndex=buildIndex(oldLinks,check);
+    before=assessPlacement(oldLinks,initial,original,original,related,context,control,initialIndex);
+    const {weights:scoring,withinThresholds}=normalizeObjectives(objectives,before,snapshot.parts.length,oldLinks.size);
+    before.score=weightMetric(before,scoring);
+    const oldCollisions=pairs(initial);
+    const palette=standardColors?netColors(snapshot,topology):null;
+    const originalCandidate={draft:snapshot,boxes:initial,links:oldLinks,positions:original,index:initialIndex};
+    const candidates=mode==='wires'?[originalCandidate]:
+      placementCandidates(snapshot,view,topology,initial,original,related,scoring,oldCollisions,context,control)
+        .slice(0,mode==='arrange'||before.collisions>0?2:1);
+    if(mode==='full'||mode==='arrange'&&palette)candidates.push(originalCandidate);
+    const routeWeights=Object.fromEntries(['crossings','overlaps','length','bends','diagonal','bodyHits','parallel','clearance']
+      .map(key=>[key,scoring[key]]));
+    let remainingExpansions=config.expansions,remainingChecks=config.routeChecks,rejection;
+    for(const [number,{draft,boxes,links,positions,index:cachedIndex}] of candidates.entries()) {
+      check(true);
+      if(draft===snapshot&&best&&best.after.collisions<before.collisions)break;
+      if(mode==='full'&&number>0&&draft!==snapshot&&best&&best.after.collisions===0)continue;
+      const index=cachedIndex??buildIndex(links,check);
+      const allocate=limit=>number===candidates.length-1||before.collisions>0?limit:Math.ceil(limit*.65);
+      const expansions=allocate(remainingExpansions),routing=allocate(remainingChecks);
+      const budget={expansions,routing,check};
+      const changes=mode==='arrange'?new Map():optimizeRoutes(links,boxes,routeWeights,rules,index,budget,config.geometryChecks);
+      if(mode!=='arrange') {
+        remainingExpansions-=expansions-budget.expansions;
+        remainingChecks-=routing-budget.routing;
+        search={expansions:config.expansions-remainingExpansions,routeChecks:config.routeChecks-remainingChecks,
+          exhausted:!remainingExpansions||!remainingChecks||budget.comparisons<=0};
+      }
+      if(draft===snapshot&&!changes.size&&!palette)continue;
+      const after=assessPlacement(links,boxes,positions,original,related,context,control,index);
+      after.score=weightMetric(after,scoring);
+      const incumbent=best?.after??before;
+      const repair=after.collisions<incumbent.collisions;
+      const better=after.collisions===incumbent.collisions&&!dominates(incumbent,after)&&
+        (after.score<incumbent.score-epsilon||near(after.score,incumbent.score)&&dominates(after,incumbent));
+      const colorsOnly=palette&&draft===snapshot&&!changes.size&&!best;
+      if(!withinThresholds(after)||!repair&&!better&&!colorsOnly)continue;
+      const {project,recolored}=materialize(draft,links,changes,schematic,palette,topology);
+      if(!repair&&!better&&!recolored)continue;
+      let result;
+      try { result=validateProject(project); }
+      catch(error) { rejection='Invalid layout candidate. '+error.message;continue; }
+      if(normalizedNetlist(result)!==signature) { rejection='The candidate changed circuit connectivity.';continue; }
+      if([...pairs(boxes)].some(key=>!oldCollisions.has(key)))continue;
+      const verified=positionsOf(result,view);
+      if(result.parts.some(part=>part.locked&&(!samePoint(original.get(part.id),verified.get(part.id))||
+        original.get(part.id).rotation!==verified.get(part.id).rotation)))continue;
+      const bounds=previewBounds(result,view,boxes,links);
+      check(true);
+      best={project:result,after,bounds,kept:mode==='arrange'?0:[...links.values()].filter(link=>!link.fixed).length-changes.size};
     }
-  } else {
-    for(const wire of project.wires) {
-      if(changed.has(wire.id))wire.points=changed.get(wire.id);
-      if(palette&&wire.kind!=='solder')wire.color=palette.get(graph.pinNet.get(wire.a));
-    }
+    if(best)return improved(search?.exhausted?'Search budget reached. Kept the validated improvement.':null);
+    if(rejection)return unchanged('rejected',rejection);
+    return unchanged(search?.exhausted?'limited':'unchanged',search?.exhausted?
+      'The search budget ended before finding a better layout.':'No candidate improved the layout within the regression limits.');
+  } catch(error) {
+    if(error instanceof CleanupStopped)return error.status==='limited'&&best?improved(error.message+' Kept the validated improvement.'):
+      unchanged(error.status,error.message);
+    throw error;
   }
-  const result=validateProject(project);
-  if(normalizedNetlist(result)!==signature)throw new Error('Auto Clean rejected a change to circuit connectivity.');
-  const oldCollisions=pairs(initial);
-  if([...pairs(boxes)].some(key=>!oldCollisions.has(key)))throw new Error('Auto Clean rejected a component collision.');
-  const positions=positionsOf(result,view);
-  for(const part of result.parts)if(part.locked) {
-    const before=original.get(part.id),after=positions.get(part.id);
-    if(!samePoint(before,after)||before.rotation!==after.rotation)throw new Error('Auto Clean rejected movement of a locked component.');
-  }
-  const after={...measure(links,boxes),...placeMetrics(positions,original,related)};
-  return {project:result,changed:JSON.stringify(result)!==source,
-    before:{...before,score:weightMetric(before,scoring)},after:{...after,score:weightMetric(after,scoring)},
-    bounds:previewBounds(result,view,boxes,links),kept,elapsedMs:performance.now()-started};
 }

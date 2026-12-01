@@ -1,0 +1,294 @@
+{
+  "case": "divider-banks-250/20261128",
+  "samplingIntervalBytes": 8192,
+  "versions": {
+    "v1": {
+      "status": "improved",
+      "cpuSamples": 387,
+      "stageCpuSamples": {
+        "placement": 183,
+        "routing": 69,
+        "measurement": 121,
+        "validation": 6,
+        "other": 10
+      },
+      "topCpuSamples": [
+        {
+          "name": "analyze",
+          "value": 120
+        },
+        {
+          "name": "interaction",
+          "value": 71
+        },
+        {
+          "name": "search",
+          "value": 45
+        },
+        {
+          "name": "searchRoute",
+          "value": 27
+        },
+        {
+          "name": "rounded",
+          "value": 22
+        },
+        {
+          "name": "(anonymous)",
+          "value": 19
+        },
+        {
+          "name": "bodyHit",
+          "value": 16
+        },
+        {
+          "name": "set",
+          "value": 13
+        },
+        {
+          "name": "between",
+          "value": 9
+        },
+        {
+          "name": "measure",
+          "value": 6
+        }
+      ],
+      "sampledBytes": 463744928,
+      "topSampledAllocationBytes": [
+        {
+          "name": "next",
+          "value": 197186816
+        },
+        {
+          "name": "Set",
+          "value": 73427240
+        },
+        {
+          "name": "searchRoute",
+          "value": 36055368
+        },
+        {
+          "name": "interaction",
+          "value": 28489544
+        },
+        {
+          "name": "analyze",
+          "value": 22305616
+        },
+        {
+          "name": "values",
+          "value": 18240240
+        },
+        {
+          "name": "bodyHit",
+          "value": 15268528
+        },
+        {
+          "name": "add",
+          "value": 12197672
+        },
+        {
+          "name": "filter",
+          "value": 11377872
+        },
+        {
+          "name": "rounded",
+          "value": 10389888
+        }
+      ]
+    },
+    "v2": {
+      "status": "improved",
+      "cpuSamples": 663,
+      "stageCpuSamples": {
+        "placement": 358,
+        "routing": 116,
+        "measurement": 174,
+        "validation": 8,
+        "other": 10
+      },
+      "topCpuSamples": [
+        {
+          "name": "analyze",
+          "value": 238
+        },
+        {
+          "name": "interaction",
+          "value": 90
+        },
+        {
+          "name": "search",
+          "value": 73
+        },
+        {
+          "name": "rounded",
+          "value": 38
+        },
+        {
+          "name": "bodyHit",
+          "value": 25
+        },
+        {
+          "name": "measure",
+          "value": 21
+        },
+        {
+          "name": "interactionCost",
+          "value": 21
+        },
+        {
+          "name": "(anonymous)",
+          "value": 19
+        },
+        {
+          "name": "set",
+          "value": 16
+        },
+        {
+          "name": "delta",
+          "value": 13
+        }
+      ],
+      "sampledBytes": 970190408,
+      "topSampledAllocationBytes": [
+        {
+          "name": "next",
+          "value": 360281768
+        },
+        {
+          "name": "analyze",
+          "value": 247780912
+        },
+        {
+          "name": "Set",
+          "value": 83742032
+        },
+        {
+          "name": "interaction",
+          "value": 76009520
+        },
+        {
+          "name": "values",
+          "value": 32861080
+        },
+        {
+          "name": "bodyHit",
+          "value": 27109776
+        },
+        {
+          "name": "(anonymous)",
+          "value": 16054472
+        },
+        {
+          "name": "add",
+          "value": 14665816
+        },
+        {
+          "name": "filter",
+          "value": 14600248
+        },
+        {
+          "name": "conventionMetrics",
+          "value": 13989368
+        }
+      ]
+    },
+    "v21": {
+      "status": "improved",
+      "cpuSamples": 486,
+      "stageCpuSamples": {
+        "placement": 31,
+        "routing": 349,
+        "measurement": 99,
+        "validation": 7,
+        "other": 16
+      },
+      "topCpuSamples": [
+        {
+          "name": "(anonymous)",
+          "value": 105
+        },
+        {
+          "name": "interaction",
+          "value": 83
+        },
+        {
+          "name": "visit",
+          "value": 66
+        },
+        {
+          "name": "analyze",
+          "value": 51
+        },
+        {
+          "name": "rounded",
+          "value": 51
+        },
+        {
+          "name": "bodyHit",
+          "value": 21
+        },
+        {
+          "name": "between",
+          "value": 16
+        },
+        {
+          "name": "searchRoute",
+          "value": 13
+        },
+        {
+          "name": "parallelCrowding",
+          "value": 12
+        },
+        {
+          "name": "conventionMetrics",
+          "value": 9
+        }
+      ],
+      "sampledBytes": 272379392,
+      "topSampledAllocationBytes": [
+        {
+          "name": "next",
+          "value": 76745824
+        },
+        {
+          "name": "analyze",
+          "value": 49110856
+        },
+        {
+          "name": "interaction",
+          "value": 46430240
+        },
+        {
+          "name": "Set",
+          "value": 29562304
+        },
+        {
+          "name": "set",
+          "value": 14796592
+        },
+        {
+          "name": "(anonymous)",
+          "value": 8348712
+        },
+        {
+          "name": "filter",
+          "value": 4671648
+        },
+        {
+          "name": "searchRoute",
+          "value": 4517680
+        },
+        {
+          "name": "conventionMetrics",
+          "value": 4387152
+        },
+        {
+          "name": "rounded",
+          "value": 4327264
+        }
+      ]
+    }
+  }
+}

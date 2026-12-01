@@ -31,4 +31,27 @@ Auto Clean creates an editable layout candidate from a validated project snapsho
 
 Run `node --test test/auto-clean.test.mjs` to reproduce the before/after measurements on generated variations of LED Blink, RC Low-Pass, Two-Board HC Inverter, and JK Ripple Counter. An original fixture tests routing around a component body. The suite also covers locked positions, solder links, stripboard cuts, firmware, simulation equivalence, and schematic route metadata.
 
-Each routing pass has fixed search and geometry budgets. The browser cancels a preview that runs for six seconds. A bounded search retains paths it cannot replace safely. Right-angle paths can use more length than diagonal paths, so the preview reports the individual measurements alongside the weighted score.
+The engine shares 48,000 A* expansions and 1.3 million routing comparisons across candidates. Each exact geometry pass has a two-million-comparison limit, and an index holds at most 6,000 segments. Auto Clean checks a 4.5-second deadline, and the browser terminates the preview worker at six seconds. Cancellation discards the candidate. If a budget expires, the engine can return the best candidate that already passed validation.
+
+## Human layout conventions
+
+`core/auto-clean-conventions.mjs` adds proposals and score terms to the existing placement search. It uses signal directions from explicit ports and recognized output pins, skips feedback cycles for left-to-right ordering, and applies power rails and passive orientation in schematic view. Grouping uses connectivity and explicit groups. Symmetry applies to explicitly grouped, matching parts with a shared terminal net. Component spacing and wire clearance are soft preferences. Overlapping component bodies and changed net membership remain hard constraints.
+
+Set **Maximum part movement** to limit every placement proposal. The automatic setting caps the conventions proposal at 480 workspace units. Graph-based placement can move parts farther and incurs an extra score penalty for each part that moves beyond 480 units.
+
+## V2.1 candidate selection
+
+- V2.1 compares the original with bounded placement and routing candidates. It ranks up to three placement drafts using convention scores and pin separation, then measures up to two placement candidates exactly. Full Auto Clean can also route the original placement. A fallback placement can repair collisions if the first draft fails the regression limits.
+- Each route pass tests short orthogonal paths first. A* then explores alternatives for paths with remaining interaction, obstacles, or detours. Changing a route replaces only its segments in the spatial index. Grid searches share typed buffers, and exact measurement reuses the routing index.
+- Each metric has a normalization scale based on the original layout, project size, or both. The four presets change the weight distribution and regression limits. The selection step rejects a candidate dominated by the current best on all guarded geometry and movement metrics, then uses the weighted score for trade-offs. Fewer existing component collisions take precedence. A new collision, a moved lock, or a changed netlist disqualifies the candidate.
+- The limits compare crossings, length, bends, and overlaps with the original. The overlap percentage uses the greater of the original overlap count or the number of visible links as its scale. Positive length and bend limits include bounded allowances for clearing body intersections, straightening diagonal routes that started with zero bends, and repairing existing component collisions. Zero disables all allowances for that metric. The exact formulas and defaults are in `core/auto-clean-objectives.mjs`.
+
+Run `npm run benchmark:auto-clean` to compare all three versions in fresh Node processes using the same seeded inputs. [V2.1 benchmark report](auto-clean-v21-benchmark.md) · [V2 historical report](auto-clean-benchmark.md)
+
+## V3.0 physical placement foundation
+
+V3.0 added the independent physical model and validator for proposed placements and jumper changes. [V3.0 design](auto-clean-v30-design.md) · [Validation results](auto-clean-v30-validation.md)
+
+## V3.1 two-pin breadboard placement
+
+Arrange Components and Full Auto Clean can move supported, fully seated two-pin parts on their original breadboard. An incremental search screens hole occupancy and strip ownership, reconstructs internal jumpers for shortlisted placements, and verifies the final project against the original. Full Auto Clean also runs the V2.1 router. Wires Only, schematic cleanup, and PCB routing use their existing entry points. [V3.1 design](auto-clean-v31-design.md) · [Benchmark and editor screenshots](auto-clean-v31-benchmark.md)

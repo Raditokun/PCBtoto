@@ -1,0 +1,731 @@
+diff --git a/core/auto-clean.mjs b/core/auto-clean.mjs
+index f2703f7..014b29d 100644
+--- a/core/auto-clean.mjs
++++ b/core/auto-clean.mjs
+@@ -1,10 +1,12 @@
+ import { buildNets, definition, endpointPoint, validateProject } from './project.mjs';
+ import { boardIndex, boardPoint } from './prototyping.mjs';
+ import { connectedPlacement, schematicLinks } from './layout.mjs';
++import { conventionalPlacement, conventionMetrics, electricalRoles, layoutContext, readConventions } from './auto-clean-conventions.mjs';
+ 
+ const epsilon=0.00001;
+ const grid=5;
+ const maxCoordinate=10000;
++const standardMovement=480;
+ const near=(a,b)=>Math.abs(a-b)<epsilon;
+ const samePoint=(a,b)=>near(a.x,b.x)&&near(a.y,b.y);
+ const byId=(a,b)=>a<b?-1:a>b?1:0;
+@@ -17,7 +19,27 @@ const includes=(a,b)=>a.x0<=b.x0&&a.x1>=b.x1&&a.y0<=b.y0&&a.y1>=b.y1;
+ const boxesOverlap=(a,b)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>epsilon&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>epsilon;
+ const modelBounds={resistor:[31,15],inductor:[31,15],led:[20,22],capacitor:[20,25],switch:[30,22],button:[30,22],
+   pulse:[41,34],voltage:[41,34],clock:[41,34],ac:[41,34],arduino:[75,38],diode:[27,14],potentiometer:[28,24],ground:[18,15]};
+-export const autoCleanWeights=Object.freeze({crossings:160,overlaps:110,length:.3,bends:14,bodyHits:220,diagonal:90,alignment:3,displacement:.16,groupSpread:.18});
++export const autoCleanWeights=Object.freeze({crossings:160,overlaps:190,length:.3,bends:18,bodyHits:220,diagonal:90,alignment:3,displacement:.18,groupSpread:.18,
++  flow:1.25,rails:.7,symmetry:1,orientation:22,spacing:.55,parallel:.45,clearance:10,excessDisplacement:.75});
++const searchLimits=Object.freeze({timeMs:4500,expansions:48000,routeChecks:1300000,geometryChecks:2000000});
++
++class CleanupStopped extends Error {
++  constructor(status,message) { super(message);this.status=status; }
++}
++
++function cleanupControl(limits,signal,shouldCancel,started) {
++  const config={...searchLimits,...limits};
++  for(const key of Object.keys(searchLimits)) {
++    if(!Number.isInteger(config[key])||config[key]<1||config[key]>searchLimits[key])throw new Error('Invalid Auto Clean limit: '+key);
++  }
++  let checkpoints=0;
++  const check=(force=false)=>{
++    if(!force&&++checkpoints%64!==0)return;
++    if(signal?.aborted||shouldCancel?.())throw new CleanupStopped('cancelled','Optimization cancelled.');
++    if(performance.now()-started>=config.timeMs)throw new CleanupStopped('limited','Optimization reached its time limit.');
++  };
++  return {config,check};
++}
+ 
+ function compareMembers(net) {
+   return {members:[...net.members].sort(byId),labels:[...(net.labels??[])].sort(byId),ground:net.index===0};
+@@ -135,8 +157,8 @@ function indexSegments() {
+         }
+       }
+     },
+-    search(segment) {
+-      const keys=grids(segment);
++    search(segment,margin=0) {
++      const keys=grids(margin?expanded(segment,margin):segment);
+       if(!keys)return byLink.values().flatMap(list=>list);
+       const found=new Set(wide);
+       for(const key of keys)for(const item of buckets.get(key)??[])found.add(item);
+@@ -149,6 +171,19 @@ function obstacles(link,boxes) {
+   return boxes.filter(box=>!link.owners.has(box.id));
+ }
+ 
++const expanded=(box,margin)=>({x0:box.x0-margin,x1:box.x1+margin,y0:box.y0-margin,y1:box.y1+margin});
++
++function parallelCrowding(a,b,gap) {
++  if(!gap||a.id===b.id)return 0;
++  const horizontal=near(a.y0,a.y1)&&near(b.y0,b.y1);
++  const vertical=near(a.x0,a.x1)&&near(b.x0,b.x1);
++  if(!horizontal&&!vertical)return 0;
++  const distance=horizontal?Math.abs(a.y0-b.y0):Math.abs(a.x0-b.x0);
++  if(distance<=epsilon||distance>=gap)return 0;
++  const overlap=horizontal?Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0):Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);
++  return Math.max(0,overlap)*(gap-distance)/gap;
++}
++
+ function bodyHit(edge,box) {
+   if(!bboxOverlaps(edge,box))return false;
+   const {a,b}=edge;
+@@ -167,11 +202,13 @@ function bodyHit(edge,box) {
+   return true;
+ }
+ 
+-function analyze(link,points,boxes,index,links,budget,onlyPrevious=false) {
++function analyze(link,points,boxes,index,links,budget,rules,onlyPrevious=false) {
+   const edges=segments(link,points), route=path(link,points);
+-  const stats={length:0,bends:0,diagonal:0,bodyHits:0,crossings:0,overlaps:0};
++  const clearance=rules.bodyClearance?boxes.map(box=>expanded(box,rules.bodyClearance)):[];
++  const stats={length:0,bends:0,diagonal:0,bodyHits:0,crossings:0,overlaps:0,parallel:0,clearance:0};
+   const crossings=new Map();
+   for(const [i,edge] of edges.entries()) {
++    budget.check();
+     const direction=delta(edge.b,edge.a);
+     stats.length+=Math.hypot(direction.x,direction.y);
+     if(!near(edge.a.x,edge.b.x)&&!near(edge.a.y,edge.b.y))stats.diagonal++;
+@@ -179,10 +216,15 @@ function analyze(link,points,boxes,index,links,budget,onlyPrevious=false) {
+       const last=delta(route[i],route[i-1]);
+       if(!near(cross(last,direction),0)||last.x*direction.x+last.y*direction.y<0)stats.bends++;
+     }
+-    for(const box of boxes)if(bodyHit(edge,box))stats.bodyHits++;
+-    for(const other of index.search(edge)) {
++    for(const [boxIndex,box] of boxes.entries()) {
++      if(bodyHit(edge,box))stats.bodyHits++;
++      else if(clearance.length&&bodyHit(edge,clearance[boxIndex]))stats.clearance++;
++    }
++    for(const other of index.search(edge,rules.parallelSpacing)) {
+       if(other.id===edge.id||onlyPrevious&&byId(other.id,edge.id)>=0)continue;
+-      if(--budget.comparisons<0)throw new Error('Auto Clean reached its geometry budget. Try a smaller circuit.');
++      if(--budget.comparisons<0)throw new CleanupStopped('limited','Optimization reached its geometry budget.');
++      if((budget.comparisons&255)===0)budget.check(true);
++      stats.parallel+=parallelCrowding(edge,other,rules.parallelSpacing);
+       const hit=interaction(edge,other,links);
+       if(hit==='overlap')stats.overlaps++;
+       else if(hit!==undefined) {
+@@ -195,23 +237,24 @@ function analyze(link,points,boxes,index,links,budget,onlyPrevious=false) {
+   return stats;
+ }
+ 
+-function buildIndex(links) {
++function buildIndex(links,check) {
+   const index=indexSegments();
+   let count=0;
+   for(const link of links.values()) {
++    check();
+     const edges=segments(link);
+     count+=edges.length;
+-    if(count>6000)throw new Error('Auto Clean supports up to 6,000 wire segments per preview.');
++    if(count>6000)throw new CleanupStopped('limited','The layout exceeds 6,000 wire segments.');
+     index.set(link.id,edges);
+   }
+   return index;
+ }
+ 
+-function measure(links,boxes) {
+-  const totals={crossings:0,overlaps:0,length:0,bends:0,bodyHits:0,diagonal:0,collisions:pairs(boxes).size};
+-  const index=buildIndex(links), budget={comparisons:2000000};
++function measure(links,boxes,rules,{check,config}) {
++  const totals={crossings:0,overlaps:0,length:0,bends:0,bodyHits:0,diagonal:0,parallel:0,clearance:0,collisions:pairs(boxes).size};
++  const index=buildIndex(links,check), budget={comparisons:config.geometryChecks,check};
+   for(const link of links.values()) {
+-    const stats=analyze(link,link.points,obstacles(link,boxes),index,links,budget,true);
++    const stats=analyze(link,link.points,obstacles(link,boxes),index,links,budget,rules,true);
+     for(const key of Object.keys(stats))totals[key]+=stats[key];
+   }
+   totals.length=rounded(totals.length);
+@@ -260,12 +303,37 @@ function axes(low,high,features,from,to) {
+   return values;
+ }
+ 
+-function searchRoute(link,boxes,index,links,weights,budget,margin,clearance) {
++function interactionCost(edge,index,links,weights,budget,rules) {
++  let cost=0;
++  for(const other of index.search(edge,rules.parallelSpacing)) {
++    if(other.id===edge.id)continue;
++    if(--budget.routing<0)return Infinity;
++    const hit=interaction(edge,other,links);
++    if(hit!==undefined)cost+=hit==='overlap'?weights.overlaps:weights.crossings;
++    cost+=parallelCrowding(edge,other,rules.parallelSpacing)*weights.parallel;
++  }
++  return cost;
++}
++
++function clearShortestRoute(link,boxes,index,links,weights,budget,rules) {
++  const {from,to,id}=link;
++  const routes=near(from.x,to.x)||near(from.y,to.y)?[[]]:[[{x:to.x,y:from.y}],[{x:from.x,y:to.y}]];
++  // A clear Manhattan path with the minimum number of corners already attains the A* lower bound.
++  for(const points of routes) {
++    const edges=segments(link,points);
++    if(edges.every(edge=>!boxes.some(box=>bodyHit(edge,box))&&interactionCost(edge,index,links,weights,budget,rules)===0))return points;
++  }
++}
++
++function searchRoute(link,boxes,index,links,weights,budget,rules,margin,clearance) {
+   if(samePoint(link.from,link.to))return [];
+   const bounds={x0:Math.max(-maxCoordinate,Math.min(link.from.x,link.to.x)-margin),x1:Math.min(maxCoordinate,Math.max(link.from.x,link.to.x)+margin),
+     y0:Math.max(-maxCoordinate,Math.min(link.from.y,link.to.y)-margin),y1:Math.min(maxCoordinate,Math.max(link.from.y,link.to.y)+margin)};
+   if(!includes(bounds,segment(link.from,link.to,link.id)))return;
+-  const local=boxes.map(box=>({x0:box.x0-clearance,x1:box.x1+clearance,y0:box.y0-clearance,y1:box.y1+clearance})).filter(box=>bboxOverlaps(box,bounds));
++  const area=expanded(bounds,clearance);
++  const local=boxes.filter(box=>bboxOverlaps(box,area)).map(box=>expanded(box,clearance));
++  const direct=clearShortestRoute(link,local,index,links,weights,budget,rules);
++  if(direct||budget.routing<=0)return direct;
+   const xs=axes(bounds.x0,bounds.x1,local.flatMap(box=>[box.x0,box.x1]),link.from.x,link.to.x);
+   const ys=axes(bounds.y0,bounds.y1,local.flatMap(box=>[box.y0,box.y1]),link.from.y,link.to.y);
+   const width=xs.length,height=ys.length;
+@@ -274,12 +342,14 @@ function searchRoute(link,boxes,index,links,weights,budget,margin,clearance) {
+   const finish=[xs.indexOf(link.to.x),ys.indexOf(link.to.y)];
+   const costs=new Float64Array(width*height*3).fill(Infinity);
+   const previous=new Int32Array(costs.length).fill(-1);
++  const edgeCosts=new Float64Array(width*height*2).fill(NaN);
+   const queue=new Queue();
+   const xy=code=>({x:xs[Math.floor(code/3)%width],y:ys[Math.floor(code/3/width)]});
+   const heuristic=(x,y)=>(Math.abs(link.to.x-xs[x])+Math.abs(link.to.y-ys[y]))*weights.length;
+   costs[start]=0;queue.push({code:start,cost:0,priority:heuristic(xs.indexOf(link.from.x),ys.indexOf(link.from.y))});
+   let expansions=0;
+   while(queue.items.length&&expansions<2500&&budget.expansions>0&&budget.routing>0) {
++    budget.check();
+     const {code,cost}=queue.pop();
+     if(cost!==costs[code])continue;
+     const cell=Math.floor(code/3),dir=code%3,x=cell%width,y=Math.floor(cell/width);
+@@ -292,17 +362,19 @@ function searchRoute(link,boxes,index,links,weights,budget,margin,clearance) {
+     expansions++;budget.expansions--;
+     for(const [nx,ny,nextDir] of [[x+1,y,1],[x,y+1,2],[x-1,y,1],[x,y-1,2]]) {
+       if(nx<0||nx>=width||ny<0||ny>=height)continue;
+-      const edge=segment({x:xs[x],y:ys[y]},{x:xs[nx],y:ys[ny]},link.id);
+-      if(local.some(box=>bodyHit(edge,box)))continue;
+-      let penalty=0;
+-      for(const other of index.search(edge)) {
+-        if(other.id===edge.id)continue;
+-        if(--budget.routing<0)return;
+-        const hit=interaction(edge,other,links);
+-        if(hit!==undefined)penalty+=hit==='overlap'?weights.overlaps:weights.crossings;
++      const cacheKey=(Math.min(y,ny)*width+Math.min(x,nx))*2+nextDir-1;
++      let edgeCost=edgeCosts[cacheKey];
++      if(Number.isNaN(edgeCost)) {
++        const edge=segment({x:xs[x],y:ys[y]},{x:xs[nx],y:ys[ny]},link.id);
++        edgeCost=Infinity;
++        if(!local.some(box=>bodyHit(edge,box))) {
++          edgeCost=(edge.x1-edge.x0+edge.y1-edge.y0)*weights.length+interactionCost(edge,index,links,weights,budget,rules);
++          if(budget.routing<=0)return;
++        }
++        edgeCosts[cacheKey]=edgeCost;
+       }
+       const next=encode(nx,ny,nextDir);
+-      const total=cost+penalty+(edge.x1-edge.x0+edge.y1-edge.y0)*weights.length+(dir&&dir!==nextDir?weights.bends:0);
++      const total=cost+edgeCost+(dir&&dir!==nextDir?weights.bends:0);
+       if(total>=costs[next])continue;
+       costs[next]=total;previous[next]=code;
+       queue.push({code:next,cost:total,priority:total+heuristic(nx,ny)});
+@@ -310,42 +382,37 @@ function searchRoute(link,boxes,index,links,weights,budget,margin,clearance) {
+   }
+ }
+ 
+-function optimizeRoutes(links,boxes,weights) {
+-  const index=buildIndex(links);
+-  const budget={expansions:48000,routing:1300000,comparisons:1300000};
++function optimizeRoutes(links,boxes,weights,rules,{check,config}) {
++  const index=buildIndex(links,check);
++  const budget={expansions:config.expansions,routing:config.routeChecks,comparisons:config.geometryChecks,check};
+   const changed=new Map();
+   let kept=0;
+   const ordered=[...links.values()].sort((a,b)=>byId(a.id,b.id));
+   for(const link of ordered) {
++    check();
+     if(link.fixed)continue;
+     if(!budget.expansions||budget.routing<=0) { kept++;continue; }
+     const blocked=obstacles(link,boxes);
+-    const points=searchRoute(link,blocked,index,links,weights,budget,35,4)??searchRoute(link,blocked,index,links,weights,budget,95,0);
++    const points=searchRoute(link,blocked,index,links,weights,budget,rules,35,rules.bodyClearance)??searchRoute(link,blocked,index,links,weights,budget,rules,95,0);
+     if(!points||points.length>80) { kept++;continue; }
+-    const before=analyze(link,link.points,blocked,index,links,budget);
+-    const after=analyze(link,points,blocked,index,links,budget);
+-    if(after.bodyHits||weightMetric(after,weights)>weightMetric(before,weights)+epsilon) { kept++;continue; }
++    const before=analyze(link,link.points,blocked,index,links,budget,rules);
++    const after=analyze(link,points,blocked,index,links,budget,rules);
++    const addsOverlap=after.overlaps>before.overlaps&&before.crossings-after.crossings<3;
++    if(after.bodyHits||addsOverlap||weightMetric(after,weights)>=weightMetric(before,weights)-epsilon) {
++      if(JSON.stringify(link.points)!==JSON.stringify(points))kept++;
++      continue;
++    }
+     if(JSON.stringify(link.points)===JSON.stringify(points))continue;
+     link.points=points;
+     index.set(link.id,segments(link));
+     changed.set(link.id,points);
+   }
+-  return {changed,kept};
++  return {changed,kept,search:{expansions:config.expansions-budget.expansions,
++    routeChecks:config.routeChecks-Math.max(0,budget.routing),exhausted:!budget.expansions||budget.routing<=0}};
+ }
+ 
+ function netColors(project,topology) {
+-  const power=new Set();
+-  for(const part of project.parts) {
+-    const pin=definition(project,part.type).power?.positive??(part.type==='voltage'?'pos':undefined);
+-    if(pin)power.add(topology.pinNet.get(`${part.id}.${pin}`));
+-  }
+-  const {points}=boardIndex(project);
+-  return new Map(topology.nets.map(net=>{
+-    const ground=net.index===0||net.labels?.some(name=>/^(GND|VSS|GROUND)(_|$)/.test(name));
+-    const supply=power.has(net)||net.labels?.some(name=>/^(VCC|VDD|VBAT|VPLUS|POWER)(_|$)/.test(name))||
+-      net.members.some(member=>points.get(member)?.row.endsWith('+'));
+-    return [net,ground?'black':supply?'red':'green'];
+-  }));
++  return new Map([...electricalRoles(project,topology)].map(([net,role])=>[net,{ground:'black',power:'red',signal:'green'}[role]]));
+ }
+ 
+ function viewLinks(project,view,topology) {
+@@ -373,56 +440,78 @@ function relatedParts(project,topology) {
+ }
+ 
+ function placeMetrics(positions,start,related) {
+-  let alignment=0,displacement=0,groupSpread=0;
++  let alignment=0,displacement=0,groupSpread=0,excessDisplacement=0;
+   for(const [id,position] of positions) {
+     const old=start.get(id);
+     alignment+=Math.abs(position.x-onGrid(position.x))+Math.abs(position.y-onGrid(position.y));
+-    displacement+=Math.hypot(position.x-old.x,position.y-old.y);
++    const movement=Math.hypot(position.x-old.x,position.y-old.y);
++    displacement+=movement;
++    excessDisplacement+=Math.max(0,movement-standardMovement);
+   }
+   for(const [a,b] of related) {
+     const from=positions.get(a),to=positions.get(b);
+     groupSpread+=Math.abs(from.x-to.x)+Math.abs(from.y-to.y);
+   }
+-  return {alignment:rounded(alignment),displacement:rounded(displacement),groupSpread:rounded(groupSpread)};
++  return {alignment:rounded(alignment),displacement:rounded(displacement),groupSpread:rounded(groupSpread),excessDisplacement:rounded(excessDisplacement)};
+ }
+ 
+ const placementOffsets=[0,5,-5,10,-10,20,-20,35,-35,55,-55,80,-80];
+ const offsets=placementOffsets.flatMap(x=>placementOffsets.map(y=>({x,y})))
+   .sort((a,b)=>Math.abs(a.x)+Math.abs(a.y)-Math.abs(b.x)-Math.abs(b.y));
+ 
+-function proposePositions(project,view,start,boxes,targets) {
++function proposePositions(project,view,start,boxes,targets,spacing,maxMove,check) {
+   const parts=project.parts.slice().sort((a,b)=>byId(a.id,b.id));
+   const occupied=[], originalBoxes=new Map(boxes.map(box=>[box.id,box]));
+   const proposed=new Map(start);
+   for(const part of parts)if(part.locked)occupied.push(originalBoxes.get(part.id));
+   for(const part of parts) {
++    check();
+     if(part.locked)continue;
+-    const before=start.get(part.id), box=originalBoxes.get(part.id), target=targets.get(part.id);
++    const before=start.get(part.id), box=originalBoxes.get(part.id), requested=targets.get(part.id);
++    const shift=delta(requested,before);
++    const scale=Math.min(1,Math.max(0,maxMove-grid)/Math.max(1,Math.hypot(shift.x,shift.y)));
++    const target={x:before.x+shift.x*scale,y:before.y+shift.y*scale,rotation:requested.rotation};
++    const rotation=target.rotation??before.rotation;
++    const swapped=(rotation-before.rotation)%180!==0;
++    const width=(swapped?box.y1-box.y0:box.x1-box.x0)/2;
++    const height=(swapped?box.x1-box.x0:box.y1-box.y0)/2;
+     let placed=false;
+-    for(const offset of offsets) {
+-      const x=onGrid(target.x)+offset.x,y=onGrid(target.y)+offset.y;
+-      if(Math.abs(x)>maxCoordinate||Math.abs(y)>maxCoordinate)continue;
+-      const dx=x-before.x,dy=y-before.y;
+-      const moved={...box,x0:box.x0+dx,x1:box.x1+dx,y0:box.y0+dy,y1:box.y1+dy};
+-      if(occupied.some(other=>boxesOverlap(other,moved)))continue;
+-      occupied.push(moved);
+-      proposed.set(part.id,{x,y,rotation:before.rotation});
+-      placed=true;
+-      break;
++    for(const gap of spacing?[spacing,0]:[0]) {
++      for(const offset of offsets) {
++        check();
++        const x=onGrid(target.x)+offset.x,y=onGrid(target.y)+offset.y;
++        if(Math.abs(x)>maxCoordinate||Math.abs(y)>maxCoordinate||Math.hypot(x-before.x,y-before.y)>maxMove)continue;
++        const moved={id:box.id,x0:x-width,x1:x+width,y0:y-height,y1:y+height};
++        const clearance=gap?expanded(moved,gap):moved;
++        if(occupied.some(other=>boxesOverlap(other,clearance)))continue;
++        occupied.push(moved);
++        proposed.set(part.id,{x,y,rotation});
++        placed=true;
++        break;
++      }
++      if(placed)break;
+     }
+     if(!placed)return;
+   }
+   const draft={...project};
+   if(view==='schematic') {
+     draft.schematic={...project.schematic};
+-    for(const part of parts)if(!part.locked&&!samePoint(proposed.get(part.id),start.get(part.id)))draft.schematic[part.id]=proposed.get(part.id);
++    for(const part of parts) {
++      const next=proposed.get(part.id),old=start.get(part.id);
++      if(!part.locked&&(!samePoint(next,old)||next.rotation!==old.rotation))draft.schematic[part.id]=next;
++    }
+   } else {
+     draft.parts=project.parts.map(part=>part.locked?part:{...part,...proposed.get(part.id)});
+   }
+   return draft;
+ }
+ 
+-function optimizePlacement(project,view,topology,bounds,start,related,weights,before,signature) {
++function assessPlacement(links,boxes,positions,start,related,context,control) {
++  return {...measure(links,boxes,context.rules,control),...placeMetrics(positions,start,related),
++    ...conventionMetrics(positions,boxes,context,control.check)};
++}
++
++function optimizePlacement(project,view,topology,bounds,start,related,weights,before,context,control) {
+   const layout=connectedPlacement(project);
+   const movable=project.parts.filter(part=>!part.locked);
+   if(!movable.length)return project;
+@@ -432,14 +521,19 @@ function optimizePlacement(project,view,topology,bounds,start,related,weights,be
+   const locked=new Set(project.parts.filter(part=>part.locked).map(part=>part.id));
+   const canRepair=[...oldCollisions].some(pair=>pair.split('|').some(id=>!locked.has(id)));
+   let best=project,bestScore=canRepair?Infinity:weightMetric(before,weights);
+-  for(const targets of [start,clustered]) {
+-    const draft=proposePositions(project,view,start,bounds,targets);
++  const moveLimit=context.rules.maxDisplacement;
++  const existingLimit=moveLimit??maxCoordinate*3;
++  const attempts=[[start,0,existingLimit],[clustered,0,existingLimit]];
++  if(context.rules.spacing||context.ranks.size||context.symmetric.length||context.supplies.length||context.orientations.size||context.rules.grouping&&context.groups.length) {
++    attempts.push([conventionalPlacement(clustered,start,context),context.rules.spacing,moveLimit??standardMovement]);
++  }
++  for(const [targets,spacing,maxMove] of attempts) {
++    control.check(true);
++    const draft=proposePositions(project,view,start,bounds,targets,spacing,maxMove,control.check);
+     if(!draft)continue;
+     const boxes=bodies(draft,view==='schematic'?draft.schematic:null,view==='schematic');
+     if([...pairs(boxes)].some(key=>!oldCollisions.has(key)))continue;
+-    const graph=buildNets(draft);
+-    if(normalizedNetlist(draft,graph)!==signature)continue;
+-    const metrics={...measure(viewLinks(draft,view,graph),boxes),...placeMetrics(positionsOf(draft,view),start,related)};
++    const metrics=assessPlacement(viewLinks(draft,view,topology),boxes,positionsOf(draft,view),start,related,context,control);
+     const score=weightMetric(metrics,weights);
+     if(score<bestScore-epsilon) { best=draft;bestScore=score; }
+   }
+@@ -463,7 +557,21 @@ function previewBounds(project,view,boxes,links) {
+   return [left-42,top-42,Math.max(120,right-left+84),Math.max(100,bottom-top+84)];
+ }
+ 
+-export function autoClean(input,{mode='wires',view='breadboard',standardColors=false,weights={}}={}) {
++function contextFor(project,topology,view,rules,mode) {
++  // Routing alone cannot affect placement conventions.
++  const selected=mode==='wires'?{...rules,signalFlow:false,powerGround:false,grouping:false,symmetry:false,orientation:false,spacing:0}:rules;
++  return layoutContext(project,topology,view,selected);
++}
++
++export function measureAutoClean(input,{view='breadboard',mode='wires',conventions}={}) {
++  const project=validateProject(input),topology=buildNets(project);
++  const context=contextFor(project,topology,view,readConventions(conventions),mode);
++  const positions=positionsOf(project,view);
++  return assessPlacement(viewLinks(project,view,topology),bodies(project,view==='schematic'?project.schematic:null,view==='schematic'),
++    positions,positions,context.rules.grouping?relatedParts(project,topology):[],context,{check:()=>{},config:searchLimits});
++}
++
++export function autoClean(input,{mode='wires',view='breadboard',standardColors=false,weights={},conventions,limits,signal,shouldCancel}={}) {
+   const started=performance.now();
+   if(!['wires','arrange','full'].includes(mode)||!['breadboard','schematic'].includes(view))throw new Error('This cleanup mode is unavailable for the current view.');
+   const scoring={...autoCleanWeights};
+@@ -473,42 +581,71 @@ export function autoClean(input,{mode='wires',view='breadboard',standardColors=f
+     if(!Number.isFinite(value)||value<0||value>10000)throw new Error(`Invalid Auto Clean weight for ${key}`);
+     scoring[key]=value;
+   }
+-  let project=validateProject(input);
+-  const source=JSON.stringify(project);
+-  if(mode!=='wires'&&view==='breadboard'&&boardIndex(project).layouts.length)throw new Error('Use Wires Only on prototyping boards, or switch to Schematic to arrange symbols.');
+-  const topology=buildNets(project), signature=normalizedNetlist(project,topology);
+-  const initial=bodies(project,view==='schematic'?project.schematic:null,view==='schematic');
+-  const original=positionsOf(project,view), related=relatedParts(project,topology);
+-  const before={...measure(viewLinks(project,view,topology),initial),...placeMetrics(original,original,related)};
+-  if(mode!=='wires')project=optimizePlacement(project,view,topology,initial,original,related,scoring,before,signature);
+-  const graph=buildNets(project);
+-  const boxes=bodies(project,view==='schematic'?project.schematic:null,view==='schematic');
+-  const links=viewLinks(project,view,graph);
+-  const {changed,kept}=mode==='arrange'?{changed:new Map(),kept:0}:optimizeRoutes(links,boxes,scoring);
+-  const palette=standardColors?netColors(project,graph):null;
+-  if(view==='schematic') {
+-    for(const link of links.values()) {
+-      if(!changed.has(link.id)&&!palette)continue;
+-      const color=palette?.get(graph.pinNet.get(link.a))??link.color;
+-      project.schematicRoutes[link.id]={from:link.from,to:link.to,points:link.points,...(color?{color}:{})};
++  const rules=readConventions(conventions),control=cleanupControl(limits,signal,shouldCancel,started);
++  const snapshot=validateProject(input);
++  if(mode!=='wires'&&view==='breadboard'&&boardIndex(snapshot).layouts.length)throw new Error('Use Wires Only on prototyping boards, or switch to Schematic to arrange symbols.');
++  const schematic=view==='schematic';
++  let before=null,initialBounds=[0,0,900,483], search=null,kept=0;
++  const unchanged=(status,reason)=>({project:snapshot,changed:false,status,reason,before,after:before,
++    bounds:initialBounds,kept,search,elapsedMs:performance.now()-started});
++  try {
++    control.check(true);
++    const topology=buildNets(snapshot),signature=normalizedNetlist(snapshot,topology);
++    const context=contextFor(snapshot,topology,view,rules,mode);
++    const initial=bodies(snapshot,schematic?snapshot.schematic:null,schematic);
++    const original=positionsOf(snapshot,view),related=context.rules.grouping?relatedParts(snapshot,topology):[];
++    const oldLinks=viewLinks(snapshot,view,topology);
++    initialBounds=previewBounds(snapshot,view,initial,oldLinks);
++    before=assessPlacement(oldLinks,initial,original,original,related,context,control);
++    before.score=weightMetric(before,scoring);
++    let project={...snapshot,wires:snapshot.wires.map(wire=>({...wire})),schematicRoutes:{...snapshot.schematicRoutes}};
++    if(mode!=='wires')project=optimizePlacement(project,view,topology,initial,original,related,scoring,before,context,control);
++    const boxes=bodies(project,schematic?project.schematic:null,schematic);
++    const links=viewLinks(project,view,topology);
++    const routing=mode==='arrange'?{changed:new Map(),kept:0,search:null}:optimizeRoutes(links,boxes,scoring,rules,control);
++    search=routing.search;
++    kept=routing.kept;
++    const palette=standardColors?netColors(project,topology):null;
++    let recolored=false;
++    if(schematic) {
++      for(const link of links.values()) {
++        const color=palette?.get(topology.pinNet.get(link.a))??link.color;
++        if(color!==link.color)recolored=true;
++        if(!routing.changed.has(link.id)&&color===link.color)continue;
++        project.schematicRoutes[link.id]={from:link.from,to:link.to,points:link.points,...(color?{color}:{})};
++      }
++    } else {
++      for(const wire of project.wires) {
++        if(routing.changed.has(wire.id))wire.points=routing.changed.get(wire.id);
++        if(!palette||wire.kind==='solder')continue;
++        const color=palette.get(topology.pinNet.get(wire.a));
++        if(wire.color!==color)recolored=true;
++        wire.color=color;
++      }
+     }
+-  } else {
+-    for(const wire of project.wires) {
+-      if(changed.has(wire.id))wire.points=changed.get(wire.id);
+-      if(palette&&wire.kind!=='solder')wire.color=palette.get(graph.pinNet.get(wire.a));
++    control.check(true);
++    let result;
++    try { result=validateProject(project); }
++    catch(error) { return unchanged('rejected','Invalid layout candidate. '+error.message); }
++    if(normalizedNetlist(result)!==signature)return unchanged('rejected','The candidate changed circuit connectivity.');
++    const oldCollisions=pairs(initial);
++    if([...pairs(boxes)].some(key=>!oldCollisions.has(key)))return unchanged('rejected','The candidate introduced a component collision.');
++    const positions=positionsOf(result,view);
++    for(const part of result.parts)if(part.locked) {
++      const old=original.get(part.id),next=positions.get(part.id);
++      if(!samePoint(old,next)||old.rotation!==next.rotation)return unchanged('rejected','The candidate moved a locked component.');
+     }
++    const after=assessPlacement(links,boxes,positions,original,related,context,control);
++    after.score=weightMetric(after,scoring);
++    const improved=after.score<before.score-epsilon||after.collisions<before.collisions;
++    control.check(true);
++    if(!improved&&(!recolored||after.score>before.score+epsilon))return unchanged(search?.exhausted?'limited':'unchanged',
++      search?.exhausted?'The search budget ended before finding a better layout.':'No valid improvement was found.');
++    return {project:result,changed:true,before,after,status:'improved',
++      reason:search?.exhausted?'Search budget reached. Kept the validated improvement.':null,
++      bounds:previewBounds(result,view,boxes,links),kept,search,elapsedMs:performance.now()-started};
++  } catch(error) {
++    if(error instanceof CleanupStopped)return unchanged(error.status,error.message);
++    throw error;
+   }
+-  const result=validateProject(project);
+-  if(normalizedNetlist(result)!==signature)throw new Error('Auto Clean rejected a change to circuit connectivity.');
+-  const oldCollisions=pairs(initial);
+-  if([...pairs(boxes)].some(key=>!oldCollisions.has(key)))throw new Error('Auto Clean rejected a component collision.');
+-  const positions=positionsOf(result,view);
+-  for(const part of result.parts)if(part.locked) {
+-    const before=original.get(part.id),after=positions.get(part.id);
+-    if(!samePoint(before,after)||before.rotation!==after.rotation)throw new Error('Auto Clean rejected movement of a locked component.');
+-  }
+-  const after={...measure(links,boxes),...placeMetrics(positions,original,related)};
+-  return {project:result,changed:JSON.stringify(result)!==source,
+-    before:{...before,score:weightMetric(before,scoring)},after:{...after,score:weightMetric(after,scoring)},
+-    bounds:previewBounds(result,view,boxes,links),kept,elapsedMs:performance.now()-started};
+ }
+diff --git a/core/auto-clean-conventions.mjs b/core/auto-clean-conventions.mjs
+new file mode 100644
+index 0000000..b729af1
+--- /dev/null
++++ b/core/auto-clean-conventions.mjs
+@@ -0,0 +1,189 @@
++import { definition } from './project.mjs';
++import { boardIndex } from './prototyping.mjs';
++
++export const layoutConventions=Object.freeze({
++  signalFlow:true,powerGround:true,grouping:true,symmetry:true,orientation:true,
++  spacing:22,parallelSpacing:9,bodyClearance:6,maxDisplacement:null
++});
++
++export function readConventions(options={}) {
++  const rules={...layoutConventions,...options};
++  for(const key of ['signalFlow','powerGround','grouping','symmetry','orientation']) {
++    if(typeof rules[key]!=='boolean')throw new Error('Invalid layout convention: '+key);
++  }
++  for(const [key,max] of [['spacing',100],['parallelSpacing',30],['bodyClearance',30]]) {
++    if(!Number.isFinite(rules[key])||rules[key]<0||rules[key]>max)throw new Error('Invalid layout convention: '+key);
++  }
++  if(rules.maxDisplacement!==null&&(!Number.isFinite(rules.maxDisplacement)||rules.maxDisplacement<5||rules.maxDisplacement>1500))throw new Error('Invalid layout convention: maxDisplacement');
++  return rules;
++}
++
++const partId=endpoint=>endpoint.split('.')[0];
++const groundName=/^(GND|VSS|GROUND)(_|$)/;
++const powerName=/^(VCC|VDD|VBAT|VPLUS|POWER)(_|$)/;
++
++export function electricalRoles(project,topology) {
++  const inputs=new Set(project.ports.filter(port=>port.kind==='input').map(port=>port.pin));
++  const supply=new Set();
++  for(const part of project.parts) {
++    const positive=definition(project,part.type).power?.positive??(part.type==='voltage'?'pos':undefined);
++    const pin=`${part.id}.${positive}`;
++    if(positive&&!inputs.has(pin))supply.add(topology.pinNet.get(pin));
++  }
++  const {points}=boardIndex(project);
++  return new Map(topology.nets.map(net=>{
++    if(net.index===0||net.labels?.some(name=>groundName.test(name)))return [net,'ground'];
++    if(supply.has(net)||net.labels?.some(name=>powerName.test(name))||net.members.some(pin=>points.get(pin)?.row.endsWith('+')))return [net,'power'];
++    return [net,'signal'];
++  }));
++}
++
++const logicalOutputs={not:'q',and:'q',or:'q',nand:'q',nor:'q',xor:'q',xnor:'q',mux:'q',pulse:'pos',clock:'pos',ac:'pos'};
++
++function signalLinks(project,topology,roles,parts) {
++  const inbound=new Set(project.ports.filter(port=>port.kind==='input').map(port=>port.pin));
++  const outlets=new Set(project.ports.filter(port=>port.kind==='output').map(port=>partId(port.pin)));
++  const edges=new Map(), neighbors=new Map();
++  function add(a,b,from,to) {
++    if(a!==b)edges.set(`${a}|${b}`,{a,b,from,to});
++  }
++  for(const net of topology.nets) {
++    if(roles.get(net)!=='signal'||net.pins.length<2||net.pins.length>18)continue;
++    const drivers=net.pins.filter(endpoint=>{
++      const [id,pin]=endpoint.split('.');
++      const part=parts.get(id), model=definition(project,part.type);
++      return inbound.has(endpoint)||model.digital?.outputs.includes(pin)||logicalOutputs[part.type]===pin;
++    });
++    if(drivers.length===1) {
++      const [driver]=drivers;
++      for(const target of net.pins)if(target!==driver)add(partId(driver),partId(target),driver,target);
++    }
++    if(net.pins.length>6)continue;
++    for(const from of net.pins) {
++      const a=partId(from);
++      if(!neighbors.has(a))neighbors.set(a,[]);
++      for(const to of net.pins)if(from!==to&&a!==partId(to))neighbors.get(a).push({b:partId(to),from,to});
++    }
++  }
++  if(inbound.size&&outlets.size) {
++    // Port-to-port paths give undirected passive networks a direction only along their signal path.
++    const origin=[...new Set([...inbound].map(partId))].filter(id=>parts.has(id));
++    const queue=[...origin], previous=new Map(origin.map(id=>[id,null]));
++    for(let index=0;index<queue.length;index++)for(const edge of neighbors.get(queue[index])??[]) {
++      if(previous.has(edge.b))continue;
++      previous.set(edge.b,{a:queue[index],...edge});
++      queue.push(edge.b);
++    }
++    for(const target of outlets)for(let edge=previous.get(target);edge;edge=previous.get(edge.a)) {
++      if(!edges.has(`${edge.b}|${edge.a}`))add(edge.a,edge.b,edge.from,edge.to);
++    }
++  }
++  const outgoing=new Map(), indegree=new Map();
++  for(const edge of edges.values()) {
++    if(!outgoing.has(edge.a))outgoing.set(edge.a,[]);
++    outgoing.get(edge.a).push(edge);
++    if(!indegree.has(edge.a))indegree.set(edge.a,0);
++    indegree.set(edge.b,(indegree.get(edge.b)??0)+1);
++  }
++  const queue=[...indegree].filter(([,count])=>count===0).map(([id])=>id);
++  const ranks=new Map(queue.map(id=>[id,0]));
++  for(let index=0;index<queue.length;index++)for(const {a,b} of outgoing.get(queue[index])??[]) {
++    ranks.set(b,Math.max(ranks.get(b)??0,ranks.get(a)+1));
++    indegree.set(b,indegree.get(b)-1);
++    if(indegree.get(b)===0)queue.push(b);
++  }
++  const directed=new Set(queue);
++  return {flows:[...edges.values()].filter(({a,b})=>directed.has(a)&&directed.has(b)),
++    ranks:new Map([...ranks].filter(([id])=>directed.has(id)))};
++}
++
++export function layoutContext(project,topology,view,rules) {
++  const parts=new Map(project.parts.map(part=>[part.id,part]));
++  const roles=rules.signalFlow||rules.orientation||rules.powerGround?electricalRoles(project,topology):new Map();
++  const {flows,ranks}=rules.signalFlow||rules.orientation?signalLinks(project,topology,roles,parts):{flows:[],ranks:new Map()};
++  const groups=Object.values(project.groups);
++  const symmetric=rules.symmetry?groups.filter(group=>{
++    if(group.length!==2)return false;
++    const [a,b]=group.map(id=>parts.get(id));
++    if(a.type!==b.type)return false;
++    return definition(project,a.type).pins.some(({id})=>{
++      const net=topology.pinNet.get(`${a.id}.${id}`);
++      return net.pins.length>2&&net===topology.pinNet.get(`${b.id}.${id}`);
++    });
++  }):[];
++  const supplies=rules.powerGround&&view==='schematic'?project.parts.flatMap(part=>{
++    const pin=part.type==='ground'?'gnd':part.type==='voltage'?'pos':null;
++    if(!pin)return [];
++    const net=topology.pinNet.get(`${part.id}.${pin}`);
++    const role=net.pins.length>1?roles.get(net):null;
++    return role==='ground'||role==='power'?[[part.id,role]]:[];
++  }):[];
++  const orientations=new Map();
++  if(rules.orientation&&view==='schematic')for(const {b,to} of flows) {
++    const part=parts.get(b), model=definition(project,part.type);
++    if(!['resistor','inductor'].includes(model.primitive??part.type))continue;
++    const pin=model.pins.find(pin=>pin.id===to.split('.')[1]);
++    if(pin?.x)orientations.set(b,pin.x<0?0:180);
++  }
++  return {rules,flows:rules.signalFlow?flows:[],ranks:rules.signalFlow?ranks:new Map(),groups,symmetric,supplies,orientations};
++}
++
++function mean(values) {
++  return values.reduce((sum,n)=>sum+n,0)/Math.max(1,values.length);
++}
++
++function railCenter(positions,supplies) {
++  const reserved=new Set(supplies.map(([id])=>id));
++  return mean([...positions].filter(([id])=>!reserved.has(id)).map(([,point])=>point.y));
++}
++
++export function conventionalPlacement(targets,original,context) {
++  const next=new Map([...targets].map(([id,pose])=>[id,{...pose}]));
++  const {ranks,groups,symmetric,supplies,orientations,rules}=context;
++  const active=[...ranks].filter(([id])=>next.has(id));
++  const depth=Math.max(0,...ranks.values());
++  if(active.length>=2&&depth<=32) {
++    const interval=Math.max(105,85+rules.spacing);
++    const left=mean(active.map(([id,rank])=>original.get(id).x-rank*interval));
++    for(const [id,rank] of active)next.get(id).x=left+rank*interval;
++  }
++  if(rules.grouping)for(const group of groups) {
++    const movable=group.map(id=>next.get(id)).filter(Boolean);
++    if(movable.length<2||movable.length>8)continue;
++    const center=mean(movable.map(point=>point.y));
++    movable.forEach((point,i)=>{point.y=center+(i-(movable.length-1)/2)*(65+rules.spacing);});
++  }
++  for(const [a,b] of symmetric)if(next.has(a)&&next.has(b)) {
++    const first=next.get(a),second=next.get(b);
++    first.x=second.x=(first.x+second.x)/2;
++    const center=(first.y+second.y)/2;
++    first.y=center-(60+rules.spacing)/2;second.y=center+(60+rules.spacing)/2;
++  }
++  const center=supplies.length?railCenter(original,supplies):0;
++  for(const [id,role] of supplies)if(next.has(id))next.get(id).y=center+(role==='power'?-1:1)*(90+rules.spacing);
++  for(const [id,rotation] of orientations)if(next.has(id))next.get(id).rotation=rotation;
++  return next;
++}
++
++export function conventionMetrics(positions,boxes,context,check) {
++  const {flows,symmetric,supplies,orientations,rules}=context;
++  let flow=0,symmetry=0,rails=0,spacing=0,orientation=0;
++  for(const {a,b} of flows)flow+=Math.max(0,50+positions.get(a).x-positions.get(b).x);
++  for(const [a,b] of symmetric)symmetry+=Math.abs(positions.get(a).x-positions.get(b).x);
++  const center=supplies.length?railCenter(positions,supplies):0;
++  for(const [id,role] of supplies)rails+=Math.max(0,55-(positions.get(id).y-center)*(role==='power'?-1:1));
++  for(const [id,angle] of orientations)if(positions.get(id).rotation!==angle)orientation++;
++  if(rules.spacing)for(const [i,a] of boxes.entries()) {
++    check();
++    let closest=rules.spacing;
++    for(let j=0;j<boxes.length;j++) {
++      if(j===i)continue;
++      const b=boxes[j],dx=Math.max(0,a.x0-b.x1,b.x0-a.x1),dy=Math.max(0,a.y0-b.y1,b.y0-a.y1);
++      if(dx>=closest||dy>=closest)continue;
++      closest=Math.min(closest,Math.hypot(dx,dy));
++      if(!closest)break;
++    }
++    spacing+=rules.spacing-closest;
++  }
++  return {flow,symmetry,rails,spacing,orientation};
++}

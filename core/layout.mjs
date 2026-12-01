@@ -74,9 +74,9 @@ export function routeCircuitWire(project,a,b,positions) {
   });
 }
 
-export function connectedPlacement(project) {
+export function connectedPlacement(project,topology=buildNets(project)) {
   const neighbors=new Map(project.parts.map(part=>[part.id,new Set()]));
-  for(const net of buildNets(project).nets) {
+  for(const net of topology.nets) {
     const ids=[...new Set(net.pins.map(pin=>pin.split('.')[0]))];
     if(net.id==='GND'||ids.length>8)continue;
     for(const a of ids)for(const b of ids)if(a!==b)neighbors.get(a).add(b);

@@ -66,9 +66,13 @@ Click **Auto Clean** on the circuit canvas and choose a mode.
 - **Arrange Components** aligns components to the grid and uses circuit connections to keep related parts close. Select **Lock for Auto Clean** in a component’s Placement inspector to keep it fixed.
 - **Full Auto Clean** arranges components and routes wires in the resulting layout.
 
-Use **Wires Only** on breadboards, perfboards, and stripboards. Switch to **Schematic** for placement cleanup while keeping the physical board layout and pin seating. Free-placement circuits also support all three modes. PCB copper routing is available through **Auto-route** in PCB view.
+On a breadboard, **Arrange Components** and **Full Auto Clean** can move fully seated resistors, capacitors, LEDs, diodes, and inductors on their original board. The preview includes jumper count and occupied board area. DIP ICs, transistors, locks, off-board parts, and unsupported packages stay in place. Perfboard and stripboard placement use **Wires Only**. Switch to **Schematic** for symbol placement cleanup. PCB copper routing is available through **Auto-route** in PCB view. [Physical placement benchmark](docs/auto-clean-v31-benchmark.md)
 
-Choose a scoring priority and optionally use red for power, black for ground, and green for signals. Click **Preview** to compare crossings, length, bends, and other measurements. Auto Clean verifies connectivity before presenting the result. **Apply** saves the layout as one undoable change. **Cancel** discards the preview. Existing paths stay in place when the search reaches its limit or cannot find a suitable replacement. [Architecture and rollout](docs/auto-clean.md)
+Choose **Balanced** for general cleanup, **Compact** for shorter wires and a smaller component footprint, **Readable** for less wire clutter, or **Minimal Changes** to keep parts near their starting positions. **Advanced scoring** lets you override weights and set limits on increases in crossings, length, bends, and overlaps. You can also standardize wire colors by net role. [Architecture and rollout](docs/auto-clean.md)
+
+Click **Preview** to compare the measurements. Auto Clean verifies connectivity before presenting the result. **Apply** saves the layout as one undoable change. **Cancel** stops optimization or discards the preview. Auto Clean keeps the original if it cannot find and verify a suitable improvement.
+
+Expand **Layout conventions** to adjust flow, power and ground placement, grouping, symmetry, passive orientation, spacing, clearance, and how far parts may move. Directional rules use declared ports and recognizable drivers. Matched pairs and dedicated power symbols can use their own conventions, while feedback loops keep their feedback topology. [V2.1 benchmark report](docs/auto-clean-v21-benchmark.md)
 
 ## Simulation and measurements
 

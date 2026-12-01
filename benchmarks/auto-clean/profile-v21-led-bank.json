@@ -1,0 +1,294 @@
+{
+  "case": "led-bank-250/20261128",
+  "samplingIntervalBytes": 8192,
+  "versions": {
+    "v1": {
+      "status": "improved",
+      "cpuSamples": 244,
+      "stageCpuSamples": {
+        "placement": 0,
+        "routing": 110,
+        "measurement": 121,
+        "validation": 8,
+        "other": 8
+      },
+      "topCpuSamples": [
+        {
+          "name": "search",
+          "value": 41
+        },
+        {
+          "name": "analyze",
+          "value": 39
+        },
+        {
+          "name": "interaction",
+          "value": 32
+        },
+        {
+          "name": "delta",
+          "value": 24
+        },
+        {
+          "name": "searchRoute",
+          "value": 23
+        },
+        {
+          "name": "rounded",
+          "value": 17
+        },
+        {
+          "name": "bodyHit",
+          "value": 11
+        },
+        {
+          "name": "set",
+          "value": 8
+        },
+        {
+          "name": "between",
+          "value": 8
+        },
+        {
+          "name": "measure",
+          "value": 8
+        }
+      ],
+      "sampledBytes": 322416464,
+      "topSampledAllocationBytes": [
+        {
+          "name": "interaction",
+          "value": 95908248
+        },
+        {
+          "name": "next",
+          "value": 82869464
+        },
+        {
+          "name": "Set",
+          "value": 59178432
+        },
+        {
+          "name": "searchRoute",
+          "value": 22932752
+        },
+        {
+          "name": "delta",
+          "value": 8500872
+        },
+        {
+          "name": "bodyHit",
+          "value": 8465144
+        },
+        {
+          "name": "add",
+          "value": 5952440
+        },
+        {
+          "name": "filter",
+          "value": 5634808
+        },
+        {
+          "name": "values",
+          "value": 4814528
+        },
+        {
+          "name": "rounded",
+          "value": 4186816
+        }
+      ]
+    },
+    "v2": {
+      "status": "improved",
+      "cpuSamples": 344,
+      "stageCpuSamples": {
+        "placement": 0,
+        "routing": 150,
+        "measurement": 183,
+        "validation": 6,
+        "other": 8
+      },
+      "topCpuSamples": [
+        {
+          "name": "search",
+          "value": 69
+        },
+        {
+          "name": "analyze",
+          "value": 60
+        },
+        {
+          "name": "interaction",
+          "value": 53
+        },
+        {
+          "name": "delta",
+          "value": 25
+        },
+        {
+          "name": "bodyHit",
+          "value": 19
+        },
+        {
+          "name": "rounded",
+          "value": 17
+        },
+        {
+          "name": "parallelCrowding",
+          "value": 16
+        },
+        {
+          "name": "searchRoute",
+          "value": 16
+        },
+        {
+          "name": "interactionCost",
+          "value": 12
+        },
+        {
+          "name": "between",
+          "value": 7
+        }
+      ],
+      "sampledBytes": 491201896,
+      "topSampledAllocationBytes": [
+        {
+          "name": "next",
+          "value": 152120360
+        },
+        {
+          "name": "analyze",
+          "value": 91172136
+        },
+        {
+          "name": "interaction",
+          "value": 78356248
+        },
+        {
+          "name": "Set",
+          "value": 57552648
+        },
+        {
+          "name": "delta",
+          "value": 22988168
+        },
+        {
+          "name": "(anonymous)",
+          "value": 13020816
+        },
+        {
+          "name": "bodyHit",
+          "value": 11982696
+        },
+        {
+          "name": "searchRoute",
+          "value": 11043136
+        },
+        {
+          "name": "values",
+          "value": 8171056
+        },
+        {
+          "name": "filter",
+          "value": 6315568
+        }
+      ]
+    },
+    "v21": {
+      "status": "improved",
+      "cpuSamples": 485,
+      "stageCpuSamples": {
+        "placement": 0,
+        "routing": 373,
+        "measurement": 101,
+        "validation": 6,
+        "other": 13
+      },
+      "topCpuSamples": [
+        {
+          "name": "(anonymous)",
+          "value": 102
+        },
+        {
+          "name": "interaction",
+          "value": 88
+        },
+        {
+          "name": "visit",
+          "value": 66
+        },
+        {
+          "name": "analyze",
+          "value": 61
+        },
+        {
+          "name": "rounded",
+          "value": 57
+        },
+        {
+          "name": "bodyHit",
+          "value": 25
+        },
+        {
+          "name": "parallelCrowding",
+          "value": 16
+        },
+        {
+          "name": "between",
+          "value": 14
+        },
+        {
+          "name": "bboxOverlaps",
+          "value": 11
+        },
+        {
+          "name": "searchRoute",
+          "value": 10
+        }
+      ],
+      "sampledBytes": 299470840,
+      "topSampledAllocationBytes": [
+        {
+          "name": "next",
+          "value": 59773080
+        },
+        {
+          "name": "analyze",
+          "value": 59225352
+        },
+        {
+          "name": "interaction",
+          "value": 55675624
+        },
+        {
+          "name": "Set",
+          "value": 28184688
+        },
+        {
+          "name": "bodyHit",
+          "value": 27076624
+        },
+        {
+          "name": "set",
+          "value": 15055768
+        },
+        {
+          "name": "(anonymous)",
+          "value": 10534632
+        },
+        {
+          "name": "searchRoute",
+          "value": 6136704
+        },
+        {
+          "name": "rounded",
+          "value": 5639720
+        },
+        {
+          "name": "filter",
+          "value": 4578440
+        }
+      ]
+    }
+  }
+}

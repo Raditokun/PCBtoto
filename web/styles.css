@@ -1916,6 +1916,21 @@ svg text {
   gap:8px;
 }
 
+.cleanup-conventions summary {
+  cursor:pointer;
+  margin-block:4px 8px;
+}
+
+.cleanup-conventions label {
+  margin-block:5px;
+}
+
+.cleanup-spacing {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(108px,1fr));
+  gap:8px;
+}
+
 .cleanup-metrics th:first-child {
   text-align:left;
 }

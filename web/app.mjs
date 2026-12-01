@@ -2,6 +2,7 @@ import { catalog, categories, wireColors } from '../core/catalog.mjs';
 import { addPart, buildNets, copy, definition, emptyProject, endpointPoint, engineeringValue, movePrototypingBoard, newWire, removeEndpoints, removePart, snapComponent, toCDL, validateProject } from '../core/project.mjs';
 import { addPrototypingBoard, boardIndex, boardPoint, boardTypes } from '../core/prototyping.mjs';
 import { connectedPlacement, routeCircuitWire } from '../core/layout.mjs';
+import { autoCleanObjectiveLabels, autoCleanPresets, autoCleanWeights } from '../core/auto-clean-objectives.mjs';
 import { importSpiceModel } from '../core/spice-model.mjs';
 import { fromTemplate, templates } from '../core/templates.mjs';
 import { electricalChecks, simulate, truthTable } from '../core/simulate.mjs';
@@ -952,26 +953,57 @@ const formDialog = (title,form,body,submit) => showDialog(title,`<form class="di
 const closeDialog = () => dialog.close();
 const inputField = (name,label,value,attrs='') => `<label>${esc(label)}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
 
-const cleanupWeights={
-  balanced:{},
-  crossings:{crossings:350,overlaps:250},
-  length:{length:1.1,bends:24},
-  position:{displacement:1.2}
-};
+const cleanupSwitches=[['signalFlow','Left-to-right signal flow'],['powerGround','Power above and ground below'],
+  ['grouping','Functional grouping'],['symmetry','Symmetry for matched branches'],['orientation','Consistent passive orientation']];
+const cleanupMetrics=Object.entries(autoCleanObjectiveLabels);
+const cleanupThresholds=Object.keys(autoCleanPresets.balanced.thresholds);
 
 function autoCleanSettings() {
   if(state.mode==='pcb')return;
-  const boardView=state.mode==='breadboard'&&boardIndex(state.project).layouts.length>0;
-  const disabled=boardView?'disabled':'';
+  const boards=state.mode==='breadboard'?boardIndex(state.project).layouts:[];
+  const canArrange=boards.some(layout=>!layout.grid);
+  const disabled=boards.length&&!canArrange?'disabled':'';
   cleanupPreview=null;
   formDialog('Auto Clean','auto-clean',`<label>Mode<select name="mode">
     <option value="wires">Wires Only</option>
     <option value="arrange" ${disabled}>Arrange Components</option>
     <option value="full" ${disabled}>Full Auto Clean</option></select></label>
-    ${boardView?'<p>Switch to Schematic to arrange symbols while preserving their board positions.</p>':''}
-    <label>Scoring priority<select name="priority"><option value="balanced">Balanced</option><option value="crossings">Fewer crossings</option>
-    <option value="length">Shorter wires</option><option value="position">Keep components near their positions</option></select></label>
-    <label class="cleanup-checkbox"><input name="colors" type="checkbox"> Standardize power, ground, and signal colors</label>`,'Preview');
+    ${canArrange?'<p>Arrange and Full can move fully seated resistors, capacitors, LEDs, diodes, and inductors on their own breadboard. Locked, unsupported, and off-board parts stay fixed.</p>':
+      boards.length?'<p>Perfboard and stripboard support Wires Only.</p>':''}
+    <label>Optimization preset<select name="preset">
+      ${Object.entries(autoCleanPresets).map(([key,{label}])=>`<option value="${key}">${label}</option>`).join('')}
+    </select></label>
+    <label class="cleanup-checkbox"><input name="colors" type="checkbox"> Standardize power, ground, and signal colors</label>
+    <details class="cleanup-conventions"><summary>Layout conventions</summary>
+      ${cleanupSwitches.map(([name,label])=>`<label class="cleanup-checkbox"><input name="${name}" type="checkbox" checked> ${label}</label>`).join('')}
+      <div class="cleanup-spacing">
+        <label>Component gap<input name="spacing" type="number" min="0" max="100" placeholder="22"></label>
+        <label>Parallel wire gap<input name="parallelSpacing" type="number" min="0" max="30" placeholder="9"></label>
+        <label>Body clearance<input name="bodyClearance" type="number" min="0" max="30" placeholder="6"></label>
+        <label>Maximum part movement<input name="maxDisplacement" type="number" min="5" max="1500" placeholder="Auto"></label>
+      </div>
+      <p>Gaps are in workspace units. Zero disables the preference.</p>
+    </details>
+    <details class="cleanup-conventions"><summary>Advanced scoring</summary>
+      <p>Blank fields use the selected preset. Higher weights give a measurement more influence. Zero disables its score.</p>
+      <div class="cleanup-spacing">
+        ${cleanupMetrics.map(([key,label])=>`<label>${label} weight<input name="weight-${key}" type="number" min="0" max="10000" step="any"></label>`).join('')}
+      </div>
+      <p>Set the maximum allowed increase relative to the original layout. Zero is a strict cap.</p>
+      <div class="cleanup-spacing">
+        ${cleanupThresholds.map(key=>`<label>${autoCleanObjectiveLabels[key]} increase (%)<input name="threshold-${key}" type="number" min="0" max="100" step="any"></label>`).join('')}
+      </div>
+    </details>`,'Preview');
+  const form=dialog.querySelector('form[data-form="auto-clean"]');
+  if(form) {
+    const updateDefaults=()=>{
+      const {weights,thresholds}=autoCleanPresets[form.elements.preset.value];
+      for(const [key] of cleanupMetrics)form.elements.namedItem('weight-'+key).placeholder=weights[key]??autoCleanWeights[key];
+      for(const key of cleanupThresholds)form.elements.namedItem('threshold-'+key).placeholder=thresholds[key];
+    };
+    form.elements.preset.addEventListener('change',updateDefaults);
+    updateDefaults();
+  }
 }
 
 function stopAutoClean() {
@@ -987,17 +1019,22 @@ function cleanupError(message) {
 }
 
 function showCleanPreview(result,task) {
+  if(!result.before)return cleanupError(result.reason);
+  if(result.physical&&result.changed&&!result.verified)return cleanupError('This physical layout did not pass validation.');
   cleanupPreview={result,base:task.base,view:task.view};
   const metrics=[['Crossings','crossings'],['Wire length','length'],['Bends','bends'],['Overlapping segments','overlaps'],
-    ['Routes over bodies','bodyHits'],['Component collisions','collisions'],['Alignment penalty','alignment'],['Component displacement','displacement'],['Layout score','score']];
+    ['Routes over bodies','bodyHits'],['Component collisions','collisions'],['Alignment penalty','alignment'],
+    ['Component displacement','displacement'],...(result.physical?
+      [['Occupied breadboard area','occupiedArea'],['Jumpers','jumperCount']]:[['Component footprint','footprint']]),['Layout score','score']];
   const rows=metrics.map(([label,key])=>`<tr><th scope="row">${label}</th><td>${Math.round(result.before[key]*10)/10}</td><td>${Math.round(result.after[key]*10)/10}</td></tr>`).join('');
   const scene=draw(result.project,{mode:task.view,positions:task.view==='schematic'?result.project.schematic:undefined,transform:{x:0,y:0,scale:1},labels:true})
     .replaceAll('id="scene-','id="clean-preview-').replaceAll('url(#scene-','url(#clean-preview-');
   showDialog('Auto Clean preview',`<div class="dialog-body">
     <div inert><svg class="proposal-preview" viewBox="${result.bounds.join(' ')}" role="img" aria-label="Cleaned circuit layout">${scene}</svg></div>
     <p>Electrical connectivity verified · ${Math.round(result.elapsedMs)} ms${result.kept?` · ${result.kept} existing wire paths kept`:''}</p>
+    ${result.physical?`<p>${result.moved} of ${result.movable} eligible components moved. ${result.stationary} locked, external, or unsupported components kept in place.</p>`:''}
     <table class="truth-table cleanup-metrics"><thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>${rows}</tbody></table>
-    ${result.changed?'':'<p>The optimizer found no better layout with these settings.</p>'}
+    ${result.reason?`<p>${esc(result.reason)}</p>`:''}
     <div class="dialog-buttons">${action('auto-clean','Back')}${action('close-dialog','Cancel')}
     ${action('apply-auto-clean','Apply','check','','solid-button',result.changed?'':'disabled')}</div></div>`);
 }
@@ -1024,7 +1061,13 @@ function startAutoClean(data) {
   task.timer=setTimeout(()=>finish(null,'Auto Clean reached its time limit. Try Wires Only or a smaller circuit.'),6000);
   worker.onmessage=({data:response})=>finish(response.result,response.error);
   worker.onerror=()=>finish(null,'The layout worker could not finish. Try opening a new preview.');
-  worker.postMessage({project:task.base,options:{view:task.view,mode:data.mode,standardColors:data.colors==='on',weights:cleanupWeights[data.priority]}});
+  const conventions=Object.fromEntries(cleanupSwitches.map(([key])=>[key,data[key]==='on']));
+  for(const key of ['spacing','parallelSpacing','bodyClearance','maxDisplacement'])if(data[key]!=='')conventions[key]=Number(data[key]);
+  const overrides=(keys,prefix)=>Object.fromEntries(keys.filter(key=>data[prefix+key]).map(key=>[key,Number(data[prefix+key])]));
+  const weights=overrides(cleanupMetrics.map(([key])=>key),'weight-');
+  const thresholds=overrides(cleanupThresholds,'threshold-');
+  worker.postMessage({project:task.base,options:{view:task.view,mode:data.mode,standardColors:data.colors==='on',
+    preset:data.preset,weights,thresholds,conventions}});
 }
 
 function projectMenu(element) {
