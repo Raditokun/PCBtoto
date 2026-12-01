@@ -768,6 +768,8 @@ function setButton(id,pressed) {
   renderCanvas();
 }
 
+const isMomentaryButton=part=>part?.type==='button'||part?.type==='tactile4';
+
 function addJunction(project,point) {
   let index=1;
   while(project.junctions.some(item=>item.id===`J${index}`))index++;
@@ -840,7 +842,7 @@ scene.addEventListener('pointerdown',event=>{
           const item=partSelected();
           const members=state.project.parts.filter(part=>state.selectedParts.includes(part.id)).map(position);
           state.drag={...d,kind:'part',id:part,origin:position(item),members};
-          if(item.type==='button'&&state.mode==='breadboard'){state.drag.button=item.id;setButton(item.id,true);}
+          if(isMomentaryButton(item)&&state.mode==='breadboard'){state.drag.button=item.id;setButton(item.id,true);}
         }
       } else if(board) {
         select({kind:'board',id:board});
@@ -913,7 +915,7 @@ scene.addEventListener('keydown',event=>{
   event.preventDefault(); event.stopPropagation();
   try{
     if(label){highlightNet(label.toUpperCase());return;}
-    if(event.key===' '&&id&&state.project.parts.find(part=>part.id===id)?.type==='button'){setButton(id,true);return;}
+    if(event.key===' '&&id&&isMomentaryButton(state.project.parts.find(part=>part.id===id))){setButton(id,true);return;}
     if(pin||pad||junction)wireEnd(pin||pad||`&${junction}`);
     else select({kind:wire?'wire':'part',id:wire||id},true,event.shiftKey);
   }catch(error){errorToast(error);}
@@ -968,7 +970,7 @@ function autoCleanSettings() {
     <option value="wires">Wires Only</option>
     <option value="arrange" ${disabled}>Arrange Components</option>
     <option value="full" ${disabled}>Full Auto Clean</option></select></label>
-    ${canArrange?'<p>Arrange and Full can move fully seated resistors, capacitors, LEDs, diodes, and inductors on their own breadboard. Locked, unsupported, and off-board parts stay fixed.</p>':
+    ${canArrange?'<p>Arrange and Full can move supported, fully seated parts on their own breadboard, including TO-92 transistors, potentiometers, four-pin tactile switches, and DIP-8, DIP-14, and DIP-16 ICs. Locked, unsupported, and off-board parts stay fixed.</p>':
       boards.length?'<p>Perfboard and stripboard support Wires Only.</p>':''}
     <label>Optimization preset<select name="preset">
       ${Object.entries(autoCleanPresets).map(([key,{label}])=>`<option value="${key}">${label}</option>`).join('')}

@@ -33,7 +33,7 @@ test('internal jumpers can be retargeted, added, and removed without moving DIP 
     ['pushbutton','retargeted','SW'],['transistor-switch','added','Q'],['555-timer','removed','U']
   ]) {
     const original=fixture(name);
-    const result=autoCleanBreadboard(original);
+    const result=autoCleanBreadboard(original,{placementScope:'two-pin'});
     verify(original,result);
     assert.ok(result.moved>0,name);
     assert.ok(result.jumpers[kind]>0,name);

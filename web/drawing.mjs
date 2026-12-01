@@ -54,6 +54,11 @@ export function artwork(type, props, id, energized = false, model = catalog[type
     const name=model.name.replace('IC socket · ','Socket ').slice(0,20);
     return `${leads}${body}${p(`M${-half} -7a7 7 0 0 1 0 14`, 'fill="#161a26" stroke="#718097"')}${c(-half+10,-12,2.2,'fill="#bfc2c6"')}${numbering}${t(0,3,name,`fill="#d7dedc" ${mono} font-weight="bold" text-anchor="middle" font-size="10"`)}`;
   }
+  if(type==='tactile4') {
+    return model.pins.map(pin=>p(`M${pin.x} ${pin.y}L${Math.sign(pin.x)*12} ${Math.sign(pin.y)*5}`,metal)).join('')+
+      r(-15,-7,30,14,3,'fill="#aeb9be" stroke="#596471"')+
+      c(0,0,5.5,`fill="${props.closed?'#758f7f':'#29333e'}" stroke="#4b5866"`);
+  }
   if(model?.primitive && model.primitive!==type) {
     const ref=catalog[model.primitive];
     const span=(Math.max(...model.pins.map(pin=>pin.x))-Math.min(...model.pins.map(pin=>pin.x)))/(Math.max(...ref.pins.map(pin=>pin.x))-Math.min(...ref.pins.map(pin=>pin.x)));
@@ -199,6 +204,7 @@ function schematicSymbol(part, model) {
     return p(led ? 'M-9.5 22V1H-7M8 1h1.5v21M-7-8l15 9-15 9Z' : 'M-38 0h26m24 0h26M-12-10 10 0-12 10Z',f) + p((led ? 'M8-9v20m-4-22 7-8m1 10 8-8m-13-1 4-1v4m5-2 4-1v4' : part.type === 'zener' ? 'M5-9h5v18h5' : 'M10-12v24'),s);
   }
   if (part.type === 'ground') return p('M0-15V1m-13 0h26m-21 5H8m-12 5h8',s);
+  if (part.type === 'tactile4') return p(`M-19 -9.5V9.5M19 -9.5V9.5M-19 0H-9M9 0H19M-9 0 9 ${part.props.closed?0:-7}`,s)+c(-9,0,2,f)+c(9,0,2,f);
   if (part.type === 'button' || part.type === 'switch') return p(`M-19 ${model.pins[0].y}V4h6m26 0h6v${model.pins[1].y-4}M-13 4 12 ${part.props.closed ? 4 : -12}`,s) + c(-13,4,2.5,f)+c(13,4,2.5,f);
   if (['voltage','pulse','clock','ac','sensor','scope','voltmeter','ammeter','multimeter'].includes(part.type)) return p('M18-10h10v-7h10M38 20H28v-9H18',s) + c(0,0,22,f) + (['pulse','clock'].includes(part.type) ? p('M-12 5h5V-7h8V5h9',s) : part.type === 'ac' ? p('M-13 0Q-7-15 0 0t13 0',s) : p('M-5-7H5M0-12v10m-5 9H5',s));
   const w = Math.max(20, Math.min(54,Math.max(...model.pins.map(pin=>Math.abs(pin.x)))-7));

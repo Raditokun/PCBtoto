@@ -1,13 +1,10 @@
-import { catalog } from './catalog.mjs';
+import { breadboardFootprint, footprintIssue, footprintOrientations } from './breadboard-footprints.mjs';
 import { boardIndex, boardLocal, boardPoint, closestHole, rotatePoint } from './prototyping.mjs';
 import { buildNets, definition, pinPoint, validateProject } from './project.mjs';
 
 const supportedBoards=new Set(['legacy','bb170','bb400','bb830']);
 const exactFit=.01;
 const seatingTolerance=3.25; // Match the tolerance used by buildNets for existing layouts.
-const quarterTurns=Object.freeze([0,90,180,270]);
-const twoPinTypes=new Set(['resistor','resistor_025w','resistor_1w','inductor','capacitor','electrolytic','ceramic','film',
-  'led','led_3mm','led_5mm','diode','diode_1n4148','zener','button']);
 const shapes=new Map([
   ['capacitor',[-15,-23,15,17]],['electrolytic',[-15,-46,15,-6]],['ceramic',[-13,-26,13,0]],['film',[-21,-28,21,0]],
   ['led',[-17,-18,17,10]],['button',[-25,-13,25,19]],['switch',[-25,-13,25,19]],['arduino',[-75,-37,71,40]]
@@ -19,7 +16,11 @@ function rectangle([left,top,right,bottom],transform) {
   return {left:Math.min(a.x,b.x),top:Math.min(a.y,b.y),right:Math.max(a.x,b.x),bottom:Math.max(a.y,b.y)};
 }
 
-function bodyShape(part,model) {
+function bodyShape(part,model,footprint) {
+  if(footprint?.body) {
+    const [left,top,right,bottom]=footprint.body,gap=footprint.clearance??0;
+    return [left-gap,top-gap,right+gap,bottom+gap];
+  }
   const type=model.primitive??part.type;
   const px=Math.max(...model.pins.map(pin=>Math.abs(pin.x)));
   const py=Math.max(...model.pins.map(pin=>Math.abs(pin.y)));
@@ -56,13 +57,6 @@ function fitsOn(board,body) {
   return local.left>=-exactFit&&local.top>=-exactFit&&local.right<=board.layout.width+exactFit&&local.bottom<=board.layout.height+exactFit;
 }
 
-function validDip(part,layout,pins) {
-  if((part.rotation-layout.rotation)%180!==0||pins.some(pin=>pin.hole.row!=='E'&&pin.hole.row!=='F'))return false;
-  const columns=new Map();
-  for(const {hole} of pins)add(columns,hole.column,hole.row);
-  return [...columns.values()].every(rows=>rows.length===2&&rows.includes('E')&&rows.includes('F'));
-}
-
 function buildPhysicalModel(project) {
   const geometry=boardIndex(project),topology=buildNets(project);
   const boards=new Map();
@@ -84,10 +78,9 @@ function buildPhysicalModel(project) {
   const occupants=new Map(),parts=new Map();
   for(const part of project.parts) {
     const model=definition(project,part.type);
-    const supportedDip=Object.hasOwn(catalog,part.type)&&/^DIP-(8|14|16|20)$/.test(model.footprint??'')&&model.package===`P${model.footprint}`&&
-      model.pins.length===Number(model.footprint.slice(4))&&model.pins.every(pin=>Math.abs(pin.y)===28.5);
-    const footprint=supportedDip?'dip':twoPinTypes.has(part.type)&&model.pins.length===2?'two-pin':null;
-    const body=rectangle(bodyShape(part,model),(x,y)=>{
+    const constraint=breadboardFootprint(part.type,model);
+    const footprint=constraint?.kind??null;
+    const body=rectangle(bodyShape(part,model,constraint),(x,y)=>{
       const p=rotatePoint(x,y,part.rotation);
       return {x:part.x+p.x,y:part.y+p.y};
     });
@@ -97,7 +90,7 @@ function buildPhysicalModel(project) {
       const ambiguous=Boolean(hole&&geometry.layouts.some(layout=>layout.id!==hole.board&&
         closestHole(geometry,point,seatingTolerance,layout.id)));
       if(hole)add(occupants,hole.id,{kind:'pin',endpoint});
-      return {endpoint,point,hole,ambiguous,number:pin.number,offset:{x:pin.x,y:pin.y}};
+      return {id:pin.id,endpoint,point,hole,ambiguous,number:pin.number,offset:{x:pin.x,y:pin.y}};
     });
     const firstHole=pins[0]?.hole;
     const board=firstHole&&boards.get(firstHole.board);
@@ -112,9 +105,9 @@ function buildPhysicalModel(project) {
     else if(!footprint)fit='unsupported-footprint';
     else if(seats.some(pin=>pin.hole.row.length===2))fit='rail-seating';
     else if(!fitsOn(board,body))fit='board-boundary';
-    else if(supportedDip&&!validDip(part,board.layout,pins))fit='dip-gap';
-    const orientations=fit!=='supported'?[]:supportedDip?[board.layout.rotation,(board.layout.rotation+180)%360]:quarterTurns;
-    parts.set(part.id,{part,board:fullySeated?board.layout.id:null,footprint,
+    else fit=footprintIssue(constraint,board.layout,part.rotation,pins.map(pin=>pin.hole),pins)??'supported';
+    const orientations=fit==='supported'?footprintOrientations(constraint,board.layout):[];
+    parts.set(part.id,{part,board:fullySeated?board.layout.id:null,footprint,constraint,
       package:model.package??model.footprint,body,pins,orientations,fit,movable:fit==='supported'&&!part.locked});
   }
   for(const wire of project.wires) {

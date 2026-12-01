@@ -55,3 +55,7 @@ V3.0 added the independent physical model and validator for proposed placements 
 ## V3.1 two-pin breadboard placement
 
 Arrange Components and Full Auto Clean can move supported, fully seated two-pin parts on their original breadboard. An incremental search screens hole occupancy and strip ownership, reconstructs internal jumpers for shortlisted placements, and verifies the final project against the original. Full Auto Clean also runs the V2.1 router. Wires Only, schematic cleanup, and PCB routing use their existing entry points. [V3.1 design](auto-clean-v31-design.md) · [Benchmark and editor screenshots](auto-clean-v31-benchmark.md)
+
+## V3.2 multi-pin placement
+
+The same search handles compatible TO-92 transistors, potentiometers, the generic four-pin tactile switch, and catalog DIP-8, DIP-14, and DIP-16 parts. It tests every named pin's rotated offset, checks footprint rules, and reconstructs all affected nets together. The tactile switch models two permanently paired terminals per side and a momentary contact between the sides. [V3.2 design](auto-clean-v32-design.md) · [Benchmark, profiles, and editor screenshots](auto-clean-v32-benchmark.md)

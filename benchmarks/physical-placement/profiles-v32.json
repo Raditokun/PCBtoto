@@ -1,0 +1,697 @@
+{
+  "v31": "8620eb3a1c33ac762963481a8b52e8c17a5582d0",
+  "samplingIntervalBytes": 8192,
+  "cases": [
+    {
+      "design": "rotated-multiple-boards",
+      "seed": 20261128,
+      "mode": "full",
+      "profiles": {
+        "v31": {
+          "status": "improved",
+          "moved": 1,
+          "search": {
+            "evaluations": 1448,
+            "shortlisted": 46,
+            "validated": 47,
+            "passes": 2,
+            "rejected": {
+              "occupied-hole": 116,
+              "movement-limit": 251,
+              "strip-ownership": 235,
+              "pin-spacing": 408,
+              "footprint": 78,
+              "blocked-hole": 21,
+              "regression-limit": 20,
+              "no-score-improvement": 12
+            },
+            "exhausted": false
+          },
+          "cpuStages": {
+            "other": 12,
+            "placement snapshot": 9,
+            "metrics": 41,
+            "candidate generation": 9,
+            "jumper reconstruction": 36,
+            "validation": 51,
+            "wire routing": 23
+          },
+          "topCpuLeaves": [
+            {
+              "name": "(anonymous)",
+              "value": 51
+            },
+            {
+              "name": "boardIndex",
+              "value": 29
+            },
+            {
+              "name": "buildNets",
+              "value": 13
+            },
+            {
+              "name": "geometry",
+              "value": 8
+            },
+            {
+              "name": "validateProject",
+              "value": 7
+            },
+            {
+              "name": "structuredClone",
+              "value": 6
+            },
+            {
+              "name": "boardPoint",
+              "value": 6
+            },
+            {
+              "name": "buildPhysicalModel",
+              "value": 5
+            },
+            {
+              "name": "root",
+              "value": 4
+            },
+            {
+              "name": "rotatePoint",
+              "value": 4
+            }
+          ],
+          "allocatedSampleBytes": 178579808,
+          "topSampledAllocations": [
+            {
+              "name": "(anonymous)",
+              "value": 49433208
+            },
+            {
+              "name": "set",
+              "value": 33678976
+            },
+            {
+              "name": "boardIndex",
+              "value": 20195136
+            },
+            {
+              "name": "next",
+              "value": 14790584
+            },
+            {
+              "name": "geometry",
+              "value": 12093120
+            },
+            {
+              "name": "buildNets",
+              "value": 10604200
+            },
+            {
+              "name": "add",
+              "value": 3974736
+            },
+            {
+              "name": "searchRoute",
+              "value": 3504304
+            },
+            {
+              "name": "flatMap",
+              "value": 2443608
+            },
+            {
+              "name": "map",
+              "value": 2130192
+            }
+          ]
+        },
+        "existing": {
+          "status": "improved",
+          "moved": 1,
+          "search": {
+            "evaluations": 1448,
+            "shortlisted": 46,
+            "pathAlternatives": 0,
+            "validated": 47,
+            "passes": 2,
+            "rejected": {
+              "occupied-hole": 116,
+              "movement-limit": 251,
+              "strip-ownership": 235,
+              "pin-spacing": 408,
+              "footprint": 78,
+              "blocked-hole": 21,
+              "regression-limit": 20,
+              "no-score-improvement": 12
+            },
+            "exhausted": false
+          },
+          "cpuStages": {
+            "other": 10,
+            "placement snapshot": 8,
+            "metrics": 45,
+            "candidate generation": 9,
+            "jumper reconstruction": 32,
+            "validation": 52,
+            "wire routing": 22
+          },
+          "topCpuLeaves": [
+            {
+              "name": "(anonymous)",
+              "value": 48
+            },
+            {
+              "name": "boardIndex",
+              "value": 21
+            },
+            {
+              "name": "buildNets",
+              "value": 13
+            },
+            {
+              "name": "add",
+              "value": 9
+            },
+            {
+              "name": "validateProject",
+              "value": 8
+            },
+            {
+              "name": "geometry",
+              "value": 7
+            },
+            {
+              "name": "searchRoute",
+              "value": 7
+            },
+            {
+              "name": "structuredClone",
+              "value": 6
+            },
+            {
+              "name": "visit",
+              "value": 6
+            },
+            {
+              "name": "buildPhysicalModel",
+              "value": 4
+            }
+          ],
+          "allocatedSampleBytes": 174436096,
+          "topSampledAllocations": [
+            {
+              "name": "(anonymous)",
+              "value": 47053664
+            },
+            {
+              "name": "set",
+              "value": 33488600
+            },
+            {
+              "name": "boardIndex",
+              "value": 20427568
+            },
+            {
+              "name": "next",
+              "value": 14205880
+            },
+            {
+              "name": "geometry",
+              "value": 11499152
+            },
+            {
+              "name": "buildNets",
+              "value": 10371496
+            },
+            {
+              "name": "add",
+              "value": 3654496
+            },
+            {
+              "name": "searchRoute",
+              "value": 3289768
+            },
+            {
+              "name": "flatMap",
+              "value": 2286120
+            },
+            {
+              "name": "rotatePoint",
+              "value": 2196432
+            }
+          ]
+        },
+        "largest-first": {
+          "status": "improved",
+          "moved": 1,
+          "search": {
+            "evaluations": 1448,
+            "shortlisted": 46,
+            "pathAlternatives": 0,
+            "validated": 47,
+            "passes": 2,
+            "rejected": {
+              "occupied-hole": 116,
+              "blocked-hole": 21,
+              "footprint": 78,
+              "strip-ownership": 235,
+              "pin-spacing": 408,
+              "no-score-improvement": 12,
+              "movement-limit": 251,
+              "regression-limit": 20
+            },
+            "exhausted": false
+          },
+          "cpuStages": {
+            "other": 8,
+            "placement snapshot": 7,
+            "metrics": 38,
+            "candidate generation": 6,
+            "jumper reconstruction": 37,
+            "validation": 55,
+            "wire routing": 27
+          },
+          "topCpuLeaves": [
+            {
+              "name": "(anonymous)",
+              "value": 48
+            },
+            {
+              "name": "boardIndex",
+              "value": 24
+            },
+            {
+              "name": "buildNets",
+              "value": 13
+            },
+            {
+              "name": "validateProject",
+              "value": 11
+            },
+            {
+              "name": "geometry",
+              "value": 8
+            },
+            {
+              "name": "root",
+              "value": 7
+            },
+            {
+              "name": "add",
+              "value": 6
+            },
+            {
+              "name": "buildPhysicalModel",
+              "value": 5
+            },
+            {
+              "name": "visit",
+              "value": 5
+            },
+            {
+              "name": "structuredClone",
+              "value": 4
+            }
+          ],
+          "allocatedSampleBytes": 174189592,
+          "topSampledAllocations": [
+            {
+              "name": "(anonymous)",
+              "value": 47823056
+            },
+            {
+              "name": "set",
+              "value": 33045816
+            },
+            {
+              "name": "boardIndex",
+              "value": 20139248
+            },
+            {
+              "name": "next",
+              "value": 14460288
+            },
+            {
+              "name": "geometry",
+              "value": 11657136
+            },
+            {
+              "name": "buildNets",
+              "value": 10592688
+            },
+            {
+              "name": "add",
+              "value": 3639736
+            },
+            {
+              "name": "searchRoute",
+              "value": 3365368
+            },
+            {
+              "name": "map",
+              "value": 2164872
+            },
+            {
+              "name": "flatMap",
+              "value": 2115664
+            }
+          ]
+        }
+      }
+    },
+    {
+      "design": "interconnected-ics",
+      "seed": 1931,
+      "mode": "full",
+      "profiles": {
+        "v31": {
+          "status": "improved",
+          "moved": 0,
+          "search": {
+            "evaluations": 0,
+            "shortlisted": 0,
+            "validated": 1,
+            "passes": 0,
+            "rejected": {},
+            "exhausted": false
+          },
+          "cpuStages": {
+            "other": 7,
+            "placement snapshot": 6,
+            "metrics": 3,
+            "wire routing": 36,
+            "validation": 4
+          },
+          "topCpuLeaves": [
+            {
+              "name": "(anonymous)",
+              "value": 8
+            },
+            {
+              "name": "searchRoute",
+              "value": 8
+            },
+            {
+              "name": "visit",
+              "value": 7
+            },
+            {
+              "name": "interaction",
+              "value": 6
+            },
+            {
+              "name": "boardIndex",
+              "value": 3
+            },
+            {
+              "name": "rotatePoint",
+              "value": 2
+            },
+            {
+              "name": "optimizeRoutes",
+              "value": 2
+            },
+            {
+              "name": "segment",
+              "value": 2
+            },
+            {
+              "name": "PerformanceNodeTiming",
+              "value": 1
+            },
+            {
+              "name": "autoCleanBreadboard",
+              "value": 1
+            }
+          ],
+          "allocatedSampleBytes": 30078912,
+          "topSampledAllocations": [
+            {
+              "name": "next",
+              "value": 6950904
+            },
+            {
+              "name": "searchRoute",
+              "value": 5765568
+            },
+            {
+              "name": "(anonymous)",
+              "value": 3111712
+            },
+            {
+              "name": "interaction",
+              "value": 2492856
+            },
+            {
+              "name": "segment",
+              "value": 1636096
+            },
+            {
+              "name": "values",
+              "value": 1568560
+            },
+            {
+              "name": "set",
+              "value": 1279288
+            },
+            {
+              "name": "boardIndex",
+              "value": 748192
+            },
+            {
+              "name": "push",
+              "value": 742520
+            },
+            {
+              "name": "interactionCost",
+              "value": 526472
+            }
+          ]
+        },
+        "existing": {
+          "status": "improved",
+          "moved": 2,
+          "search": {
+            "evaluations": 380,
+            "shortlisted": 4,
+            "pathAlternatives": 1,
+            "validated": 6,
+            "passes": 2,
+            "rejected": {
+              "dip-gap": 67,
+              "pin-spacing": 96,
+              "movement-limit": 170,
+              "occupied-hole": 12,
+              "no-score-improvement": 1
+            },
+            "exhausted": false
+          },
+          "cpuStages": {
+            "other": 9,
+            "placement snapshot": 7,
+            "metrics": 13,
+            "candidate generation": 7,
+            "jumper reconstruction": 2,
+            "validation": 6,
+            "wire routing": 39
+          },
+          "topCpuLeaves": [
+            {
+              "name": "(anonymous)",
+              "value": 17
+            },
+            {
+              "name": "searchRoute",
+              "value": 6
+            },
+            {
+              "name": "visit",
+              "value": 5
+            },
+            {
+              "name": "interaction",
+              "value": 5
+            },
+            {
+              "name": "boardIndex",
+              "value": 4
+            },
+            {
+              "name": "closestHole",
+              "value": 4
+            },
+            {
+              "name": "autoCleanBreadboard",
+              "value": 3
+            },
+            {
+              "name": "validateProject",
+              "value": 3
+            },
+            {
+              "name": "boardPoint",
+              "value": 2
+            },
+            {
+              "name": "nearPlacements",
+              "value": 2
+            }
+          ],
+          "allocatedSampleBytes": 51853056,
+          "topSampledAllocations": [
+            {
+              "name": "next",
+              "value": 9519456
+            },
+            {
+              "name": "(anonymous)",
+              "value": 7637544
+            },
+            {
+              "name": "searchRoute",
+              "value": 5156648
+            },
+            {
+              "name": "set",
+              "value": 4153904
+            },
+            {
+              "name": "boardIndex",
+              "value": 3015008
+            },
+            {
+              "name": "interaction",
+              "value": 2402728
+            },
+            {
+              "name": "values",
+              "value": 1773864
+            },
+            {
+              "name": "segment",
+              "value": 1694096
+            },
+            {
+              "name": "geometry",
+              "value": 1535376
+            },
+            {
+              "name": "closestHole",
+              "value": 1485520
+            }
+          ]
+        },
+        "largest-first": {
+          "status": "improved",
+          "moved": 2,
+          "search": {
+            "evaluations": 380,
+            "shortlisted": 5,
+            "pathAlternatives": 1,
+            "validated": 7,
+            "passes": 2,
+            "rejected": {
+              "dip-gap": 66,
+              "pin-spacing": 94,
+              "movement-limit": 171,
+              "occupied-hole": 14,
+              "regression-limit": 2
+            },
+            "exhausted": false
+          },
+          "cpuStages": {
+            "other": 7,
+            "placement snapshot": 10,
+            "metrics": 11,
+            "candidate generation": 7,
+            "jumper reconstruction": 5,
+            "validation": 10,
+            "wire routing": 42
+          },
+          "topCpuLeaves": [
+            {
+              "name": "(anonymous)",
+              "value": 17
+            },
+            {
+              "name": "searchRoute",
+              "value": 7
+            },
+            {
+              "name": "validateProject",
+              "value": 5
+            },
+            {
+              "name": "interaction",
+              "value": 5
+            },
+            {
+              "name": "optimizeRoutes",
+              "value": 4
+            },
+            {
+              "name": "visit",
+              "value": 4
+            },
+            {
+              "name": "root",
+              "value": 3
+            },
+            {
+              "name": "closestHole",
+              "value": 3
+            },
+            {
+              "name": "geometry",
+              "value": 3
+            },
+            {
+              "name": "boardIndex",
+              "value": 3
+            }
+          ],
+          "allocatedSampleBytes": 55738096,
+          "topSampledAllocations": [
+            {
+              "name": "next",
+              "value": 10297736
+            },
+            {
+              "name": "(anonymous)",
+              "value": 8647512
+            },
+            {
+              "name": "searchRoute",
+              "value": 5798272
+            },
+            {
+              "name": "set",
+              "value": 4348552
+            },
+            {
+              "name": "boardIndex",
+              "value": 2965384
+            },
+            {
+              "name": "interaction",
+              "value": 2509328
+            },
+            {
+              "name": "values",
+              "value": 1699776
+            },
+            {
+              "name": "geometry",
+              "value": 1690688
+            },
+            {
+              "name": "closestHole",
+              "value": 1600512
+            },
+            {
+              "name": "segment",
+              "value": 1479872
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

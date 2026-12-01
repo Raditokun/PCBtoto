@@ -29,6 +29,11 @@ export const catalog = {
   mosfet: part('N-MOSFET', 'Semiconductors', 'Q', [pin('g', -19, 24, 'Gate'), pin('d', 0, 24, 'Drain'), pin('s', 19, 24, 'Source')], { threshold: number('Gate threshold', 2.5, 'V', 0.1, 50), onResistance: number('On resistance', 0.1, 'Ω', 0.001, 1e6) }, 'approximate', '3-pin header'),
   switch: part('Slide switch', 'Inputs', 'S', [pin('p1', -19, 34, 'Pin 1'), pin('p2', 19, 34, 'Pin 2')], { closed: flag('Closed', true) }, 'electrical', '2-pin header'),
   button: part('Push button', 'Inputs', 'SW', [pin('p1', -19, 25, 'Pin 1'), pin('p2', 19, 25, 'Pin 2')], { closed: flag('Pressed', false) }, 'electrical', '2-pin header'),
+  tactile4: {...part('4-pin tactile switch', 'Inputs', 'SW', [
+    pin('p1',-19,-9.5,'Contact A1'),pin('p1b',-19,9.5,'Contact A2'),
+    pin('p2',19,-9.5,'Contact B1'),pin('p2b',19,9.5,'Contact B2')
+  ], {closed:flag('Pressed',false)}, 'electrical', 'Tactile 4-pin grid'),
+    primitive:'button',terminalLinks:[['p1','p1b'],['p2','p2b']]},
   sensor: part('Analog sensor', 'Inputs', 'U', supply, { voltage: number('Output voltage', 2.5, 'V', 0, 50) }, 'approximate'),
   keypad: part('Matrix keypad', 'Inputs', 'KP', ['r1','r2','r3','r4','c1','c2','c3','c4'].map((id, i) => pin(id, (i - 3.5) * 11, 29, id.toUpperCase())), {}, 'visual'),
   joystick: part('Joystick', 'Inputs', 'JS', [pin('vcc', -22, 28),pin('gnd', -11, 28),pin('x', 0, 28),pin('y', 11, 28),pin('sw', 22, 28)], {}, 'visual'),
@@ -101,6 +106,7 @@ const dip = (count,width = 7.62) => Array.from({length:count},(_,i)=>[i<count/2?
 export const footprints = {
   'Axial resistor': [[0, 0], [7.62, 0]], 'Radial capacitor': [[0, 0], [2.54, 0]], '2-pin LED': [[0, 0], [2.54, 0]],
   '2-pin header': [[0, 0], [2.54, 0]], '3-pin header': [[0, 0], [2.54, 0], [5.08, 0]],
+  'Tactile 4-pin grid': [[0,0],[0,2.54],[5.08,0],[5.08,2.54]],
   'DIP-8': [[0,0],[0,2.54],[0,5.08],[0,7.62],[7.62,7.62],[7.62,5.08],[7.62,2.54],[7.62,0]],
   'DIP-14':dip(14),'DIP-16':dip(16),'DIP-20':dip(20),'DIP-28':dip(28,15.24),'DIP-40':dip(40,15.24),
   'Socket DIP-8':dip(8),'Socket DIP-14':dip(14),'Socket DIP-16':dip(16),'Socket DIP-20':dip(20),'Socket DIP-28':dip(28,15.24),'Socket DIP-40':dip(40,15.24),

@@ -1,6 +1,7 @@
 import { autoClean, measureAutoClean } from './auto-clean.mjs';
 import { electricalRoles, readConventions } from './auto-clean-conventions.mjs';
 import { normalizeObjectives, readObjectives } from './auto-clean-objectives.mjs';
+import { footprintIssue } from './breadboard-footprints.mjs';
 import { inspectPhysicalPlacement, preparePhysicalPlacementValidator, validatePhysicalPlacement } from './physical-placement.mjs';
 import { closestHole, rotatePoint } from './prototyping.mjs';
 import { buildNets, pinPoint, validateProject } from './project.mjs';
@@ -10,7 +11,8 @@ const pitch=19;
 const coordinateLimit=10000;
 const defaults=Object.freeze({timeMs:4500,candidates:3600,shortlist:96,passes:2});
 const perPart=6;
-const eligible=seat=>seat.movable&&seat.footprint==='two-pin'&&seat.part.type!=='button';
+const eligible=(seat,scope)=>seat.movable&&seat.part.type!=='button'&&
+  (seat.footprint==='two-pin'||scope==='all'&&(seat.footprint==='multi-pin'||seat.footprint==='dip'&&seat.pins.length<=16));
 const byId=(a,b)=>a<b?-1:a>b?1:0;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const inside=(p,b)=>p.x>b.left+fit&&p.x<b.right-fit&&p.y>b.top+fit&&p.y<b.bottom-fit;
@@ -129,11 +131,17 @@ function nearPlacements(state,seat,home,context,control) {
     }
   }
   const links=context.links.get(part.id);
+  const pinIndices=new Map(pins.map((pin,i)=>[pin.endpoint,i]));
   const spots=new Map();
   const add=hole=>spots.set(hole.id,hole);
   for(const hole of strips.get(pins[0].hole.strip).holes)add(hole);
   nearbyHoles(grid,pins[0].hole,4*pitch,board,add);
-  const targets=links.map(({to})=>points.get(to)).filter(Boolean);
+  const targets=links.map(({from,to})=>{
+    const target=points.get(to);
+    if(!target||pins.length===2)return target;
+    const pin=pins[pinIndices.get(from)];
+    return {x:target.x-(pin.point.x-pins[0].point.x),y:target.y-(pin.point.y-pins[0].point.y)};
+  }).filter(Boolean);
   targets.sort((a,b)=>distance(a,part)-distance(b,part));
   const nearby=targets.slice(0,4);
   for(const target of nearby)nearbyHoles(grid,target,2*pitch,board,add);
@@ -147,9 +155,10 @@ function nearPlacements(state,seat,home,context,control) {
   const clearance=Math.min(14,context.rules.spacing/2);
   const previousArea=area(extent(fixedBounds,body));
   const obstructed=hole=>model.occupants.get(hole.id)?.some(item=>item.kind==='jumper'||!belongs(item.endpoint,part.id));
+  const claims=new Map(),uniqueHoles=new Set();
   for(const rotation of order) {
-    const first=rotatePoint(pins[0].offset.x,pins[0].offset.y,rotation);
-    const second=rotatePoint(pins[1].offset.x,pins[1].offset.y,rotation);
+    const offsets=pins.map(pin=>rotatePoint(pin.offset.x,pin.offset.y,rotation));
+    const [first]=offsets;
     for(const hole of holes) {
       control.check();
       if(control.search.evaluations>=control.limits.candidates) { control.search.exhausted=true;break; }
@@ -160,11 +169,26 @@ function nearPlacements(state,seat,home,context,control) {
       if(movement>context.maxMove||Math.abs(pose.x)>coordinateLimit||Math.abs(pose.y)>coordinateLimit) {
         control.reject('movement-limit');continue;
       }
-      const other=closestHole(grid,{x:pose.x+second.x,y:pose.y+second.y},fit,board);
-      if(!other||other.id===hole.id||other.row.length!==1) { control.reject('pin-spacing');continue; }
-      const seats=[hole,other];
+      const seats=[hole];
+      uniqueHoles.clear();
+      uniqueHoles.add(hole.id);
+      for(let index=1;index<offsets.length;index++) {
+        const offset=offsets[index];
+        const pad=closestHole(grid,{x:pose.x+offset.x,y:pose.y+offset.y},fit,board);
+        if(!pad||pad.row.length!==1||uniqueHoles.has(pad.id))break;
+        seats.push(pad);
+        uniqueHoles.add(pad.id);
+      }
+      if(seats.length!==pins.length) { control.reject('pin-spacing');continue; }
+      const issue=footprintIssue(seat.constraint,layout.layout,rotation,seats,pins);
+      if(issue) { control.reject(issue);continue; }
       if(seats.some(obstructed)) { control.reject('occupied-hole');continue; }
-      if(hole.strip===other.strip&&nets[0]!==nets[1]||seats.some((pad,i)=>!stripAvailable(strips.get(pad.strip),part.id,nets[i]))) {
+      claims.clear();
+      if(seats.some((pad,i)=>{
+        if(claims.has(pad.strip)&&claims.get(pad.strip)!==nets[i]||!stripAvailable(strips.get(pad.strip),part.id,nets[i]))return true;
+        claims.set(pad.strip,nets[i]);
+        return false;
+      })) {
         control.reject('strip-ownership');continue;
       }
       const envelope=poseBody(seat,pose);
@@ -175,7 +199,7 @@ function nearPlacements(state,seat,home,context,control) {
       let span=0;
       const weights=context.objectives.weights;
       for(const {from,to,kind} of links) {
-        const i=from===pins[0].endpoint?0:1;
+        const i=pinIndices.get(from);
         const target=points.get(to);
         if(target)span+=(distance(seats[i],target)-distance(pins[i].point,target))*(kind==='group'?.5:kind==='strip'?.65:1);
       }
@@ -221,7 +245,8 @@ function reconstruct(state,seat,candidate,control) {
   const scopes=new Set([...pins.map(pin=>pin.hole.strip),...seats.map(hole=>hole.strip)]);
   const parts=project.parts.map(item=>item.id===part.id?{...item,...pose}:item);
   const touches=endpoint=>belongs(endpoint,part.id)||scopes.has(model.holes.get(endpoint)?.strip);
-  const editable=project.wires.filter(wire=>!model.fixedJumpers.has(wire.id)&&(touches(wire.a)||touches(wire.b))).slice(0,32);
+  const editable=project.wires.filter(wire=>!model.fixedJumpers.has(wire.id)&&(touches(wire.a)||touches(wire.b)))
+    .slice(0,Math.max(32,pins.length*3));
   const removed=new Set(editable.map(wire=>wire.id));
   const retained=project.wires.filter(wire=>!removed.has(wire.id));
   if(!removed.size&&pins.every((pin,i)=>pin.hole.strip===seats[i].strip))return {...project,parts};
@@ -232,12 +257,16 @@ function reconstruct(state,seat,candidate,control) {
     item.kind==='pin'?!belongs(item.endpoint,part.id):!removed.has(item.wire)))occupied.add(id);
   const free=hole=>!occupied.has(hole.id)&&!bodies.some(body=>inside(hole,body));
   const replacements=new Map();
+  const keptStrips=new Set(seats.map(hole=>hole.strip)),ambiguous=new Set();
   for(const [i,pin] of pins.entries()) {
     const previous=strips.get(pin.hole.strip);
-    if(previous.id===seats[i].strip||previous.anchors||previous.occupants.some(item=>
+    if(keptStrips.has(previous.id)||previous.anchors||previous.occupants.some(item=>
       item.kind==='pin'?!belongs(item.endpoint,part.id):!removed.has(item.wire)))continue;
-    replacements.set(previous.id,strips.get(seats[i].strip));
+    const target=strips.get(seats[i].strip);
+    if(replacements.has(previous.id)&&replacements.get(previous.id)!==target)ambiguous.add(previous.id);
+    replacements.set(previous.id,target);
   }
+  for(const id of ambiguous)replacements.delete(id);
 
   const draft={...project,parts,wires:retained};
   const connected=provisionallyConnected(buildNets(draft),model.topology,model.anchors);
@@ -273,6 +302,7 @@ function reconstruct(state,seat,candidate,control) {
   }
   draft.wires=project.wires.flatMap(wire=>!removed.has(wire.id)?[wire]:changes.has(wire.id)?[changes.get(wire.id)]:[]);
   const affected=new Set(pins.map(pin=>model.topology.pinNet.get(pin.endpoint)));
+  for(const wire of editable)affected.add(model.topology.pinNet.get(wire.a));
   const local=[...scopes].flatMap(strip=>strips.get(strip).holes);
   const known=new Set(project.wires.map(wire=>wire.id));
   let sequence=1,bridges=0;
@@ -280,15 +310,22 @@ function reconstruct(state,seat,candidate,control) {
     const anchors=net.members.filter(endpoint=>model.anchors.has(endpoint));
     while(new Set(anchors.map(connected.group)).size>1) {
       control.check(true);
-      if(bridges>=4||draft.wires.length>=2000)return;
+      if(bridges>=Math.max(4,pins.length)||draft.wires.length>=2000)return;
       const groups=new Set(anchors.map(connected.group));
-      const holes=local.filter(hole=>free(hole)&&groups.has(connected.group(hole.id)));
+      const choices=[];
+      for(const hole of local) {
+        const group=connected.group(hole.id);
+        if(groups.has(group)&&free(hole))choices.push({hole,group});
+      }
       let pair,min=Infinity;
-      for(const [i,a] of holes.entries())for(let j=0;j<i;j++) {
-        const b=holes[j];
-        if(connected.group(a.id)===connected.group(b.id))continue;
-        const value=distance(a,b);
-        if(value<min) { pair=[a,b];min=value; }
+      for(const [i,a] of choices.entries()) {
+        control.check();
+        for(let j=0;j<i;j++) {
+          const b=choices[j];
+          if(a.group===b.group)continue;
+          const value=distance(a.hole,b.hole);
+          if(value<min) { pair=[a.hole,b.hole];min=value; }
+        }
       }
       if(!pair)return;
       const [a,b]=pair.map(hole=>hole.id);
@@ -316,7 +353,7 @@ function layoutMetrics(project,physical,initial,context,spacing) {
     for(const {endpoint,offset} of seat.pins) {
       positions.set(endpoint,pinPoint(part,offset));
     }
-    if(eligible(seat)&&context.rules.orientation&&(part.rotation-initial.model.boards.get(seat.board).layout.rotation)%180!==0)orientation++;
+    if(context.links.has(id)&&context.rules.orientation&&(part.rotation-initial.model.boards.get(seat.board).layout.rotation)%180!==0)orientation++;
   }
   for(const links of context.links.values())for(const {from,to,kind} of links)if(kind==='group') {
     const a=positions.get(from),b=positions.get(to);
@@ -360,17 +397,28 @@ function standardize(project) {
   })};
 }
 
+function trimMovedWirePaths(project,id) {
+  let changed=false;
+  const wires=project.wires.map(wire=>{
+    if(wire.kind==='solder'||!wire.points.length||(!belongs(wire.a,id)&&!belongs(wire.b,id)))return wire;
+    changed=true;
+    return {...wire,points:[]};
+  });
+  return changed?{...project,wires}:null;
+}
+
 export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weights={},thresholds={},conventions,
-  standardColors=false,limits={},signal,shouldCancel}={}) {
+  standardColors=false,placementScope='all',placementOrder='existing',limits={},signal,shouldCancel}={}) {
   const started=performance.now();
   if(mode!=='arrange'&&mode!=='full')throw new Error('Physical placement requires Arrange Components or Full Auto Clean.');
+  if(!['all','two-pin'].includes(placementScope)||!['existing','largest-first'].includes(placementOrder))throw new Error('Invalid physical placement configuration.');
   const budget={...defaults,...limits};
   for(const key of Object.keys(defaults)) {
     if(!Number.isInteger(budget[key])||budget[key]<1||budget[key]>defaults[key])throw new Error('Invalid physical Auto Clean limit: '+key);
   }
   const project=validateProject(input);
   const rules=readConventions(conventions),objectives=readObjectives(preset,weights,thresholds);
-  const search={evaluations:0,shortlisted:0,validated:0,passes:0,rejected:{},exhausted:false};
+  const search={evaluations:0,shortlisted:0,pathAlternatives:0,validated:0,passes:0,rejected:{},exhausted:false};
   const control={search,limits:budget,reject(code) { search.rejected[code]=(search.rejected[code]??0)+1; }};
   let ticks=0;
   const cancelled=()=>signal?.aborted||shouldCancel?.();
@@ -403,7 +451,8 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
     control.check(true);
     initial=snapshot(project);
     if(![...initial.model.boards.values()].some(board=>board.supported))throw new Error('Use Wires Only on perfboard and stripboard.');
-    movable=[...initial.model.parts.values()].filter(eligible).sort((a,b)=>byId(a.part.id,b.part.id));
+    movable=[...initial.model.parts.values()].filter(seat=>eligible(seat,placementScope)).sort((a,b)=>
+      (placementOrder==='largest-first'?area(b.body)-area(a.body):0)||byId(a.part.id,b.part.id));
     const context={rules,objectives,maxMove:rules.maxDisplacement??152,links:neighbors(initial,movable,rules)};
     const clearance=Math.min(14,rules.spacing/2),bodies=[...initial.model.parts.values()].map(seat=>seat.body);
     const spacing=bodies.reduce((sum,body,i)=>sum+gapPenalty(body,bodies.slice(0,i),clearance),0);
@@ -457,7 +506,16 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
           const draft=reconstruct(state,seat,candidate,control);
           if(!draft) { control.reject('jumper-reconstruction');continue; }
           const penalty=best.metrics.spacing-gapPenalty(seat.body,others,clearance)+gapPenalty(candidate.envelope,others,clearance);
-          if(evaluate(draft,penalty)) {
+          let accepted=evaluate(draft,penalty);
+          if(!accepted&&seat.pins.length>2) {
+            // A moved pin can make authored bends into a detour. Score this alternative without changing any endpoints.
+            const trimmed=trimMovedWirePaths(draft,home.id);
+            if(trimmed) {
+              search.pathAlternatives++;
+              accepted=evaluate(trimmed,penalty);
+            }
+          }
+          if(accepted) {
             state=snapshot(best.project);
             changed=true;
             break;
@@ -483,7 +541,7 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
     }
     control.check(true);
     if(best.project!==project)return finishImprovement();
-    return result(search.exhausted?'limited':'unchanged',!movable.length?'No eligible fully seated two-pin components could be moved.':
+    return result(search.exhausted?'limited':'unchanged',!movable.length?'No eligible fully seated components could be moved.':
       search.exhausted?'The search limit was reached before finding a verified improvement.':'No physically and electrically valid improvement was found.');
   } catch(error) {
     if(!(error instanceof SearchStopped)) {

@@ -563,7 +563,12 @@ export function buildNets(project) {
     const hole = closestHole(boardGeometry,pinPoint(component, pin), 3.25);
     if (hole) { join(endpoint, hole.id); touching.set(endpoint, hole.id); }
   }
-  for(const part of project.parts) if(definition(project,part.type).analog?.kind==='display') join(`${part.id}.com1`,`${part.id}.com2`);
+  for(const part of project.parts) {
+    const model=definition(project,part.type);
+    if(model.analog?.kind==='display')join(`${part.id}.com1`,`${part.id}.com2`);
+    const links=Object.hasOwn(catalog,part.type)?model.terminalLinks:undefined;
+    if(links)for(const [first,...others] of links)for(const pin of others)join(`${part.id}.${first}`,`${part.id}.${pin}`);
+  }
   for (const wire of project.wires) join(wire.a, wire.b);
   const named = new Map();
   for (const label of project.labels ?? []) {
