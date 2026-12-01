@@ -1,4 +1,5 @@
 import { catalog, defaultProps, ledColors, wireColors } from '../core/catalog.mjs';
+import { schematicLinks } from '../core/layout.mjs';
 import { board, buildNets, definition, endpointPoint, holes } from '../core/project.mjs';
 import { boardIndex } from '../core/prototyping.mjs';
 import { pcbGeometry, tracePoints, unrouted } from '../core/pcb.mjs';
@@ -179,7 +180,9 @@ function physicalWire(project, wire, state) {
   const a = endpointPoint(project,wire.a,state.positions);
   const b = endpointPoint(project,wire.b,state.positions);
   if (!a || !b) return '';
-  const d = rounded([a,...wire.points,b]);
+  const points=[a,...wire.points,b];
+  const orthogonal=points.slice(1).every((point,i)=>Math.abs(point.x-points[i].x)<.00001||Math.abs(point.y-points[i].y)<.00001);
+  const d = rounded(points,orthogonal?0:11);
   const paint = state.connectedPins?.has(wire.a) ? '#d8ff8b' : wire.kind==='solder'?'#dbb071':wireColors[wire.color];
   const joined = [a,b].map(end => c(end.x,end.y,4.2,`fill="${paint}" stroke="#252833" stroke-width="1.2" pointer-events="none"`)).join('');
   return `<g class="wire-group${state.selection?.kind === 'wire' && state.selection.id === wire.id ? ' selected' : ''}">${p(d,'fill="none" stroke="#171a22" stroke-opacity=".65" stroke-width="6.5" stroke-linecap="round" pointer-events="none"')}${p(d,`fill="none" stroke="${paint}" stroke-width="4.3" stroke-linecap="round" pointer-events="none"`)}${p(d,'class="wire-shine" fill="none" stroke="#fff" stroke-width="1.1" opacity=".28" pointer-events="none"')}${joined}<path d="${d}" class="wire-hit" data-wire="${wire.id}" tabindex="0" role="button" aria-label="Wire ${wire.a} to ${wire.b}"><title>${wire.a} → ${wire.b}</title></path></g>`;
@@ -204,29 +207,14 @@ function schematicSymbol(part, model) {
 }
 
 function schematicDrawing(project, state) {
-  const { nets, pinNet } = state.topology??buildNets(project);
-  const parts = project.parts.map(part => ({ ...part, ...state.positions?.[part.id] }));
-  const endpoints = new Map(parts.flatMap(part => definition(project,part.type).pins.map(pin => [`${part.id}.${pin.id}`,endpointPoint(project,`${part.id}.${pin.id}`,state.positions)])));
+  const positions=state.positions??project.schematic;
+  const parts = project.parts.map(part => ({ ...part, ...positions?.[part.id] }));
   const rendered = [];
-  const netLinks = new Map();
-  for (const wire of project.wires) {
-    const net = pinNet.get(wire.a).id;
-    if (!netLinks.has(net)) netLinks.set(net,[]);
-    netLinks.get(net).push(wire);
-  }
-  for (const net of nets) {
-    if (net.pins.length < 2) continue;
-    const wires = netLinks.get(net.id) ?? [];
-    const pins = [...net.pins].sort((a,b)=>endpoints.get(a).x-endpoints.get(b).x||endpoints.get(a).y-endpoints.get(b).y);
-    for (let index=1;index<pins.length;index++) {
-      const a=pins[index-1],b=pins[index],first=endpoints.get(a),last=endpoints.get(b);
-      const explicit = wires.find(wire => (wire.a === a && wire.b === b) || (wire.a === b && wire.b === a));
-      const wire = explicit ?? (wires.length === 1 ? wires[0] : undefined);
-      const color = state.highlight===net.id?'#d8ff8b':wire ? wireColors[wire.color] : net.index === 0 ? '#73a5ed' : '#9bbc77';
-      const mid = (first.x+last.x)/2;
-      const path = `M${first.x} ${first.y}H${mid}V${last.y}H${last.x}`;
-      rendered.push(`<g class="wire-group${wire && state.selection?.id === wire.id ? ' selected' : ''}">${p(path,`fill="none" stroke="${color}" stroke-width="1.8"`)}${c(first.x,first.y,2.9,`fill="${color}"`)}${c(last.x,last.y,2.9,`fill="${color}"`)}${wire ? p(path,`class="wire-hit" data-wire="${wire.id}" tabindex="0" aria-label="Wire ${a} to ${b}"`) : ''}</g>`);
-    }
+  for(const link of schematicLinks(project,positions,state.topology)) {
+    const {a,b,from,to,wire,net,points}=link;
+    const color=state.highlight===net.id?'#d8ff8b':wireColors[link.color]??(net.index===0?'#73a5ed':'#9bbc77');
+    const path=rounded([from,...points,to],0);
+    rendered.push(`<g class="wire-group${wire && state.selection?.id === wire.id ? ' selected' : ''}">${p(path,`fill="none" stroke="${color}" stroke-width="1.8"`)}${c(from.x,from.y,2.9,`fill="${color}"`)}${c(to.x,to.y,2.9,`fill="${color}"`)}${wire ? p(path,`class="wire-hit" data-wire="${wire.id}" tabindex="0" aria-label="Wire ${a} to ${b}"`) : ''}</g>`);
   }
   for (const part of parts) {
     const model = definition(project,part.type);

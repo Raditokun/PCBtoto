@@ -73,7 +73,7 @@ export function projectDiff(base, next) {
     const after = new Map(b.map(item => [item.id, item]));
     return { added: b.filter(item => !prior.has(item.id)), removed: a.filter(item => !after.has(item.id)), changed: b.filter(item => prior.has(item.id) && JSON.stringify(prior.get(item.id)) !== JSON.stringify(item)) };
   }
-  return { parts: diff(base.parts, next.parts), wires: diff(base.wires, next.wires), settings: ['name','board','boards','junctions','labels','groups','probes','ports','simulation','assertions','stimuli','schematic','pcb','files','custom'].filter(key => JSON.stringify(base[key]) !== JSON.stringify(next[key])) };
+  return { parts: diff(base.parts, next.parts), wires: diff(base.wires, next.wires), settings: ['name','board','boards','junctions','labels','groups','probes','ports','simulation','assertions','stimuli','schematic','schematicRoutes','pcb','files','custom'].filter(key => JSON.stringify(base[key]) !== JSON.stringify(next[key])) };
 }
 
 const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {

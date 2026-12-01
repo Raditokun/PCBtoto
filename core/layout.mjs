@@ -1,4 +1,38 @@
-import { buildNets, definition, endpointPoint } from './project.mjs';
+import { buildNets, definition, endpointPoint, pinPoint } from './project.mjs';
+
+const samePoint=(a,b)=>Math.abs(a.x-b.x)<.00001&&Math.abs(a.y-b.y)<.00001;
+const linkId=(a,b)=>a<b?`${a}|${b}`:`${b}|${a}`;
+
+export function schematicLinks(project,positions=project.schematic,topology=buildNets(project)) {
+  const byNet=new Map(), explicit=new Map(), endpoints=new Map();
+  for(const part of project.parts) {
+    const position=Object.hasOwn(positions,part.id)?{...part,...positions[part.id]}:part;
+    for(const pin of definition(project,part.type).pins)endpoints.set(`${part.id}.${pin.id}`,pinPoint(position,pin));
+  }
+  for(const wire of project.wires) {
+    const net=topology.pinNet.get(wire.a);
+    if(!byNet.has(net))byNet.set(net,[]);
+    byNet.get(net).push(wire);
+    const id=linkId(wire.a,wire.b);
+    if(!explicit.has(id))explicit.set(id,wire);
+  }
+  const links=[];
+  for(const net of topology.nets) {
+    const wires=byNet.get(net)??[];
+    const pins=net.pins.slice().sort((a,b)=>endpoints.get(a).x-endpoints.get(b).x||endpoints.get(a).y-endpoints.get(b).y);
+    for(let i=1;i<pins.length;i++) {
+      const id=linkId(pins[i-1],pins[i]);
+      const [a,b]=id.split('|');
+      const from=endpoints.get(a),to=endpoints.get(b);
+      const wire=explicit.get(id)??(wires.length===1?wires[0]:undefined);
+      const mid=(from.x+to.x)/2;
+      const saved=project.schematicRoutes?.[id];
+      const points=saved&&samePoint(from,saved.from)&&samePoint(to,saved.to)?saved.points:[{x:mid,y:from.y},{x:mid,y:to.y}];
+      links.push({id,a,b,from,to,points,wire,net,color:saved?.color??wire?.color});
+    }
+  }
+  return links;
+}
 
 const grid = n=>Math.round(n/5)*5;
 

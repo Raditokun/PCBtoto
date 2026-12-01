@@ -21,7 +21,7 @@ function emptyPCB() {
 }
 
 export function emptyProject(name = 'Untitled Circuit') {
-  return { version: 1, name, board: true, boards: [], parts: [], wires: [], junctions: [], labels: [], groups: {}, probes: [], ports: [], assertions: [], stimuli: [], custom: {}, files: {}, schematic: {}, simulation: { duration: 2, step: 0.01 }, pcb: emptyPCB() };
+  return { version: 1, name, board: true, boards: [], parts: [], wires: [], junctions: [], labels: [], groups: {}, probes: [], ports: [], assertions: [], stimuli: [], custom: {}, files: {}, schematic: {}, schematicRoutes: {}, simulation: { duration: 2, step: 0.01 }, pcb: emptyPCB() };
 }
 
 export function addPart(project, type, x, y, properties = {}) {
@@ -87,6 +87,7 @@ export function removeEndpoints(project, predicate) {
   project.probes = project.probes.filter(probe => !predicate(probe.a) && !predicate(probe.b));
   project.ports = project.ports.filter(port => !predicate(port.pin));
   project.labels = project.labels.filter(label => !predicate(label.pin));
+  for(const id of Object.keys(project.schematicRoutes??{}))if(id.split('|').some(predicate))delete project.schematicRoutes[id];
   project.assertions = project.assertions.filter(check => {
     if(check.kind==='pin'||check.kind==='component')return !predicate(check.target);
     if(check.kind==='probe')return project.probes.some(probe=>probe.name===check.target);
@@ -178,7 +179,7 @@ export function validateProject(input) {
   if (typeof project.board !== 'boolean') issue('Board must be true or false');
   validateCustom(project.custom);
   if(plain(project.pcb))project.pcb={...emptyPCB(),...project.pcb,rules:{...defaultPcbRules,...project.pcb.rules}};
-  const { parts, wires, probes, ports, boards, junctions, labels, groups, assertions, stimuli, files, schematic, simulation, pcb } = project;
+  const { parts, wires, probes, ports, boards, junctions, labels, groups, assertions, stimuli, files, schematic, schematicRoutes, simulation, pcb } = project;
   if (!Array.isArray(parts) || parts.length > 350 || !Array.isArray(wires) || wires.length > 2000 || !Array.isArray(probes) || probes.length > 100 || !Array.isArray(ports) || ports.length > 100) issue('Invalid component, wire, probe or port list');
   if (!Array.isArray(boards) || boards.length > 16 || !Array.isArray(junctions) || junctions.length > 500 || !Array.isArray(labels) || labels.length > 1000 || !plain(groups) || !Array.isArray(assertions) || assertions.length > 100 || !Array.isArray(stimuli) || stimuli.length > 1000) issue('Invalid prototyping, label or test list');
   const boardIds = new Set();
@@ -208,6 +209,8 @@ export function validateProject(input) {
     if (!model || !safeKey(part.id) || ids.has(part.id)) issue(`Invalid or duplicate component ${part?.id ?? ''}`);
     if (!finite(part.x, -10000, 10000) || !finite(part.y, -10000, 10000) || ![0, 90, 180, 270].includes(part.rotation ?? 0)) issue(`Invalid position or rotation for ${part.id}`);
     if (part.note !== undefined && !string(part.note, 180)) issue(`Invalid annotation for ${part.id}`);
+    if(part.locked!==undefined&&typeof part.locked!=='boolean')issue(`Invalid layout lock for ${part.id}`);
+    if(part.locked===false)delete part.locked;
     part.rotation ??= 0;
     part.props ??= {};
     if (!plain(part.props)) issue(`Invalid properties for ${part.id}`);
@@ -272,6 +275,14 @@ export function validateProject(input) {
   }
   if (!plain(schematic)) issue('Invalid schematic placement');
   for (const [id, point] of Object.entries(schematic)) if (!ids.has(id) || !plain(point) || !finite(point.x, -10000, 10000) || !finite(point.y, -10000, 10000) || ![0, 90, 180, 270].includes(point.rotation ?? 0)) issue(`Invalid schematic placement for ${id}`);
+  if(!plain(schematicRoutes)||Object.keys(schematicRoutes).length>2000)issue('Invalid schematic routes');
+  const routePoint=(point,bound=10000)=>plain(point)&&finite(point.x,-bound,bound)&&finite(point.y,-bound,bound);
+  for(const [id,route] of Object.entries(schematicRoutes)) {
+    const [a,b,...extra]=id.split('|');
+    if(extra.length||!(a<b)||!partEndpoints.has(a)||!partEndpoints.has(b)||!plain(route)||!routePoint(route.from,10200)||!routePoint(route.to,10200)||
+      !Array.isArray(route.points)||route.points.length>80||route.points.some(point=>!routePoint(point,10200))||
+      (route.color!==undefined&&!Object.hasOwn(wireColors,route.color)))issue('Invalid schematic route');
+  }
   if (!plain(pcb) || !finite(pcb.width, 10, 500) || !finite(pcb.height, 10, 500) || !plain(pcb.placement) || !Array.isArray(pcb.traces) || !Array.isArray(pcb.holes) || pcb.traces.length > 3000 || pcb.holes.length > 100) issue('Invalid PCB settings');
   const {rules}=pcb;
   if(!plain(rules)||!finite(rules.clearance,.05,5)||!finite(rules.edge,.05,5)||!finite(rules.padDiameter,.5,12)||!finite(rules.drill,.2,rules.padDiameter-.15)||!finite(rules.traceWidth,.1,5)||!finite(rules.viaDiameter,.4,12)||!finite(rules.viaDrill,.15,rules.viaDiameter-.1))issue('Invalid PCB clearance, trace, pad or drill settings');
@@ -426,8 +437,8 @@ export function parseCDL(source) {
         }
         else if (command === 'part' && c === 'at' && args.length >= 5 && safeKey(a)) {
           if (project.parts.length >= 350) issue('Circuit exceeds the component limit');
-          const { rotate = 0, note, ...props } = options(rest, line);
-          project.parts.push({ id: `${prefix}${a}`, type: b, x: Number(d) + offset.x, y: Number(e) + offset.y, rotation: rotate, props, ...(note===undefined?{}:{note}) });
+          const { rotate = 0, note, locked, ...props } = options(rest, line);
+          project.parts.push({ id: `${prefix}${a}`, type: b, x: Number(d) + offset.x, y: Number(e) + offset.y, rotation: rotate, props, ...(note===undefined?{}:{note}),...(locked===undefined?{}:{locked}) });
         } else if (command === 'wire' && a && b) {
           if (project.wires.length >= 2000) issue('Circuit exceeds the wire limit');
           const { id, color = 'green', via: route, kind, ...unknown } = options(args.slice(2), line);
@@ -445,7 +456,7 @@ export function parseCDL(source) {
         } else if (command === 'meta' && !prefix) {
           const data = JSON.parse(tokens[0]);
           if (!plain(data)) issue('Metadata must be an object');
-          for (const key of ['custom','files','schematic','pcb']) if (Object.hasOwn(data, key)) project[key] = data[key];
+          for (const key of ['custom','files','schematic','schematicRoutes','pcb']) if (Object.hasOwn(data, key)) project[key] = data[key];
         } else issue(`Invalid ${command ?? 'instruction'}`);
       } catch (error) {
         if (error.message.startsWith('Line ')) throw error;
@@ -466,7 +477,7 @@ export function toCDL(project, { metadata = true } = {}) {
     const fields = definition(project, part.type).props;
     const entries = Object.entries(part.props).filter(([key, value]) => value !== fields[key].value || key === 'resistance' || key === 'voltage' || (part.type === 'led' && key === 'color'));
     const props = entries.map(([key, value]) => ` ${key}=${valueToken(value)}`).join('');
-    lines.push(`part ${part.id} ${part.type} at ${part.x} ${part.y}${part.rotation ? ` rotate=${part.rotation}` : ''}${part.note ? ` note=${JSON.stringify(part.note)}` : ''}${props}`);
+    lines.push(`part ${part.id} ${part.type} at ${part.x} ${part.y}${part.rotation ? ` rotate=${part.rotation}` : ''}${part.note ? ` note=${JSON.stringify(part.note)}` : ''}${part.locked?' locked=true':''}${props}`);
   }
   for (const [name,members] of Object.entries(project.groups)) lines.push(`group ${name} ${members.join(' ')}`);
   if (project.wires.length) lines.push('', '# Connections');
@@ -483,7 +494,7 @@ export function toCDL(project, { metadata = true } = {}) {
   }
   if (metadata) {
     const data = {};
-    for (const key of ['custom','files','schematic']) if (Object.keys(project[key]).length) data[key] = project[key];
+    for (const key of ['custom','files','schematic','schematicRoutes']) if (Object.keys(project[key]??{}).length) data[key] = project[key];
     if (JSON.stringify(project.pcb) !== JSON.stringify(emptyProject().pcb)) data.pcb = project.pcb;
     if (Object.keys(data).length) lines.push(`meta ${JSON.stringify(data)}`);
   }

@@ -1,12 +1,13 @@
 import { catalog, categories, wireColors } from '../core/catalog.mjs';
-import { addPart, buildNets, copy, definition, emptyProject, endpointPoint, engineeringValue, movePrototypingBoard, newWire, parseCDL, readProject, removeEndpoints, removePart, snapComponent, toCDL, validateProject } from '../core/project.mjs';
+import { addPart, buildNets, copy, definition, emptyProject, endpointPoint, engineeringValue, movePrototypingBoard, newWire, removeEndpoints, removePart, snapComponent, toCDL, validateProject } from '../core/project.mjs';
 import { addPrototypingBoard, boardIndex, boardPoint, boardTypes } from '../core/prototyping.mjs';
 import { connectedPlacement, routeCircuitWire } from '../core/layout.mjs';
 import { importSpiceModel } from '../core/spice-model.mjs';
 import { fromTemplate, templates } from '../core/templates.mjs';
 import { electricalChecks, simulate, truthTable } from '../core/simulate.mjs';
 import { addTrace, autoRoute, drc, gerbers, pcbGeometry, routeVia } from '../core/pcb.mjs';
-import { fromKiCad, toKiCad } from '../core/kicad.mjs';
+import { toKiCad } from '../core/kicad.mjs';
+import { readProjectFile } from '../core/project-file.mjs';
 import { bom, projectDiff, resultsCSV, spice, zipFiles } from '../core/exports.mjs';
 import { availableSignals, chart } from './chart.mjs';
 import { draw, esc, pcbViewport, wirePreviewPath } from './drawing.mjs';
@@ -68,6 +69,8 @@ let topology = buildNets(state.project);
 let validation = electricalChecks(state.project, topology);
 const history = { undo:[], redo:[] };
 let codeTimer;
+let cleanupTask;
+let cleanupPreview;
 let pendingDraft;
 let pendingImport;
 let firmwareTimer;
@@ -101,7 +104,7 @@ const partSelected = () => state.selection?.kind === 'part' && state.project.par
 const currentFrame = () => state.simulation?.frames[state.cursor] ?? state.simulation?.frames[0];
 const snapshot = () => ({ project:state.project, source:state.source });
 
-function setProject(next, { source, preserveDraft = false, undoable = true, continuePlayback = false } = {}) {
+function setProject(next, { source, preserveDraft = false, undoable = true, continuePlayback = false, resimulate = true } = {}) {
   const normalized = validateProject(next);
   pendingDraft?.abort();
   const code = source ?? toCDL(normalized);
@@ -124,7 +127,7 @@ function setProject(next, { source, preserveDraft = false, undoable = true, cont
   topology = buildNets(normalized);
   validation = electricalChecks(normalized,topology);
   persist();
-  if (changed) requestSimulation(continuePlayback);
+  if (changed&&resimulate) requestSimulation(continuePlayback);
   if (libraryChanged) libraryPanel(state.project,state.category,state.search);
   render();
 }
@@ -188,9 +191,9 @@ const editor = makeEditor(text => {
   return ['circuit','board','breadboard','part','wire','junction','net','group','probe','port','sim','stimulus','assert','module','use','param','end'];
 });
 
-async function readSourceInWorker({source,kicadName,cdlOnly},signal) {
+async function readSourceInWorker({source,filename,cdlOnly},signal) {
   signal.throwIfAborted();
-  if (typeof Worker !== 'function') return cdlOnly?parseCDL(source):kicadName===undefined?readProject(source):fromKiCad(source,kicadName);
+  if (typeof Worker !== 'function') return readProjectFile(source,{filename,cdlOnly});
   return new Promise((resolve,reject)=>{
     const parser = new Worker('/web/project-worker.mjs',{type:'module'});
     function finish(error,project) {
@@ -203,9 +206,9 @@ async function readSourceInWorker({source,kicadName,cdlOnly},signal) {
     const abort = () => finish(signal.reason);
     const timer = setTimeout(()=>finish(new Error('Project parsing timed out')),5000);
     signal.addEventListener('abort',abort,{once:true});
-    parser.onmessage = ({data}) => finish(data.error?new Error(data.error):null,data.project);
+    parser.onmessage = ({data}) => finish(data.error?new Error(data.error):null,data);
     parser.onerror = () => finish(new Error('Unable to run the project parser'));
-    parser.postMessage({source,kicadName,cdlOnly});
+    parser.postMessage({source,filename,cdlOnly});
   });
 }
 
@@ -217,7 +220,7 @@ async function applyCode(explicit) {
   pendingDraft = controller;
   const source = state.draft;
   try {
-    const project = await readSourceInWorker({source,cdlOnly:true},controller.signal);
+    const {project} = await readSourceInWorker({source,cdlOnly:true},controller.signal);
     if (controller.signal.aborted) return;
     pendingDraft = null;
     setProject(project,{source});
@@ -496,6 +499,7 @@ function renderCanvasControls() {
   byId('canvas-tools').innerHTML = `${toolButton('select','cursor','Select','V')}${toolButton('wire','wire',pcb?'Route trace':'Wire','W')}${toolButton('pan','hand','Pan','H')}${cut}<span class="tool-rule"></span>${action('rotate','','rotate','','','title="Rotate selection (R)" aria-label="Rotate selection"'+(partSelected()||state.selection?.kind==='board'?'':' disabled'))}${pcb ? action('pcb-layer','','layers','','',`title="${state.pcbLayer==='front'?'Front':'Back'} copper layer" aria-label="Change copper layer"`)+action('pcb-via','','pin','',state.tool==='via'?'active':'',`title="Add routing via (L)" aria-label="Add routing via" ${state.wireStart?'':'disabled'}`) : color}`;
   byId('canvas-actions').innerHTML = (pcb ? `${action('autoroute','Auto-route','wire','','canvas-action','title="Auto-route unrouted PCB nets" aria-label="Auto-route unrouted PCB nets"')}${action('pcb-check','DRC','circle-check','','canvas-action','title="Check PCB" aria-label="Check PCB"')}${action('pcb-3d','3D preview','box','',`canvas-action${state.pcb3d?' active':''}`,'title="Toggle 3D PCB preview" aria-label="Toggle 3D PCB preview"')}` : `${action('grid','Grid','grid','',`canvas-action${state.grid?' active':''}`,'title="Toggle grid" aria-label="Toggle grid"')}${action('snap','Snap','pin','',`canvas-action${state.snap?' active':''}`,'title="Toggle snapping" aria-label="Toggle snapping"')}`) + action('show-inspector','','sliders','','canvas-action mobile-inspector','title="Toggle inspector" aria-label="Toggle inspector"');
   if(state.mode==='breadboard')byId('canvas-actions').insertAdjacentHTML('afterbegin',action('boards','Add board','breadboard','','canvas-action','title="Add prototyping board" aria-label="Add prototyping board"'));
+  if(!pcb)byId('canvas-actions').insertAdjacentHTML('beforeend',action('auto-clean','Auto Clean','sparkles','','canvas-action','title="Preview Auto Clean" aria-label="Auto Clean"'));
   if(!pcb)byId('canvas-actions').insertAdjacentHTML('beforeend',action('route-wires','','wire','','canvas-action','title="Route all jumper wires" aria-label="Route all jumper wires"'));
   const count=boardIndex(state.project).layouts.length;
   byId('canvas-label').innerHTML = pcb ? `<span class="canvas-label-dot"></span>${state.pcb3d?'ASSEMBLY PREVIEW':`${state.pcbLayer==='front'?'FRONT':'BACK'} COPPER`}` : `<span class="canvas-label-dot"></span>${state.mode==='schematic'?'SCHEMATIC SHEET':count?`${count} PROTOTYPING BOARD${count===1?'':'S'}`:'FREE PLACEMENT'}`;
@@ -948,8 +952,83 @@ const formDialog = (title,form,body,submit) => showDialog(title,`<form class="di
 const closeDialog = () => dialog.close();
 const inputField = (name,label,value,attrs='') => `<label>${esc(label)}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
 
+const cleanupWeights={
+  balanced:{},
+  crossings:{crossings:350,overlaps:250},
+  length:{length:1.1,bends:24},
+  position:{displacement:1.2}
+};
+
+function autoCleanSettings() {
+  if(state.mode==='pcb')return;
+  const boardView=state.mode==='breadboard'&&boardIndex(state.project).layouts.length>0;
+  const disabled=boardView?'disabled':'';
+  cleanupPreview=null;
+  formDialog('Auto Clean','auto-clean',`<label>Mode<select name="mode">
+    <option value="wires">Wires Only</option>
+    <option value="arrange" ${disabled}>Arrange Components</option>
+    <option value="full" ${disabled}>Full Auto Clean</option></select></label>
+    ${boardView?'<p>Switch to Schematic to arrange symbols while preserving their board positions.</p>':''}
+    <label>Scoring priority<select name="priority"><option value="balanced">Balanced</option><option value="crossings">Fewer crossings</option>
+    <option value="length">Shorter wires</option><option value="position">Keep components near their positions</option></select></label>
+    <label class="cleanup-checkbox"><input name="colors" type="checkbox"> Standardize power, ground, and signal colors</label>`,'Preview');
+}
+
+function stopAutoClean() {
+  if(!cleanupTask)return;
+  cleanupTask.worker.terminate();
+  clearTimeout(cleanupTask.timer);
+  cleanupTask=null;
+}
+
+function cleanupError(message) {
+  showDialog('Auto Clean',`<div class="dialog-body"><p class="dialog-error" role="alert">${esc(message)}</p><div class="dialog-buttons">
+    ${action('close-dialog','Cancel')}${action('auto-clean','Back','','','solid-button')}</div></div>`);
+}
+
+function showCleanPreview(result,task) {
+  cleanupPreview={result,base:task.base,view:task.view};
+  const metrics=[['Crossings','crossings'],['Wire length','length'],['Bends','bends'],['Overlapping segments','overlaps'],
+    ['Routes over bodies','bodyHits'],['Component collisions','collisions'],['Alignment penalty','alignment'],['Component displacement','displacement'],['Layout score','score']];
+  const rows=metrics.map(([label,key])=>`<tr><th scope="row">${label}</th><td>${Math.round(result.before[key]*10)/10}</td><td>${Math.round(result.after[key]*10)/10}</td></tr>`).join('');
+  const scene=draw(result.project,{mode:task.view,positions:task.view==='schematic'?result.project.schematic:undefined,transform:{x:0,y:0,scale:1},labels:true})
+    .replaceAll('id="scene-','id="clean-preview-').replaceAll('url(#scene-','url(#clean-preview-');
+  showDialog('Auto Clean preview',`<div class="dialog-body">
+    <div inert><svg class="proposal-preview" viewBox="${result.bounds.join(' ')}" role="img" aria-label="Cleaned circuit layout">${scene}</svg></div>
+    <p>Electrical connectivity verified · ${Math.round(result.elapsedMs)} ms${result.kept?` · ${result.kept} existing wire paths kept`:''}</p>
+    <table class="truth-table cleanup-metrics"><thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>${rows}</tbody></table>
+    ${result.changed?'':'<p>The optimizer found no better layout with these settings.</p>'}
+    <div class="dialog-buttons">${action('auto-clean','Back')}${action('close-dialog','Cancel')}
+    ${action('apply-auto-clean','Apply','check','','solid-button',result.changed?'':'disabled')}</div></div>`);
+}
+
+function startAutoClean(data) {
+  if(typeof Worker!=='function')throw new Error('Auto Clean requires a browser with Web Workers.');
+  stopAutoClean();
+  const worker=new Worker('/web/auto-clean-worker.mjs',{type:'module'});
+  const task={worker,base:state.project,view:state.mode};
+  cleanupTask=task;
+  showDialog('Auto Clean',`<div class="dialog-body"><p role="status">Calculating a clean layout…</p>
+    <div class="dialog-buttons">${action('close-dialog','Cancel')}</div></div>`);
+  const finish=(result,error)=>{
+    if(cleanupTask!==task)return;
+    stopAutoClean();
+    if(!dialog.open)return;
+    if(error)cleanupError(error);
+    else if(state.project!==task.base||state.mode!==task.view)cleanupError('The circuit changed during optimization. Preview the current circuit again.');
+    else {
+      try { showCleanPreview(result,task); }
+      catch(error) { cleanupError(error.message); }
+    }
+  };
+  task.timer=setTimeout(()=>finish(null,'Auto Clean reached its time limit. Try Wires Only or a smaller circuit.'),6000);
+  worker.onmessage=({data:response})=>finish(response.result,response.error);
+  worker.onerror=()=>finish(null,'The layout worker could not finish. Try opening a new preview.');
+  worker.postMessage({project:task.base,options:{view:task.view,mode:data.mode,standardColors:data.colors==='on',weights:cleanupWeights[data.priority]}});
+}
+
 function projectMenu(element) {
-  showMenu(element,menuItem('New project','plus','new-project')+menuItem('Open saved project','folder','saved-projects')+menuItem('Start from template','layers','templates')+menuItem('Import JSON, CDL, or KiCad PCB','upload','import')+'<div class="menu-rule"></div>'+menuItem('Rename project','filecode','rename')+menuItem('Toggle breadboard','breadboard','toggle-board')+menuItem('Arrange components','grid','arrange')+menuItem('Analysis settings','settings','analysis-setup'));
+  showMenu(element,menuItem('New project','plus','new-project')+menuItem('Open saved project','folder','saved-projects')+menuItem('Start from template','layers','templates')+menuItem('Import JSON, CDL, or PCB file','upload','import')+'<div class="menu-rule"></div>'+menuItem('Rename project','filecode','rename')+menuItem('Toggle breadboard','breadboard','toggle-board')+menuItem('Arrange components','grid','arrange')+menuItem('Analysis settings','settings','analysis-setup'));
 }
 
 function exportMenu(element) {
@@ -1229,6 +1308,15 @@ function handleAction(button) {
   else if(name==='step' && state.simulation){pauseTransport();state.cursor=Math.min(state.cursor+1,state.simulation.frames.length-1);renderFrame(true);}
   else if(name==='reset'){requestSimulation();render();}
   else if(name==='undo'||name==='redo')navigateHistory(name);
+  else if(name==='auto-clean')autoCleanSettings();
+  else if(name==='apply-auto-clean'&&cleanupPreview?.result.changed) {
+    const {result,base,view}=cleanupPreview;
+    if(state.project!==base||state.mode!==view)return cleanupError('The circuit changed after preview. Preview the current circuit again.');
+    setProject(result.project,{preserveDraft:true,resimulate:false});
+    closeDialog();
+    fit();
+    toast('Auto Clean applied');
+  }
   else if(name==='add-part')addComponent(value);
   else if(name==='rotate')rotate();
   else if(name==='duplicate')duplicate();
@@ -1340,6 +1428,11 @@ document.addEventListener('change',event=>{
     if(target.name==='mode'&&target.closest('[data-form=analysis]'))for(const box of dialog.querySelectorAll('[data-analysis-fields]'))box.hidden=box.dataset.analysisFields!==target.value;
     if(target.name==='behavior'&&target.closest('[data-form=custom-editor]'))for(const box of dialog.querySelectorAll('[data-custom-fields]'))box.hidden=box.dataset.customFields!==target.value;
     const part=partSelected();
+    if(target.hasAttribute('data-autoclean-lock')&&part)commit(project=>{
+      const component=project.parts.find(item=>item.id===part.id);
+      if(target.checked)component.locked=true;
+      else delete component.locked;
+    });
     if(target.dataset.boardField&&state.selection?.kind==='board') {
       const key=target.dataset.boardField,id=state.selection.id;
       commit(project=>{
@@ -1391,11 +1484,17 @@ byId('chart-wrap').addEventListener('click',event=>{
   scrub(Math.round(fraction*(state.simulation.frames.length-1)));
 });
 
+dialog.addEventListener('close',()=>{
+  stopAutoClean();
+  cleanupPreview=null;
+});
+
 dialog.addEventListener('submit',event=>{
   event.preventDefault();
   const form=event.target;
   const data=Object.fromEntries(new FormData(form));
   try {
+    if(form.dataset.form==='auto-clean')return startAutoClean(data);
     if(form.dataset.form==='new')openProject(crypto.randomUUID(),emptyProject(data.name.trim()));
     if(form.dataset.form==='rename')commit(project=>{project.name=data.name.trim();});
     if(form.dataset.form==='group')groupSelection(data.name.trim());
@@ -1457,11 +1556,10 @@ byId('import-input').addEventListener('change',async event=>{
   try {
     if(file.size>5_000_000)throw new Error('Import a project smaller than 5 MB');
     const source=await file.text();
-    const kicad=/\.kicad_pcb$/i.test(file.name)||source.trim().startsWith('(kicad_pcb');
-    const project=await readSourceInWorker({source,kicadName:kicad?file.name.replace(/\.kicad_pcb$/i,''):undefined},controller.signal);
+    const {project,format}=await readSourceInWorker({source,filename:file.name},controller.signal);
     if(controller.signal.aborted)return;
-    openProject(crypto.randomUUID(),project,kicad||source.trim().startsWith('{')?undefined:source);
-    if(kicad)setMode('pcb');
+    openProject(crypto.randomUUID(),project,format==='cdl'?source:undefined);
+    if(format==='kicad'||format==='eagle')setMode('pcb');
     libraryPanel(state.project,state.category,state.search);
     toast(`Imported ${file.name}`);
   } catch(error){if(!controller.signal.aborted)errorToast(error);}

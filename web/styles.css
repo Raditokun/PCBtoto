@@ -1910,6 +1910,21 @@ svg text {
   font-size:12px;
 }
 
+.dialog-body .cleanup-checkbox {
+  flex-direction:row;
+  align-items:center;
+  gap:8px;
+}
+
+.cleanup-metrics th:first-child {
+  text-align:left;
+}
+
+.cleanup-metrics td {
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
 .dialog-body input:not([type=checkbox]),.dialog-body select,.dialog-body textarea {
   width:100%;
   border:1px solid #3f485b;

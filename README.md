@@ -40,7 +40,7 @@ The starter circuit has a pulsed 5 V source (**P1**), a 220 Ω current-limiting 
 
 ### Open a worked example
 
-Choose **Start from template** in the project-name menu for the built-in examples, or choose **Import JSON, CDL, or KiCad PCB** and select a file from the checkout.
+Choose **Start from template** in the project-name menu for the built-in examples, or choose **Import JSON, CDL, or PCB file** to open a project, KiCad board, or Tinkercad EAGLE `.brd` export.
 
 | Example | What to look for |
 | --- | --- |
@@ -57,6 +57,18 @@ Open **Breadboard → Add board**. Choose a 170-, 400-, or 830-point breadboard,
 The Wire tool connects pads on the same board or across different boards. Its color menu also offers **Solder bridge**. On stripboard, choose **Cut strip** and click a pad to cut the copper immediately before it. The ERC reports conflicting pins occupying one physical hole. IC sockets are available in the component catalog and as PCB footprints.
 
 Shift-click components to select and move several together. Use **Group** in the inspector to save the selection as a group. Right-click a wire to insert a junction or highlight its net, and right-click a pin to name or inspect the net. Matching labels are electrically connected. The inspector shows physical pin numbers, names, and board contacts. **Arrange components** uses circuit connectivity and leaves seated parts in place. **Route all jumper wires** recomputes visual bends.
+
+### Auto Clean a circuit
+
+Click **Auto Clean** on the circuit canvas and choose a mode.
+
+- **Wires Only** tries right-angle paths around component bodies without moving components, boards, pins, or solder links.
+- **Arrange Components** aligns components to the grid and uses circuit connections to keep related parts close. Select **Lock for Auto Clean** in a component’s Placement inspector to keep it fixed.
+- **Full Auto Clean** arranges components and routes wires in the resulting layout.
+
+Use **Wires Only** on breadboards, perfboards, and stripboards. Switch to **Schematic** for placement cleanup while keeping the physical board layout and pin seating. Free-placement circuits also support all three modes. PCB copper routing is available through **Auto-route** in PCB view.
+
+Choose a scoring priority and optionally use red for power, black for ground, and green for signals. Click **Preview** to compare crossings, length, bends, and other measurements. Auto Clean verifies connectivity before presenting the result. **Apply** saves the layout as one undoable change. **Cancel** discards the preview. Existing paths stay in place when the search reaches its limit or cannot find a suitable replacement. [Architecture and rollout](docs/auto-clean.md)
 
 ## Simulation and measurements
 
@@ -109,7 +121,7 @@ The voltage source feeds the resistor and LED, and both return to the same groun
 | `circuit "name"` | Declares the project name. Every file needs one. |
 | `board on` or `board off` | Enables or disables physical breadboard contacts. |
 | `breadboard ID bb400 at x y [rotate=90] [rails=split]` | Adds an independently positioned board. Types are `bb170`, `bb400`, `bb830`, `perfboard`, and `stripboard`. Stripboard accepts `cuts=A5,B8`. |
-| `part id type at x y [rotate=90] [property=value …]` | Adds a part. Coordinates use workspace units and rotation uses degrees. The catalog lists valid pin names, properties, and units. |
+| `part id type at x y [rotate=90] [locked=true] [property=value …]` | Adds a part. Coordinates use workspace units and rotation uses degrees. A layout lock keeps the part fixed during Auto Clean. |
 | `wire from to [color=green] [id=W1] [via=x,y;x,y] [kind=solder]` | Connects two endpoints and optionally adds visual bends or marks a solder bridge. |
 | `junction J1 at x y` | Adds a branch point. Connect to it using `&J1`. |
 | `net CLOCK U1.2 U2.clk` | Names a net and joins its terminals. Repeated labels can be listed on separate lines. |
@@ -146,6 +158,16 @@ The PCB editor uses the circuit’s electrical connections to determine which pa
 The fabrication ZIP contains both copper, mask, and silkscreen layers plus the board outline. Plated drill data is included for through-hole pads and vias. Mounting holes add non-plated drill data. Check the result in an independent Gerber viewer using your fabricator's clearance rules before ordering.
 
 The project menu imports supported `.kicad_pcb` board files. Exchange covers rectangular two-layer boards with footprints, straight tracks, through vias, mounting holes, silkscreen text, and rectangular zones. Refill zones in KiCad after exporting. [KiCad PCB file format](https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/)
+
+### Import a Tinkercad circuit
+
+1. Export your circuit from Tinkercad Circuits as an EAGLE `.brd` file.
+2. Open the project-name menu in Ohmwork, choose **Import JSON, CDL, or PCB file**, and select the export. The imported project opens in PCB view.
+3. Dashed lines show connections that still need copper. Use **Auto-route** or route them by hand, then run **DRC**.
+
+The importer carries over the board dimensions, component references, pad positions, mounting holes, and electrical connections. Routed copper on layers 1 and 16, through vias, and rectangular copper zones are supported. Recognized resistor, capacitor, and inductor values become editable simulation properties. Other packages appear as layout-only components, with the EAGLE value available as a component note.
+
+The PCB workflow uses rectangular outlines and circular pad geometry. Non-circular pads, curved tracks, and package artwork may look different after import. Original Tinkercad breadboard placement, firmware, and instrument settings are outside the board format. Legacy binary and other vendors' `.brd` formats need conversion to EAGLE XML first.
 
 ### Custom component creator
 
@@ -195,6 +217,7 @@ node tools/cli.mjs pcb-check routed.ohm.json
 node tools/cli.mjs gerber routed.ohm.json --out fabrication.zip
 node tools/cli.mjs kicad-export routed.ohm.json --out starter.kicad_pcb
 node tools/cli.mjs kicad-import starter.kicad_pcb --out imported.ohm.json
+node tools/cli.mjs eagle-import "tinkercad-board.brd" --out tinkercad-board.ohm.json
 ```
 
 Use `catalog` to look up component IDs, pin names, properties, and units. Use `inspect` for project data plus electrical warnings, and `diff` to compare two project files.

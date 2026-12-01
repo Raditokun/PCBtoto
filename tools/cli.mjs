@@ -1,11 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { catalog } from '../core/catalog.mjs';
-import { readProject, toCDL } from '../core/project.mjs';
+import { toCDL } from '../core/project.mjs';
+import { readProjectFile } from '../core/project-file.mjs';
 import { fromTemplate, templates } from '../core/templates.mjs';
 import { electricalChecks, simulate, truthTable } from '../core/simulate.mjs';
 import { autoRoute, drc, gerbers } from '../core/pcb.mjs';
 import { bom, projectDiff, resultsCSV, spice, zipFiles } from '../core/exports.mjs';
-import { fromKiCad, toKiCad } from '../core/kicad.mjs';
+import { toKiCad } from '../core/kicad.mjs';
 import { workspaceRequest } from './access.mjs';
 
 const usage = `Ohmwork CLI
@@ -25,6 +26,7 @@ const usage = `Ohmwork CLI
   gerber <file> --out <fabrication.zip>
   kicad-export <file> [--out board.kicad_pcb]
   kicad-import <board.kicad_pcb> [--out board.ohm.json]
+  eagle-import <board.brd> [--out board.ohm.json]
   diff <before> <after>
   workspace [--url http://127.0.0.1:4173]
   publish <file> [--url URL]
@@ -40,10 +42,10 @@ const input = async path => {
   if(path==='-') {
     const chunks=[];
     for await (const chunk of process.stdin) chunks.push(chunk);
-    return readProject(Buffer.concat(chunks).toString('utf8'));
+    return readProjectFile(Buffer.concat(chunks).toString('utf8')).project;
   }
   const text=await readFile(path,'utf8');
-  return /\.kicad_pcb$/i.test(path)?fromKiCad(text):readProject(text);
+  return readProjectFile(text,{filename:path}).project;
 };
 
 async function run(args) {
@@ -93,7 +95,7 @@ async function run(args) {
     else if(command==='pcb-route'){const routes=autoRoute(project);process.stderr.write(`Added ${routes.added} trace(s). ${routes.unrouted} unrouted connection(s).\n`);result=json(project);}
     else if(command==='gerber'){if(!options.out)throw new Error('Use --out for the ZIP archive');result=zipFiles(gerbers(project));}
     else if(command==='kicad-export')result=toKiCad(project);
-    else if(command==='kicad-import')result=json(project);
+    else if(command==='kicad-import'||command==='eagle-import')result=json(project);
     else if(command==='diff')result=json(projectDiff(project,await input(second)));
     else throw new Error(`Unknown command ${command}. Run npm run circuit -- --help`);
   }
