@@ -44,7 +44,7 @@ test('internal jumpers can be retargeted, added, and removed without moving DIP 
 
 test('Full reuses the router on the selected placement and tracks the final verified metrics',()=>{
   const original=fixture('scattered-divider');
-  const arranged=autoCleanBreadboard(original),full=autoCleanBreadboard(original,{mode:'full'});
+  const arranged=autoCleanBreadboard(original,{effort:'quick'}),full=autoCleanBreadboard(original,{mode:'full',effort:'quick'});
   verify(original,full);
   assert.deepEqual(full.project.parts,arranged.project.parts);
   assert.ok(full.after.crossings<full.before.crossings);

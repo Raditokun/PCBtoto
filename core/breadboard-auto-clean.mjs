@@ -2,6 +2,7 @@ import { autoClean, measureAutoClean } from './auto-clean.mjs';
 import { electricalRoles, readConventions } from './auto-clean-conventions.mjs';
 import { normalizeObjectives, readObjectives } from './auto-clean-objectives.mjs';
 import { footprintIssue } from './breadboard-footprints.mjs';
+import { coordinatedProposals, functionalGroups, placementEfforts, repetitionPenalty } from './breadboard-coordination.mjs';
 import { inspectPhysicalPlacement, preparePhysicalPlacementValidator, validatePhysicalPlacement } from './physical-placement.mjs';
 import { closestHole, rotatePoint } from './prototyping.mjs';
 import { buildNets, pinPoint, validateProject } from './project.mjs';
@@ -239,29 +240,40 @@ function provisionallyConnected(topology,original,anchors) {
   }};
 }
 
-function reconstruct(state,seat,candidate,control) {
+function reconstruct(state,moves,control) {
   const {project,model,strips,points}=state;
-  const {part,pins,board}=seat,{pose,seats,envelope}=candidate;
+  const board=moves[0].seat.board,coordinated=moves.length>1;
+  const byPart=new Map(),destinations=new Map(),pins=[];
+  for(const {seat,candidate} of moves) {
+    byPart.set(seat.part.id,candidate);
+    for(const [i,pin] of seat.pins.entries()) {
+      pins.push(pin);
+      destinations.set(pin.endpoint,candidate.seats[i]);
+    }
+  }
+  const seats=[...destinations.values()];
   const scopes=new Set([...pins.map(pin=>pin.hole.strip),...seats.map(hole=>hole.strip)]);
-  const parts=project.parts.map(item=>item.id===part.id?{...item,...pose}:item);
-  const touches=endpoint=>belongs(endpoint,part.id)||scopes.has(model.holes.get(endpoint)?.strip);
+  const parts=project.parts.map(item=>byPart.has(item.id)?{...item,...byPart.get(item.id).pose}:item);
+  const touches=endpoint=>destinations.has(endpoint)||scopes.has(model.holes.get(endpoint)?.strip);
   const editable=project.wires.filter(wire=>!model.fixedJumpers.has(wire.id)&&(touches(wire.a)||touches(wire.b)))
-    .slice(0,Math.max(32,pins.length*3));
+    .slice(0,Math.min(64,Math.max(32,pins.length*3)));
   const removed=new Set(editable.map(wire=>wire.id));
   const retained=project.wires.filter(wire=>!removed.has(wire.id));
   if(!removed.size&&pins.every((pin,i)=>pin.hole.strip===seats[i].strip))return {...project,parts};
 
-  const bodies=[...model.parts.values()].map(other=>other===seat?envelope:other.body);
+  const bodies=[...model.parts.values()].map(other=>byPart.get(other.part.id)?.envelope??other.body);
   const occupied=new Set(seats.map(hole=>hole.id));
   for(const [id,occupants] of model.occupants)if(occupants.some(item=>
-    item.kind==='pin'?!belongs(item.endpoint,part.id):!removed.has(item.wire)))occupied.add(id);
+    item.kind==='pin'?!destinations.has(item.endpoint):!removed.has(item.wire)))occupied.add(id);
   const free=hole=>!occupied.has(hole.id)&&!bodies.some(body=>inside(hole,body));
   const replacements=new Map();
   const keptStrips=new Set(seats.map(hole=>hole.strip)),ambiguous=new Set();
+  const destinationNets=coordinated?new Map(pins.map((pin,i)=>[seats[i].strip,model.topology.pinNet.get(pin.endpoint)])):null;
   for(const [i,pin] of pins.entries()) {
     const previous=strips.get(pin.hole.strip);
-    if(keptStrips.has(previous.id)||previous.anchors||previous.occupants.some(item=>
-      item.kind==='pin'?!belongs(item.endpoint,part.id):!removed.has(item.wire)))continue;
+    const keepsOwner=keptStrips.has(previous.id)&&(!coordinated||destinationNets.get(previous.id)===previous.owner);
+    if(keepsOwner||previous.anchors||previous.occupants.some(item=>
+      item.kind==='pin'?!destinations.has(item.endpoint):!removed.has(item.wire)))continue;
     const target=strips.get(seats[i].strip);
     if(replacements.has(previous.id)&&replacements.get(previous.id)!==target)ambiguous.add(previous.id);
     replacements.set(previous.id,target);
@@ -271,10 +283,7 @@ function reconstruct(state,seat,candidate,control) {
   const draft={...project,parts,wires:retained};
   const connected=provisionallyConnected(buildNets(draft),model.topology,model.anchors);
   if(!connected)return;
-  const endpointLocation=endpoint=>{
-    const index=pins.findIndex(pin=>pin.endpoint===endpoint);
-    return index>=0?seats[index]:points.get(endpoint);
-  };
+  const endpointLocation=endpoint=>destinations.get(endpoint)??points.get(endpoint);
   const retarget=(endpoint,other)=>{
     const strip=replacements.get(model.holes.get(endpoint)?.strip);
     if(!strip)return endpoint;
@@ -310,7 +319,7 @@ function reconstruct(state,seat,candidate,control) {
     const anchors=net.members.filter(endpoint=>model.anchors.has(endpoint));
     while(new Set(anchors.map(connected.group)).size>1) {
       control.check(true);
-      if(bridges>=Math.max(4,pins.length)||draft.wires.length>=2000)return;
+      if(bridges>=Math.min(24,Math.max(4,pins.length))||draft.wires.length>=2000)return;
       const groups=new Set(anchors.map(connected.group));
       const choices=[];
       for(const hole of local) {
@@ -361,6 +370,7 @@ function layoutMetrics(project,physical,initial,context,spacing) {
     alignment+=Math.min(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
   }
   return {...metrics,displacement,groupSpread,alignment,orientation,spacing,
+    repetition:repetitionPenalty(context.graph.patterns,parts),
     collisions:physical.componentCollisions,footprint:physical.occupiedArea,occupiedArea:physical.occupiedArea,
     jumperCount:physical.jumperCount,occupiedHoles:physical.occupiedHoles};
 }
@@ -397,28 +407,167 @@ function standardize(project) {
   })};
 }
 
-function trimMovedWirePaths(project,id) {
+function trimMovedWirePaths(project,ids) {
+  const moving=new Set(ids);
+  const onMovedPart=endpoint=>moving.has(endpoint.split('.')[0]);
   let changed=false;
   const wires=project.wires.map(wire=>{
-    if(wire.kind==='solder'||!wire.points.length||(!belongs(wire.a,id)&&!belongs(wire.b,id)))return wire;
+    if(wire.kind==='solder'||!wire.points.length||(!onMovedPart(wire.a)&&!onMovedPart(wire.b)))return wire;
     changed=true;
     return {...wire,points:[]};
   });
   return changed?{...project,wires}:null;
 }
 
+function prepareCoordinated(state,proposal,initial,context,control) {
+  const {model,grid,strips}=state;
+  const moving=new Set(proposal.poses.map(pose=>pose.id));
+  const first=model.parts.get(proposal.poses[0].id),board=model.boards.get(first.board);
+  const fixedBodies=[];
+  for(const seat of model.parts.values())if(!moving.has(seat.part.id))fixedBodies.push(seat.body);
+  const padClaims=new Set(),stripClaims=new Map(),moves=[];
+  const released=occupant=>occupant.kind==='pin'?moving.has(occupant.endpoint.split('.')[0]):!model.fixedJumpers.has(occupant.wire);
+  const rigid=proposal.operation==='translation'||proposal.operation==='rotation';
+  let offset;
+  for(const {id,...target} of proposal.poses) {
+    const seat=model.parts.get(id),{pins}=seat;
+    if(seat.board!==first.board||!seat.orientations.includes(target.rotation))return control.reject('coordinated-orientation');
+    const offsets=pins.map(pin=>rotatePoint(pin.offset.x,pin.offset.y,target.rotation));
+    const anchor=closestHole(grid,{x:target.x+offsets[0].x,y:target.y+offsets[0].y},pitch/2,seat.board);
+    if(!anchor)return control.reject('coordinated-pin-spacing');
+    const pose={x:anchor.x-offsets[0].x,y:anchor.y-offsets[0].y,rotation:target.rotation};
+    if(rigid) {
+      const snap={x:pose.x-target.x,y:pose.y-target.y};
+      offset??=snap;
+      if(distance(offset,snap)>fit)return control.reject('coordinated-pin-spacing');
+    }
+    if(distance(initial.model.parts.get(id).part,pose)>context.maxMove||
+        Math.abs(pose.x)>coordinateLimit||Math.abs(pose.y)>coordinateLimit)return control.reject('coordinated-movement-limit');
+    if(pose.x===seat.part.x&&pose.y===seat.part.y&&pose.rotation===seat.part.rotation)return control.reject('coordinated-no-motion');
+    const seats=[];
+    for(const [i,offset] of offsets.entries()) {
+      const hole=closestHole(grid,{x:pose.x+offset.x,y:pose.y+offset.y},fit,seat.board);
+      if(!hole||hole.row.length!==1)return control.reject('coordinated-pin-spacing');
+      if(padClaims.has(hole.id)||model.occupants.get(hole.id)?.some(occupant=>!released(occupant))) {
+        return control.reject('coordinated-occupied-hole');
+      }
+      const strip=strips.get(hole.strip),net=model.topology.pinNet.get(pins[i].endpoint);
+      if(stripClaims.has(strip.id)&&stripClaims.get(strip.id)!==net||
+        strip.owner!==net&&(strip.anchors||strip.occupants.some(occupant=>!released(occupant)))) {
+        return control.reject('coordinated-strip-ownership');
+      }
+      padClaims.add(hole.id);
+      stripClaims.set(strip.id,net);
+      seats.push(hole);
+    }
+    const issue=footprintIssue(seat.constraint,board.layout,pose.rotation,seats,pins);
+    if(issue)return control.reject(issue);
+    const envelope=poseBody(seat,pose);
+    if(!contains(envelope,board.boundary)||fixedBodies.some(body=>overlaps(body,envelope))||
+      moves.some(other=>overlaps(other.candidate.envelope,envelope)))return control.reject('coordinated-footprint');
+    if(seats.some(hole=>fixedBodies.some(body=>inside(hole,body))))return control.reject('coordinated-blocked-hole');
+    moves.push({seat,candidate:{pose,seats,envelope}});
+  }
+  const nextPins=new Map();
+  for(const {seat,candidate} of moves)for(const [i,pin] of seat.pins.entries())nextPins.set(pin.endpoint,candidate.seats[i]);
+  let cost=0;
+  for(const {seat,candidate} of moves) {
+    for(const {from,to,kind} of context.links.get(seat.part.id)) {
+      cost+=(distance(nextPins.get(from),nextPins.get(to)??state.points.get(to))-
+        distance(state.points.get(from),state.points.get(to)))*(kind==='group'?.5:1);
+    }
+    const home=initial.model.parts.get(seat.part.id).part;
+    cost+=(distance(home,candidate.pose)-distance(home,seat.part))*.05*context.objectives.weights.displacement;
+  }
+  if(proposal.kind==='repeated') {
+    const before=new Map(),after=new Map();
+    for(const {part} of model.parts.values())before.set(part.id,part);
+    for(const {seat,candidate} of moves)after.set(seat.part.id,candidate.pose);
+    for(const [id,part] of before)if(!after.has(id))after.set(id,part);
+    cost+=(repetitionPenalty(context.graph.patterns,after)-repetitionPenalty(context.graph.patterns,before))*.35;
+  }
+  const gap=Math.min(14,context.rules.spacing/2);
+  let spacingDelta=0;
+  for(const [i,{seat,candidate}] of moves.entries()) {
+    spacingDelta+=gapPenalty(candidate.envelope,fixedBodies,gap)-gapPenalty(seat.body,fixedBodies,gap);
+    for(let j=0;j<i;j++)spacingDelta+=gapPenalty(candidate.envelope,[moves[j].candidate.envelope],gap)-gapPenalty(seat.body,[moves[j].seat.body],gap);
+  }
+  return {moves,cost,spacingDelta,kind:proposal.kind,operation:proposal.operation};
+}
+
+function coordinatedPass(state,seats,initial,context,control,effort,searchEnd,searchStarted,evaluate,metrics) {
+  const plan=placementEfforts[effort],search=control.search,stats=search.coordinated;
+  const alternatives=[];
+  const limit=Math.min(Math.ceil(plan.shortlist/Math.min(2,plan.rounds)),plan.shortlist-stats.shortlisted,
+    control.limits.shortlist-search.shortlisted);
+  const probeLimit=Math.min(plan.probes,stats.probes+Math.ceil(plan.probes/Math.min(2,plan.rounds)));
+  if(limit<=0)return;
+  for(const proposal of coordinatedProposals(state,seats,context.graph,context.maxMove,effort==='deep',context.strategies)) {
+    control.check();
+    if(stats.probes>=probeLimit||search.evaluations>=control.limits.candidates||performance.now()-searchStarted>searchEnd) {
+      stats.exhausted=true;
+      if(search.evaluations>=control.limits.candidates||performance.now()-searchStarted>searchEnd)search.exhausted=true;
+      break;
+    }
+    if(proposal.poses.length<2)continue;
+    search.evaluations++;
+    stats.probes++;
+    stats[proposal.kind].probes++;
+    const prepared=prepareCoordinated(state,proposal,initial,context,control);
+    if(!prepared)continue;
+    if(prepared.cost>=-fit) { control.reject('coordinated-low-potential');continue; }
+    alternatives.push(prepared);
+    alternatives.sort((a,b)=>a.cost-b.cost);
+    if(alternatives.length>limit)alternatives.pop();
+  }
+  let winner;
+  for(const candidate of alternatives) {
+    control.check(true);
+    if(performance.now()-searchStarted>searchEnd) {
+      stats.exhausted=true;
+      search.exhausted=true;
+      break;
+    }
+    search.shortlisted++;
+    stats.shortlisted++;
+    stats[candidate.kind].shortlisted++;
+    const draft=reconstruct(state,candidate.moves,control);
+    if(!draft) { control.reject('coordinated-jumper-reconstruction');continue; }
+    const penalty=metrics.spacing+candidate.spacingDelta;
+    if(evaluate(draft,penalty,false,metrics))winner=candidate;
+    else {
+      const trimmed=trimMovedWirePaths(draft,candidate.moves.map(move=>move.seat.part.id));
+      if(trimmed) {
+        search.pathAlternatives++;
+        if(evaluate(trimmed,penalty,false,metrics))winner=candidate;
+      }
+    }
+  }
+  if(winner) {
+    stats[winner.kind].accepted++;
+    stats.sizes[winner.moves.length]=(stats.sizes[winner.moves.length]??0)+1;
+    stats.operations[winner.operation]=(stats.operations[winner.operation]??0)+1;
+  }
+  return winner;
+}
+
 export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weights={},thresholds={},conventions,
-  standardColors=false,placementScope='all',placementOrder='existing',limits={},signal,shouldCancel}={}) {
+  standardColors=false,placementScope='all',placementOrder='existing',effort='balanced',coordination='all',limits={},signal,shouldCancel}={}) {
   const started=performance.now();
   if(mode!=='arrange'&&mode!=='full')throw new Error('Physical placement requires Arrange Components or Full Auto Clean.');
   if(!['all','two-pin'].includes(placementScope)||!['existing','largest-first'].includes(placementOrder))throw new Error('Invalid physical placement configuration.');
+  if(!Object.hasOwn(placementEfforts,effort))throw new Error('Invalid Auto Clean effort.');
+  if(!['all','swaps','groups','repeated'].includes(coordination))throw new Error('Invalid Auto Clean coordination strategy.');
   const budget={...defaults,...limits};
   for(const key of Object.keys(defaults)) {
     if(!Number.isInteger(budget[key])||budget[key]<1||budget[key]>defaults[key])throw new Error('Invalid physical Auto Clean limit: '+key);
   }
   const project=validateProject(input);
   const rules=readConventions(conventions),objectives=readObjectives(preset,weights,thresholds);
-  const search={evaluations:0,shortlisted:0,pathAlternatives:0,validated:0,passes:0,rejected:{},exhausted:false};
+  const strategies=['swaps','groups','repeated'];
+  const search={evaluations:0,shortlisted:0,pathAlternatives:0,validated:0,passes:0,singleMoves:0,rejected:{},exhausted:false,
+    coordinated:{probes:0,shortlisted:0,exhausted:false,sizes:{},operations:{},
+      ...Object.fromEntries(strategies.map(name=>[name,{probes:0,shortlisted:0,accepted:0}]))}};
   const control={search,limits:budget,reject(code) { search.rejected[code]=(search.rejected[code]??0)+1; }};
   let ticks=0;
   const cancelled=()=>signal?.aborted||shouldCancel?.();
@@ -436,7 +585,7 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
     const moved=changed?output.parts.filter((part,i)=>['x','y','rotation'].some(key=>part[key]!==project.parts[i][key])).length:0;
     return {project:output,status,reason,changed,physical:true,before,after:active?.metrics??before,
       verified:changed,bounds:initial?boardBounds(output,initial):[0,0,900,483],elapsedMs:performance.now()-started,
-      movable:movable.length,stationary:project.parts.length-movable.length,moved,search,jumpers:jumperChanges(project,output)};
+      movable:movable.length,stationary:project.parts.length-movable.length,moved,effort,search,jumpers:jumperChanges(project,output)};
   }
   function finishImprovement() {
     if(cancelled())return result('cancelled','Physical layout search cancelled.');
@@ -453,7 +602,8 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
     if(![...initial.model.boards.values()].some(board=>board.supported))throw new Error('Use Wires Only on perfboard and stripboard.');
     movable=[...initial.model.parts.values()].filter(seat=>eligible(seat,placementScope)).sort((a,b)=>
       (placementOrder==='largest-first'?area(b.body)-area(a.body):0)||byId(a.part.id,b.part.id));
-    const context={rules,objectives,maxMove:rules.maxDisplacement??152,links:neighbors(initial,movable,rules)};
+    const context={rules,objectives,maxMove:rules.maxDisplacement??152,links:neighbors(initial,movable,rules),graph:{groups:[],patterns:[]},
+      strategies:coordination==='all'?['swaps','groups']:[coordination]};
     const clearance=Math.min(14,rules.spacing/2),bodies=[...initial.model.parts.values()].map(seat=>seat.body);
     const spacing=bodies.reduce((sum,body,i)=>sum+gapPenalty(body,bodies.slice(0,i),clearance),0);
     before=layoutMetrics(project,initial.model.metrics,initial,context,spacing);
@@ -467,7 +617,7 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
     best={project,metrics:before};
     let state=initial;
     let validate;
-    const evaluate=(candidate,spacingPenalty,colorsOnly=false)=>{
+    const evaluate=(candidate,spacingPenalty,colorsOnly=false,incumbent)=>{
       control.check(true);
       validate??=preparePhysicalPlacementValidator(project);
       const verification=validate(candidate);
@@ -480,8 +630,14 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
       control.check(true);
       metrics.score=score(metrics);
       if(!withinThresholds(metrics)) { control.reject('regression-limit');return; }
+      if(incumbent&&(metrics.occupiedArea>Math.max(incumbent.occupiedArea,before.occupiedArea*1.12)+fit||
+        metrics.jumperCount>Math.max(incumbent.jumperCount,before.jumperCount+Math.min(4,Math.max(1,Math.ceil(before.jumperCount*.08)))))) {
+        control.reject('coordinated-resource-regression');return;
+      }
       const fewer=metrics.collisions<best.metrics.collisions;
-      if(!fewer&&metrics.score>=best.metrics.score-1e-6&&!(colorsOnly&&metrics.score<=best.metrics.score+1e-6)) {
+      const repetitionWeight=incumbent?0.5*scoring.groupSpread:0;
+      if(!fewer&&metrics.score+metrics.repetition*repetitionWeight>=best.metrics.score+best.metrics.repetition*repetitionWeight-1e-6&&
+        !(colorsOnly&&metrics.score<=best.metrics.score+1e-6)) {
         control.reject('no-score-improvement');return;
       }
       best={project:candidate,metrics};
@@ -503,13 +659,13 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
           control.check(true);
           if(search.shortlisted>=budget.shortlist||performance.now()-started>searchEnd) { search.exhausted=true;break; }
           search.shortlisted++;
-          const draft=reconstruct(state,seat,candidate,control);
+          const draft=reconstruct(state,[{seat,candidate}],control);
           if(!draft) { control.reject('jumper-reconstruction');continue; }
           const penalty=best.metrics.spacing-gapPenalty(seat.body,others,clearance)+gapPenalty(candidate.envelope,others,clearance);
           let accepted=evaluate(draft,penalty);
           if(!accepted&&seat.pins.length>2) {
             // A moved pin can make authored bends into a detour. Score this alternative without changing any endpoints.
-            const trimmed=trimMovedWirePaths(draft,home.id);
+            const trimmed=trimMovedWirePaths(draft,[home.id]);
             if(trimmed) {
               search.pathAlternatives++;
               accepted=evaluate(trimmed,penalty);
@@ -517,12 +673,25 @@ export function autoCleanBreadboard(input,{mode='arrange',preset='balanced',weig
           }
           if(accepted) {
             state=snapshot(best.project);
+            search.singleMoves++;
             changed=true;
             break;
           }
         }
       }
       if(!changed||search.exhausted)break;
+    }
+    const canCoordinate=effort!=='quick'&&!search.exhausted&&movable.length>1&&search.shortlisted<budget.shortlist;
+    if(canCoordinate&&rules.grouping&&coordination!=='swaps') {
+      context.graph=functionalGroups(project,initial.model,movable);
+      const repeat=layout=>repetitionPenalty(context.graph.patterns,new Map(layout.parts.map(part=>[part.id,part])));
+      before.repetition=repeat(project);
+      if(best.metrics!==before)best.metrics.repetition=repeat(best.project);
+    }
+    for(let round=0;canCoordinate&&round<placementEfforts[effort].rounds&&!search.exhausted;round++) {
+      const seats=movable.map(({part})=>state.model.parts.get(part.id));
+      if(!coordinatedPass(state,seats,initial,context,control,effort,searchEnd,started,evaluate,best.metrics))break;
+      state=snapshot(best.project);
     }
     if(mode==='full'&&timeLeft()>25) {
       control.check(true);

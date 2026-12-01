@@ -59,3 +59,11 @@ Arrange Components and Full Auto Clean can move supported, fully seated two-pin 
 ## V3.2 multi-pin placement
 
 The same search handles compatible TO-92 transistors, potentiometers, the generic four-pin tactile switch, and catalog DIP-8, DIP-14, and DIP-16 parts. It tests every named pin's rotated offset, checks footprint rules, and reconstructs all affected nets together. The tactile switch models two permanently paired terminals per side and a momentary contact between the sides. [V3.2 design](auto-clean-v32-design.md) · [Benchmark, profiles, and editor screenshots](auto-clean-v32-benchmark.md)
+
+## V3.3 coordinated breadboard placement
+
+Quick retains the V3.2 greedy pass. Balanced examines nearby swaps and small group moves within the remaining search budget. Deep explores more alternatives and can repeat from a verified layout. Each coordinated candidate releases occupancy for its own members, reconstructs affected jumpers as one transaction, and passes the same independent validation as an individual move. [V3.3 design](auto-clean-v33-design.md) · [Benchmark, profiles, and editor screenshots](auto-clean-v33-benchmark.md)
+
+## V4.0 schematic-to-breadboard validation
+
+The core API reads a schematic or coordinate-free CDL and checks whether a hand-authored breadboard can implement the same circuit. It checks the actual conductive strips, rails, and jumpers independently of matching schematic labels. [V4.0 design](auto-clean-v40-design.md) · [API usage and validation results](auto-clean-v40-validation.md)

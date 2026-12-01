@@ -972,6 +972,9 @@ function autoCleanSettings() {
     <option value="full" ${disabled}>Full Auto Clean</option></select></label>
     ${canArrange?'<p>Arrange and Full can move supported, fully seated parts on their own breadboard, including TO-92 transistors, potentiometers, four-pin tactile switches, and DIP-8, DIP-14, and DIP-16 ICs. Locked, unsupported, and off-board parts stay fixed.</p>':
       boards.length?'<p>Perfboard and stripboard support Wires Only.</p>':''}
+    ${canArrange?`<label id="cleanup-effort" hidden>Optimization effort<select name="effort" disabled>
+      <option value="quick">Quick</option><option value="balanced" selected>Balanced</option><option value="deep">Deep</option>
+    </select></label>`:''}
     <label>Optimization preset<select name="preset">
       ${Object.entries(autoCleanPresets).map(([key,{label}])=>`<option value="${key}">${label}</option>`).join('')}
     </select></label>
@@ -1005,6 +1008,15 @@ function autoCleanSettings() {
     };
     form.elements.preset.addEventListener('change',updateDefaults);
     updateDefaults();
+    if(canArrange) {
+      const effort=form.elements.effort,mode=form.elements.mode;
+      const updateEffort=()=>{
+        effort.disabled=mode.value==='wires';
+        effort.closest('label').hidden=effort.disabled;
+      };
+      mode.addEventListener('change',updateEffort);
+      updateEffort();
+    }
   }
 }
 
@@ -1027,7 +1039,11 @@ function showCleanPreview(result,task) {
   const metrics=[['Crossings','crossings'],['Wire length','length'],['Bends','bends'],['Overlapping segments','overlaps'],
     ['Routes over bodies','bodyHits'],['Component collisions','collisions'],['Alignment penalty','alignment'],
     ['Component displacement','displacement'],...(result.physical?
-      [['Occupied breadboard area','occupiedArea'],['Jumpers','jumperCount']]:[['Component footprint','footprint']]),['Layout score','score']];
+      [['Occupied breadboard area','occupiedArea'],['Jumpers','jumperCount'],['Functional grouping penalty','groupSpread'],
+        ['Component spacing penalty','spacing'],...(result.before.repetition||result.after.repetition?[['Repeated layout difference','repetition']]:[])]:
+      [['Component footprint','footprint']]),['Layout score','score']];
+  const coordinated=result.search?.coordinated;
+  const transactions=coordinated?Object.values(coordinated.operations).reduce((sum,count)=>sum+count,0):0;
   const rows=metrics.map(([label,key])=>`<tr><th scope="row">${label}</th><td>${Math.round(result.before[key]*10)/10}</td><td>${Math.round(result.after[key]*10)/10}</td></tr>`).join('');
   const scene=draw(result.project,{mode:task.view,positions:task.view==='schematic'?result.project.schematic:undefined,transform:{x:0,y:0,scale:1},labels:true})
     .replaceAll('id="scene-','id="clean-preview-').replaceAll('url(#scene-','url(#clean-preview-');
@@ -1035,6 +1051,7 @@ function showCleanPreview(result,task) {
     <div inert><svg class="proposal-preview" viewBox="${result.bounds.join(' ')}" role="img" aria-label="Cleaned circuit layout">${scene}</svg></div>
     <p>Electrical connectivity verified · ${Math.round(result.elapsedMs)} ms${result.kept?` · ${result.kept} existing wire paths kept`:''}</p>
     ${result.physical?`<p>${result.moved} of ${result.movable} eligible components moved. ${result.stationary} locked, external, or unsupported components kept in place.</p>`:''}
+    ${transactions?`<p>${transactions} coordinated ${transactions===1?'move':'moves'} verified, including ${coordinated.swaps.accepted} ${coordinated.swaps.accepted===1?'swap':'swaps'}.</p>`:''}
     <table class="truth-table cleanup-metrics"><thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>${rows}</tbody></table>
     ${result.reason?`<p>${esc(result.reason)}</p>`:''}
     <div class="dialog-buttons">${action('auto-clean','Back')}${action('close-dialog','Cancel')}
@@ -1069,7 +1086,7 @@ function startAutoClean(data) {
   const weights=overrides(cleanupMetrics.map(([key])=>key),'weight-');
   const thresholds=overrides(cleanupThresholds,'threshold-');
   worker.postMessage({project:task.base,options:{view:task.view,mode:data.mode,standardColors:data.colors==='on',
-    preset:data.preset,weights,thresholds,conventions}});
+    preset:data.preset,effort:data.effort,weights,thresholds,conventions}});
 }
 
 function projectMenu(element) {

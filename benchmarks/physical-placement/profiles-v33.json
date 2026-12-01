@@ -1,0 +1,1163 @@
+{
+  "revision": "fe66eec4e3571f9c93ad1b847715bc7435c3c66b",
+  "cases": [
+    {
+      "id": "rotated-multiple-boards",
+      "seed": 20261128,
+      "profiles": {
+        "v32": {
+          "status": "improved",
+          "moved": 1,
+          "search": {
+            "evaluations": 1448,
+            "shortlisted": 46,
+            "pathAlternatives": 0,
+            "validated": 47,
+            "passes": 2,
+            "rejected": {
+              "occupied-hole": 116,
+              "movement-limit": 251,
+              "strip-ownership": 235,
+              "pin-spacing": 408,
+              "footprint": 78,
+              "blocked-hole": 21,
+              "regression-limit": 20,
+              "no-score-improvement": 12
+            },
+            "exhausted": false
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 10,
+            "snapshot": 8,
+            "geometry": 43,
+            "greedy candidates": 7,
+            "reconstruction": 42,
+            "validation": 61,
+            "routing": 25
+          },
+          "sampledBytes": 176435872,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              48381616
+            ],
+            [
+              "set",
+              33612440
+            ],
+            [
+              "boardIndex",
+              19818096
+            ],
+            [
+              "next",
+              13975512
+            ],
+            [
+              "geometry",
+              11500720
+            ],
+            [
+              "buildNets",
+              10952432
+            ],
+            [
+              "searchRoute",
+              3816248
+            ],
+            [
+              "add",
+              3631280
+            ],
+            [
+              "flatMap",
+              2525280
+            ],
+            [
+              "rotatePoint",
+              2317712
+            ]
+          ]
+        },
+        "quick": {
+          "status": "improved",
+          "moved": 1,
+          "search": {
+            "evaluations": 1448,
+            "shortlisted": 46,
+            "pathAlternatives": 0,
+            "validated": 47,
+            "passes": 2,
+            "singleMoves": 1,
+            "rejected": {
+              "occupied-hole": 116,
+              "movement-limit": 251,
+              "strip-ownership": 235,
+              "pin-spacing": 408,
+              "footprint": 78,
+              "blocked-hole": 21,
+              "regression-limit": 20,
+              "no-score-improvement": 12
+            },
+            "exhausted": false,
+            "coordinated": {
+              "probes": 0,
+              "shortlisted": 0,
+              "exhausted": false,
+              "sizes": {},
+              "operations": {},
+              "swaps": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 15,
+            "snapshot": 8,
+            "geometry": 47,
+            "greedy candidates": 10,
+            "reconstruction": 34,
+            "validation": 54,
+            "routing": 23
+          },
+          "sampledBytes": 177626616,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              48547448
+            ],
+            [
+              "set",
+              33452456
+            ],
+            [
+              "boardIndex",
+              20706512
+            ],
+            [
+              "next",
+              14518608
+            ],
+            [
+              "geometry",
+              11457120
+            ],
+            [
+              "buildNets",
+              10757240
+            ],
+            [
+              "add",
+              3856968
+            ],
+            [
+              "searchRoute",
+              3464024
+            ],
+            [
+              "flatMap",
+              2478976
+            ],
+            [
+              "rotatePoint",
+              2235720
+            ]
+          ]
+        },
+        "balanced": {
+          "status": "improved",
+          "moved": 1,
+          "search": {
+            "evaluations": 1471,
+            "shortlisted": 49,
+            "pathAlternatives": 0,
+            "validated": 50,
+            "passes": 2,
+            "singleMoves": 1,
+            "rejected": {
+              "occupied-hole": 116,
+              "movement-limit": 251,
+              "strip-ownership": 235,
+              "pin-spacing": 408,
+              "footprint": 78,
+              "blocked-hole": 21,
+              "regression-limit": 21,
+              "no-score-improvement": 12,
+              "coordinated-strip-ownership": 3,
+              "coordinated-occupied-hole": 4,
+              "coordinated-low-potential": 5,
+              "coordinated-pin-spacing": 8,
+              "coordinated-resource-regression": 2
+            },
+            "exhausted": false,
+            "coordinated": {
+              "probes": 23,
+              "shortlisted": 3,
+              "exhausted": false,
+              "sizes": {},
+              "operations": {},
+              "swaps": {
+                "probes": 1,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 22,
+                "shortlisted": 3,
+                "accepted": 0
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 12,
+            "snapshot": 8,
+            "geometry": 38,
+            "greedy candidates": 10,
+            "reconstruction": 36,
+            "validation": 58,
+            "group graph": 1,
+            "coordinated alternatives": 12,
+            "routing": 27
+          },
+          "sampledBytes": 185571680,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              51372296
+            ],
+            [
+              "set",
+              35586504
+            ],
+            [
+              "boardIndex",
+              21771912
+            ],
+            [
+              "next",
+              15488592
+            ],
+            [
+              "geometry",
+              11933920
+            ],
+            [
+              "buildNets",
+              10858288
+            ],
+            [
+              "add",
+              3976184
+            ],
+            [
+              "searchRoute",
+              3217400
+            ],
+            [
+              "flatMap",
+              2639144
+            ],
+            [
+              "map",
+              2213488
+            ]
+          ]
+        },
+        "deep": {
+          "status": "improved",
+          "moved": 1,
+          "search": {
+            "evaluations": 1487,
+            "shortlisted": 50,
+            "pathAlternatives": 0,
+            "validated": 51,
+            "passes": 2,
+            "singleMoves": 1,
+            "rejected": {
+              "occupied-hole": 116,
+              "movement-limit": 251,
+              "strip-ownership": 235,
+              "pin-spacing": 408,
+              "footprint": 78,
+              "blocked-hole": 22,
+              "regression-limit": 21,
+              "no-score-improvement": 12,
+              "coordinated-strip-ownership": 6,
+              "coordinated-occupied-hole": 4,
+              "coordinated-low-potential": 9,
+              "coordinated-pin-spacing": 16,
+              "coordinated-resource-regression": 2
+            },
+            "exhausted": false,
+            "coordinated": {
+              "probes": 39,
+              "shortlisted": 4,
+              "exhausted": false,
+              "sizes": {},
+              "operations": {},
+              "swaps": {
+                "probes": 1,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 38,
+                "shortlisted": 4,
+                "accepted": 0
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 11,
+            "snapshot": 8,
+            "geometry": 45,
+            "greedy candidates": 9,
+            "reconstruction": 37,
+            "validation": 61,
+            "group graph": 1,
+            "coordinated alternatives": 15,
+            "routing": 26
+          },
+          "sampledBytes": 189099072,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              51508648
+            ],
+            [
+              "set",
+              36156080
+            ],
+            [
+              "boardIndex",
+              21422920
+            ],
+            [
+              "next",
+              16341568
+            ],
+            [
+              "geometry",
+              12171536
+            ],
+            [
+              "buildNets",
+              11843696
+            ],
+            [
+              "add",
+              4355080
+            ],
+            [
+              "searchRoute",
+              3233800
+            ],
+            [
+              "flatMap",
+              2550656
+            ],
+            [
+              "rotatePoint",
+              2194160
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "dense-170",
+      "seed": 20261128,
+      "profiles": {
+        "v32": {
+          "status": "improved",
+          "moved": 7,
+          "search": {
+            "evaluations": 3600,
+            "shortlisted": 44,
+            "pathAlternatives": 0,
+            "validated": 45,
+            "passes": 2,
+            "rejected": {
+              "footprint": 855,
+              "occupied-hole": 633,
+              "strip-ownership": 630,
+              "blocked-hole": 55,
+              "pin-spacing": 1323,
+              "movement-limit": 56,
+              "no-score-improvement": 35,
+              "regression-limit": 2
+            },
+            "exhausted": true
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 10,
+            "snapshot": 7,
+            "geometry": 93,
+            "greedy candidates": 13,
+            "reconstruction": 19,
+            "validation": 46,
+            "routing": 103
+          },
+          "sampledBytes": 178463864,
+          "topAllocations": [
+            [
+              "next",
+              34022488
+            ],
+            [
+              "(anonymous)",
+              23918536
+            ],
+            [
+              "searchRoute",
+              17926752
+            ],
+            [
+              "set",
+              14084312
+            ],
+            [
+              "interaction",
+              8835592
+            ],
+            [
+              "boardIndex",
+              6689800
+            ],
+            [
+              "Set",
+              5793368
+            ],
+            [
+              "segment",
+              4800096
+            ],
+            [
+              "add",
+              4029304
+            ],
+            [
+              "geometry",
+              3934408
+            ]
+          ]
+        },
+        "quick": {
+          "status": "improved",
+          "moved": 7,
+          "search": {
+            "evaluations": 3600,
+            "shortlisted": 44,
+            "pathAlternatives": 0,
+            "validated": 45,
+            "passes": 2,
+            "singleMoves": 7,
+            "rejected": {
+              "footprint": 855,
+              "occupied-hole": 633,
+              "strip-ownership": 630,
+              "blocked-hole": 55,
+              "pin-spacing": 1323,
+              "movement-limit": 56,
+              "no-score-improvement": 35,
+              "regression-limit": 2
+            },
+            "exhausted": true,
+            "coordinated": {
+              "probes": 0,
+              "shortlisted": 0,
+              "exhausted": false,
+              "sizes": {},
+              "operations": {},
+              "swaps": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 13,
+            "snapshot": 7,
+            "geometry": 86,
+            "greedy candidates": 13,
+            "reconstruction": 19,
+            "validation": 40,
+            "routing": 104
+          },
+          "sampledBytes": 178981056,
+          "topAllocations": [
+            [
+              "next",
+              34195728
+            ],
+            [
+              "(anonymous)",
+              25793936
+            ],
+            [
+              "searchRoute",
+              18082280
+            ],
+            [
+              "set",
+              13852640
+            ],
+            [
+              "interaction",
+              8712128
+            ],
+            [
+              "boardIndex",
+              6501224
+            ],
+            [
+              "Set",
+              5849312
+            ],
+            [
+              "segment",
+              5046720
+            ],
+            [
+              "add",
+              4043168
+            ],
+            [
+              "geometry",
+              3695408
+            ]
+          ]
+        },
+        "balanced": {
+          "status": "improved",
+          "moved": 7,
+          "search": {
+            "evaluations": 3600,
+            "shortlisted": 44,
+            "pathAlternatives": 0,
+            "validated": 45,
+            "passes": 2,
+            "singleMoves": 7,
+            "rejected": {
+              "footprint": 855,
+              "occupied-hole": 633,
+              "strip-ownership": 630,
+              "blocked-hole": 55,
+              "pin-spacing": 1323,
+              "movement-limit": 56,
+              "no-score-improvement": 35,
+              "regression-limit": 2
+            },
+            "exhausted": true,
+            "coordinated": {
+              "probes": 0,
+              "shortlisted": 0,
+              "exhausted": false,
+              "sizes": {},
+              "operations": {},
+              "swaps": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 9,
+            "snapshot": 10,
+            "geometry": 92,
+            "greedy candidates": 13,
+            "reconstruction": 12,
+            "validation": 46,
+            "routing": 100
+          },
+          "sampledBytes": 177441832,
+          "topAllocations": [
+            [
+              "next",
+              33474152
+            ],
+            [
+              "(anonymous)",
+              24964584
+            ],
+            [
+              "searchRoute",
+              18000088
+            ],
+            [
+              "set",
+              14008128
+            ],
+            [
+              "interaction",
+              8359832
+            ],
+            [
+              "boardIndex",
+              6961536
+            ],
+            [
+              "Set",
+              5778896
+            ],
+            [
+              "segment",
+              4782144
+            ],
+            [
+              "add",
+              3838360
+            ],
+            [
+              "buildNets",
+              3692904
+            ]
+          ]
+        },
+        "deep": {
+          "status": "improved",
+          "moved": 7,
+          "search": {
+            "evaluations": 3600,
+            "shortlisted": 44,
+            "pathAlternatives": 0,
+            "validated": 45,
+            "passes": 2,
+            "singleMoves": 7,
+            "rejected": {
+              "footprint": 855,
+              "occupied-hole": 633,
+              "strip-ownership": 630,
+              "blocked-hole": 55,
+              "pin-spacing": 1323,
+              "movement-limit": 56,
+              "no-score-improvement": 35,
+              "regression-limit": 2
+            },
+            "exhausted": true,
+            "coordinated": {
+              "probes": 0,
+              "shortlisted": 0,
+              "exhausted": false,
+              "sizes": {},
+              "operations": {},
+              "swaps": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 15,
+            "snapshot": 8,
+            "geometry": 91,
+            "greedy candidates": 12,
+            "reconstruction": 18,
+            "validation": 47,
+            "routing": 101
+          },
+          "sampledBytes": 175340488,
+          "topAllocations": [
+            [
+              "next",
+              32667544
+            ],
+            [
+              "(anonymous)",
+              24524368
+            ],
+            [
+              "searchRoute",
+              18147032
+            ],
+            [
+              "set",
+              13470296
+            ],
+            [
+              "interaction",
+              8565328
+            ],
+            [
+              "boardIndex",
+              6855608
+            ],
+            [
+              "Set",
+              5504544
+            ],
+            [
+              "segment",
+              4678152
+            ],
+            [
+              "add",
+              3874368
+            ],
+            [
+              "validateProject",
+              3604328
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "dense-locked-group",
+      "seed": 1931,
+      "profiles": {
+        "v32": {
+          "status": "improved",
+          "moved": 0,
+          "search": {
+            "evaluations": 382,
+            "shortlisted": 12,
+            "pathAlternatives": 0,
+            "validated": 13,
+            "passes": 1,
+            "rejected": {
+              "footprint": 62,
+              "occupied-hole": 36,
+              "strip-ownership": 93,
+              "pin-spacing": 147,
+              "blocked-hole": 7,
+              "regression-limit": 11,
+              "movement-limit": 2,
+              "no-score-improvement": 1
+            },
+            "exhausted": false
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 7,
+            "snapshot": 3,
+            "geometry": 10,
+            "greedy candidates": 4,
+            "reconstruction": 6,
+            "validation": 10,
+            "routing": 3
+          },
+          "sampledBytes": 26460760,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              5386152
+            ],
+            [
+              "set",
+              3303336
+            ],
+            [
+              "next",
+              3097312
+            ],
+            [
+              "boardIndex",
+              1911184
+            ],
+            [
+              "geometry",
+              882016
+            ],
+            [
+              "buildNets",
+              871656
+            ],
+            [
+              "closestHole",
+              869912
+            ],
+            [
+              "push",
+              860528
+            ],
+            [
+              "rotatePoint",
+              722400
+            ],
+            [
+              "values",
+              566632
+            ]
+          ]
+        },
+        "quick": {
+          "status": "improved",
+          "moved": 0,
+          "search": {
+            "evaluations": 382,
+            "shortlisted": 12,
+            "pathAlternatives": 0,
+            "validated": 13,
+            "passes": 1,
+            "singleMoves": 0,
+            "rejected": {
+              "footprint": 62,
+              "occupied-hole": 36,
+              "strip-ownership": 93,
+              "pin-spacing": 147,
+              "blocked-hole": 7,
+              "regression-limit": 11,
+              "movement-limit": 2,
+              "no-score-improvement": 1
+            },
+            "exhausted": false,
+            "coordinated": {
+              "probes": 0,
+              "shortlisted": 0,
+              "exhausted": false,
+              "sizes": {},
+              "operations": {},
+              "swaps": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 9,
+            "snapshot": 3,
+            "geometry": 11,
+            "greedy candidates": 4,
+            "reconstruction": 9,
+            "validation": 9,
+            "routing": 3
+          },
+          "sampledBytes": 26499592,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              5338600
+            ],
+            [
+              "set",
+              3352424
+            ],
+            [
+              "next",
+              3212248
+            ],
+            [
+              "boardIndex",
+              1968288
+            ],
+            [
+              "push",
+              940752
+            ],
+            [
+              "buildNets",
+              854712
+            ],
+            [
+              "geometry",
+              825112
+            ],
+            [
+              "rotatePoint",
+              812688
+            ],
+            [
+              "closestHole",
+              804488
+            ],
+            [
+              "values",
+              624304
+            ]
+          ]
+        },
+        "balanced": {
+          "status": "improved",
+          "moved": 2,
+          "search": {
+            "evaluations": 394,
+            "shortlisted": 13,
+            "pathAlternatives": 0,
+            "validated": 14,
+            "passes": 1,
+            "singleMoves": 0,
+            "rejected": {
+              "footprint": 62,
+              "occupied-hole": 36,
+              "strip-ownership": 93,
+              "pin-spacing": 147,
+              "blocked-hole": 7,
+              "regression-limit": 11,
+              "movement-limit": 2,
+              "no-score-improvement": 1,
+              "coordinated-low-potential": 3,
+              "coordinated-strip-ownership": 1,
+              "coordinated-pin-spacing": 4,
+              "coordinated-footprint": 3
+            },
+            "exhausted": false,
+            "coordinated": {
+              "probes": 12,
+              "shortlisted": 1,
+              "exhausted": false,
+              "sizes": {
+                "2": 1
+              },
+              "operations": {
+                "translation": 1
+              },
+              "swaps": {
+                "probes": 1,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 11,
+                "shortlisted": 1,
+                "accepted": 1
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 7,
+            "snapshot": 4,
+            "geometry": 10,
+            "greedy candidates": 5,
+            "reconstruction": 5,
+            "validation": 13,
+            "coordinated alternatives": 3,
+            "routing": 3
+          },
+          "sampledBytes": 27775280,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              5340832
+            ],
+            [
+              "set",
+              3617968
+            ],
+            [
+              "next",
+              3318952
+            ],
+            [
+              "boardIndex",
+              1687472
+            ],
+            [
+              "buildNets",
+              1159968
+            ],
+            [
+              "closestHole",
+              911200
+            ],
+            [
+              "geometry",
+              866624
+            ],
+            [
+              "push",
+              850968
+            ],
+            [
+              "rotatePoint",
+              787912
+            ],
+            [
+              "values",
+              681568
+            ]
+          ]
+        },
+        "deep": {
+          "status": "improved",
+          "moved": 2,
+          "search": {
+            "evaluations": 442,
+            "shortlisted": 16,
+            "pathAlternatives": 0,
+            "validated": 17,
+            "passes": 1,
+            "singleMoves": 0,
+            "rejected": {
+              "footprint": 62,
+              "occupied-hole": 36,
+              "strip-ownership": 93,
+              "pin-spacing": 147,
+              "blocked-hole": 7,
+              "regression-limit": 11,
+              "movement-limit": 2,
+              "no-score-improvement": 2,
+              "coordinated-low-potential": 8,
+              "coordinated-strip-ownership": 13,
+              "coordinated-pin-spacing": 22,
+              "coordinated-footprint": 12,
+              "coordinated-movement-limit": 1
+            },
+            "exhausted": false,
+            "coordinated": {
+              "probes": 60,
+              "shortlisted": 4,
+              "exhausted": false,
+              "sizes": {
+                "2": 3
+              },
+              "operations": {
+                "translation": 3
+              },
+              "swaps": {
+                "probes": 3,
+                "shortlisted": 0,
+                "accepted": 0
+              },
+              "groups": {
+                "probes": 57,
+                "shortlisted": 4,
+                "accepted": 3
+              },
+              "repeated": {
+                "probes": 0,
+                "shortlisted": 0,
+                "accepted": 0
+              }
+            }
+          },
+          "interval": 8192,
+          "stages": {
+            "other": 7,
+            "snapshot": 6,
+            "geometry": 9,
+            "greedy candidates": 5,
+            "reconstruction": 7,
+            "validation": 13,
+            "coordinated alternatives": 8,
+            "routing": 3
+          },
+          "sampledBytes": 33829816,
+          "topAllocations": [
+            [
+              "(anonymous)",
+              6806880
+            ],
+            [
+              "set",
+              4331080
+            ],
+            [
+              "next",
+              4142976
+            ],
+            [
+              "boardIndex",
+              2454552
+            ],
+            [
+              "geometry",
+              1557056
+            ],
+            [
+              "buildNets",
+              1398192
+            ],
+            [
+              "closestHole",
+              1132896
+            ],
+            [
+              "rotatePoint",
+              960704
+            ],
+            [
+              "push",
+              834704
+            ],
+            [
+              "values",
+              640592
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

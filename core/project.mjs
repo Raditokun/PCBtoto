@@ -353,9 +353,10 @@ function tokenize(line, index) {
   return tokens;
 }
 
-export function parseCDL(source) {
+export function parseCDL(source, { logical = false } = {}) {
   if (typeof source !== 'string' || source.length > 1000000) issue('Circuit Description must be text under 1 MB');
   const project = emptyProject();
+  if (logical) project.board = false;
   const lines = source.split(/\r?\n/).flatMap((raw, index) => {
     const line = raw.trim();
     if (!line || line.startsWith('#')) return [];
@@ -379,6 +380,7 @@ export function parseCDL(source) {
   if (active) issue('Missing end for module');
   const globals = Object.create(null);
   let hasTitle = false;
+  let hasBoardDirective = false, hasOmittedPose = false;
   let instructionsLeft = 20000;
   let charactersLeft = 4000000;
   const emissionLimits = {boards:16,junctions:500,labels:1000,assertions:100,stimuli:1000,probes:100,ports:100};
@@ -410,13 +412,17 @@ export function parseCDL(source) {
         const endpoint = key => key?.startsWith('&') ? `&${prefix}${key.slice(1)}` : key && !key.startsWith('@') ? `${prefix}${key}` : key;
         if (command === 'param') Object.assign(values, options(args, line));
         else if (command === 'circuit' && !prefix && !hasTitle && args.length === 1) { project.name = scalar(a); hasTitle = true; }
-        else if (command === 'board' && !prefix && ['on','off'].includes(a) && args.length === 1) project.board = a === 'on';
+        else if (command === 'board' && !prefix && ['on','off'].includes(a) && args.length === 1) {
+          project.board = a === 'on';
+          hasBoardDirective = true;
+        }
         else if (command === 'breadboard' && !prefix && c === 'at' && d !== undefined && e !== undefined) {
           const { rotate = 0, rails = defaultRails(b), cuts = '', ...unknown } = options(rest,line);
           if (Object.keys(unknown).length || typeof cuts !== 'string') issue('Invalid breadboard option');
           emit('boards',{ id:a,type:b,x:Number(d),y:Number(e),rotation:rotate,rails,cuts:cuts?cuts.split(','):[] });
-        } else if (command === 'junction' && b === 'at' && args.length === 4) {
-          emit('junctions',{ id:`${prefix}${a}`,x:Number(c)+offset.x,y:Number(d)+offset.y });
+        } else if (command === 'junction' && (b === 'at' && args.length === 4 || logical && args.length === 1)) {
+          if (b !== 'at') hasOmittedPose = true;
+          emit('junctions',{ id:`${prefix}${a}`,x:b==='at'?Number(c)+offset.x:0,y:b==='at'?Number(d)+offset.y:0 });
         } else if (command === 'net' && args.length >= 2) {
           for (const pin of args.slice(1)) emit('labels',{ name:a,pin:endpoint(pin) });
         } else if (command === 'assert' && a === 'at' && args.length >= 5) {
@@ -435,10 +441,12 @@ export function parseCDL(source) {
           if (Object.hasOwn(project.groups,a)) issue(`Duplicate group ${a}`);
           project.groups[a]=args.slice(1);
         }
-        else if (command === 'part' && c === 'at' && args.length >= 5 && safeKey(a)) {
+        else if (command === 'part' && safeKey(a) && b && (c === 'at' ? args.length >= 5 : logical)) {
           if (project.parts.length >= 350) issue('Circuit exceeds the component limit');
-          const { rotate = 0, note, locked, ...props } = options(rest, line);
-          project.parts.push({ id: `${prefix}${a}`, type: b, x: Number(d) + offset.x, y: Number(e) + offset.y, rotation: rotate, props, ...(note===undefined?{}:{note}),...(locked===undefined?{}:{locked}) });
+          const placed=c==='at';
+          if (!placed) hasOmittedPose = true;
+          const { rotate = 0, note, locked, ...props } = options(placed?rest:args.slice(2), line);
+          project.parts.push({ id: `${prefix}${a}`, type: b, x: placed?Number(d)+offset.x:0, y: placed?Number(e)+offset.y:0, rotation: rotate, props, ...(note===undefined?{}:{note}),...(locked===undefined?{}:{locked}) });
         } else if (command === 'wire' && a && b) {
           if (project.wires.length >= 2000) issue('Circuit exceeds the wire limit');
           const { id, color = 'green', via: route, kind, ...unknown } = options(args.slice(2), line);
@@ -450,9 +458,13 @@ export function parseCDL(source) {
           const settings = options(args, line);
           if (Object.keys(settings).some(key => !['duration', 'step','adaptive'].includes(key))) issue('Unknown simulation setting');
           for (const [key,value] of Object.entries(settings)) project.simulation[key]=engineeringValue(value,'s');
-        } else if (command === 'use' && safeKey(b) && c === 'at' && Number.isFinite(Number(d)) && Number.isFinite(Number(e)) && modules.has(a)) {
+        } else if (command === 'use' && safeKey(b) && modules.has(a) &&
+            (c === 'at' ? Number.isFinite(Number(d)) && Number.isFinite(Number(e)) : logical)) {
           const module = modules.get(a);
-          execute(module.entries, { ...values, ...module.params, ...options(rest, line) }, `${prefix}${b}-`, { x: Number(d) + offset.x, y: Number(e) + offset.y }, depth + 1);
+          const placed=c==='at';
+          if (!placed) hasOmittedPose = true;
+          execute(module.entries, { ...values, ...module.params, ...options(placed?rest:args.slice(2), line) }, `${prefix}${b}-`,
+            placed?{ x: Number(d) + offset.x, y: Number(e) + offset.y }:offset, depth + 1);
         } else if (command === 'meta' && !prefix) {
           const data = JSON.parse(tokens[0]);
           if (!plain(data)) issue('Metadata must be an object');
@@ -466,6 +478,7 @@ export function parseCDL(source) {
   }
   execute(entries, globals);
   if (!hasTitle) issue('Add a circuit "Name" declaration');
+  if (logical && !hasBoardDirective && !hasOmittedPose) project.board = true;
   return validateProject(project);
 }
 
