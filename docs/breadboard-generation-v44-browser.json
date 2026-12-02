@@ -1,0 +1,585 @@
+{
+  "checks": [
+    "Schematic menu, board selection, Generate Only, preview cancel",
+    "Positionless rc, bb400, wires, continuous",
+    "Positionless transistor, bb400, full, quick, split",
+    "Positionless switch, bb170, wires",
+    "Positionless timer, bb830, full, balanced, continuous",
+    "Positionless counter, bb400, full, deep, continuous",
+    "Positionless ics, bb830, wires, split",
+    "Unsupported footprint, capacity, and malformed CDL diagnostics",
+    "Real core search budget exhaustion, with a reduced test limit",
+    "Valid fallback preview",
+    "Cancel during generation and deliver a late response",
+    "Cancel during optimization and deliver a late response",
+    "Eight repeated advanced generation runs with idle worker and DOM checks",
+    "Apply, separate saved source, persisted access maps, simulation, and existing Auto Clean",
+    "Manual edit, verify, undo/redo, and separate stale source status",
+    "Actual JSON export, import and verification, saved access maps, and rejection of existing seating"
+  ],
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36",
+  "isolated": false,
+  "preciseMemoryAPI": false,
+  "canObserveLongTasks": true,
+  "idle": {
+    "heap": 10000000,
+    "nodes": 6434,
+    "workers": 0
+  },
+  "final": {
+    "heap": 10000000,
+    "nodes": 7785,
+    "workers": 0
+  },
+  "workerCount": 76,
+  "workerTerminations": 76,
+  "measuredGeneration": [
+    {
+      "mode": "wires",
+      "repetition": 0,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8892,
+        "workers": 0
+      },
+      "worker": {
+        "created": 3890.5,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 44.79999999701977
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 90.70000000298023
+          },
+          {
+            "phase": "optimization",
+            "ms": 106.59999999403954
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 147.29999999701977
+          },
+          {
+            "phase": "final-validation",
+            "ms": 154.29999999701977
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 166.29999999701977,
+        "elapsedCoreMs": 117.59999999403954,
+        "terminated": 4056.9000000059605,
+        "previewDomMs": 8.799999997019768,
+        "previewFrameMs": 30.400000005960464
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "window": [
+        3788.2999999970198,
+        4216.79999999702
+      ],
+      "sampledHeapPeak": 10000000
+    },
+    {
+      "mode": "wires",
+      "repetition": 1,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8892,
+        "workers": 0
+      },
+      "worker": {
+        "created": 4301.5999999940395,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 37.1000000089407
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 72.5
+          },
+          {
+            "phase": "optimization",
+            "ms": 86.5
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 131.5
+          },
+          {
+            "phase": "final-validation",
+            "ms": 136.6000000089407
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 147.1000000089407,
+        "elapsedCoreMs": 106.3999999910593,
+        "terminated": 4448.70000000298,
+        "previewDomMs": 10.200000002980232,
+        "previewFrameMs": 27.899999991059303
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "window": [
+        4216.79999999702,
+        4615.9000000059605
+      ],
+      "sampledHeapPeak": 10000000
+    },
+    {
+      "mode": "wires",
+      "repetition": 2,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8892,
+        "workers": 0
+      },
+      "worker": {
+        "created": 4714.5999999940395,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 37.80000001192093
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 75.6000000089407
+          },
+          {
+            "phase": "optimization",
+            "ms": 89.40000000596046
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 132.80000001192093
+          },
+          {
+            "phase": "final-validation",
+            "ms": 138.30000001192093
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 149.90000000596046,
+        "elapsedCoreMs": 107.90000000596046,
+        "terminated": 4864.5999999940395,
+        "previewDomMs": 7.0999999940395355,
+        "previewFrameMs": 29.5
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "window": [
+        4616,
+        5016.0999999940395
+      ],
+      "sampledHeapPeak": 10000000
+    },
+    {
+      "mode": "wires",
+      "repetition": 3,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8892,
+        "workers": 0
+      },
+      "worker": {
+        "created": 5099.9000000059605,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 39.5
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 77.8999999910593
+          },
+          {
+            "phase": "optimization",
+            "ms": 92.79999999701977
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 136.59999999403954
+          },
+          {
+            "phase": "final-validation",
+            "ms": 147.59999999403954
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 155.29999999701977,
+        "elapsedCoreMs": 112.90000000596046,
+        "terminated": 5255.29999999702,
+        "previewDomMs": 9.700000002980232,
+        "previewFrameMs": 22.899999991059303
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "window": [
+        5016.20000000298,
+        5416.0999999940395
+      ],
+      "sampledHeapPeak": 10000000
+    },
+    {
+      "mode": "full",
+      "repetition": 0,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6803,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8887,
+        "workers": 0
+      },
+      "worker": {
+        "created": 5499.4000000059605,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 34.29999999701977
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 74.5
+          },
+          {
+            "phase": "optimization",
+            "ms": 88.09999999403954
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 230.79999999701977
+          },
+          {
+            "phase": "final-validation",
+            "ms": 234
+          },
+          {
+            "phase": "optimization",
+            "ms": 239.59999999403954
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 263.8999999910593
+          },
+          {
+            "phase": "final-validation",
+            "ms": 268.29999999701977
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 282,
+        "elapsedCoreMs": 241.6000000089407,
+        "terminated": 5781.5,
+        "previewDomMs": 6.899999991059303,
+        "previewFrameMs": 30.69999998807907
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6798,
+        "workers": 0
+      },
+      "window": [
+        5416.20000000298,
+        5935
+      ],
+      "sampledHeapPeak": 10000000
+    },
+    {
+      "mode": "full",
+      "repetition": 1,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6798,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8887,
+        "workers": 0
+      },
+      "worker": {
+        "created": 6008.70000000298,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 41.29999999701977
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 76.3999999910593
+          },
+          {
+            "phase": "optimization",
+            "ms": 90.3999999910593
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 235
+          },
+          {
+            "phase": "final-validation",
+            "ms": 238.20000000298023
+          },
+          {
+            "phase": "optimization",
+            "ms": 243.70000000298023
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 265.79999999701977
+          },
+          {
+            "phase": "final-validation",
+            "ms": 272.79999999701977
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 279.79999999701977,
+        "elapsedCoreMs": 234.5,
+        "terminated": 6288.5,
+        "previewDomMs": 7.700000002980232,
+        "previewFrameMs": 21.599999994039536
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6798,
+        "workers": 0
+      },
+      "window": [
+        5935,
+        6449.70000000298
+      ],
+      "sampledHeapPeak": 10000000
+    },
+    {
+      "mode": "full",
+      "repetition": 2,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6798,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8887,
+        "workers": 0
+      },
+      "worker": {
+        "created": 6537.29999999702,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 37.6000000089407
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 75.1000000089407
+          },
+          {
+            "phase": "optimization",
+            "ms": 86.70000000298023
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 222.90000000596046
+          },
+          {
+            "phase": "final-validation",
+            "ms": 227.70000000298023
+          },
+          {
+            "phase": "optimization",
+            "ms": 233.79999999701977
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 260.29999999701977
+          },
+          {
+            "phase": "final-validation",
+            "ms": 265
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 276.20000000298023,
+        "elapsedCoreMs": 233.70000000298023,
+        "terminated": 6813.5,
+        "previewDomMs": 7.200000002980232,
+        "previewFrameMs": 30.599999994039536
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6798,
+        "workers": 0
+      },
+      "window": [
+        6449.79999999702,
+        6965.5999999940395
+      ],
+      "sampledHeapPeak": 10000000
+    },
+    {
+      "mode": "full",
+      "repetition": 3,
+      "idle": {
+        "heap": 10000000,
+        "nodes": 6798,
+        "workers": 0
+      },
+      "preview": {
+        "heap": 10000000,
+        "nodes": 8887,
+        "workers": 0
+      },
+      "worker": {
+        "created": 7052.79999999702,
+        "phases": [
+          {
+            "phase": "generation",
+            "ms": 36.6000000089407
+          },
+          {
+            "phase": "initial-validation",
+            "ms": 71.1000000089407
+          },
+          {
+            "phase": "optimization",
+            "ms": 83.70000000298023
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 227.20000000298023
+          },
+          {
+            "phase": "final-validation",
+            "ms": 231.90000000596046
+          },
+          {
+            "phase": "optimization",
+            "ms": 238.1000000089407
+          },
+          {
+            "phase": "physical-validation",
+            "ms": 261
+          },
+          {
+            "phase": "final-validation",
+            "ms": 267.1000000089407
+          }
+        ],
+        "operation": "generate",
+        "resultMs": 279.1000000089407,
+        "elapsedCoreMs": 238.20000000298023,
+        "terminated": 7331.9000000059605,
+        "previewDomMs": 6.699999988079071,
+        "previewFrameMs": 31.099999994039536
+      },
+      "after": {
+        "heap": 10000000,
+        "nodes": 6798,
+        "workers": 0
+      },
+      "window": [
+        6965.5999999940395,
+        7485
+      ],
+      "sampledHeapPeak": 10000000
+    }
+  ],
+  "longTasks": [],
+  "reopened": {
+    "status": "Verified against source snapshot · Source changed",
+    "ports": {
+      "Analog supply": "@B.T+10",
+      "Data": "@B.G3",
+      "Digital supply": "@B.B+1",
+      "Latch": "@B.G5",
+      "Return": "@B.T-7",
+      "Serial output": "@B.G2"
+    },
+    "junctions": {
+      "Analog": "@B.T+10",
+      "Digital": "@B.B+1",
+      "Return": "@B.T-7"
+    }
+  },
+  "rendererMemory": {
+    "idle": {
+      "JSEventListeners": 35,
+      "Nodes": 10180,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 2,
+      "JSHeapUsedSize": 4925248,
+      "JSHeapTotalSize": 26214400
+    },
+    "active-early": {
+      "JSEventListeners": 42,
+      "Nodes": 10406,
+      "WorkerGlobalScopes": 2,
+      "DetachedScriptStates": 2,
+      "JSHeapUsedSize": 4972680,
+      "JSHeapTotalSize": 26214400
+    },
+    "active-later": {
+      "JSEventListeners": 42,
+      "Nodes": 10408,
+      "WorkerGlobalScopes": 2,
+      "DetachedScriptStates": 2,
+      "JSHeapUsedSize": 4976236,
+      "JSHeapTotalSize": 26214400
+    },
+    "preview": {
+      "JSEventListeners": 55,
+      "Nodes": 12880,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 2,
+      "JSHeapUsedSize": 9450308,
+      "JSHeapTotalSize": 27340800
+    },
+    "closed": {
+      "JSEventListeners": 55,
+      "Nodes": 12883,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 2,
+      "JSHeapUsedSize": 9708004,
+      "JSHeapTotalSize": 27340800
+    }
+  }
+}

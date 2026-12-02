@@ -14,6 +14,7 @@
     <div class="top-divider"></div>
     <button class="project-button" data-action="projects" title="Project menu"><span data-icon="folder"></span><span id="project-name">LED Blink Circuit</span><span data-icon="chevron"></span></button>
     <span class="save-state" id="save-state"><span class="status-dot"></span> Saved locally</span>
+    <button class="text-btn" id="breadboard-verification" data-action="verify-breadboard" hidden></button>
     <div class="top-spacer"></div>
     <div class="top-history" aria-label="History"><button class="icon-btn" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" data-icon="undo"></button><button class="icon-btn" data-action="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-icon="redo"></button></div>
     <div class="top-divider tools-divider"></div>
@@ -68,7 +69,7 @@
         </div>
         <div class="dock-body" id="dock-body">
           <div class="editor-pane" id="editor-pane">
-            <div class="pane-header"><button class="file-tab" data-action="main-file" title="Circuit description"><span data-icon="filecode"></span><span id="code-filename">circuit.cdl</span></button><div class="firmware-files" id="firmware-files" hidden></div><span id="code-state" class="code-state">In sync</span><button class="text-btn" data-action="search-code" title="Find and replace" aria-label="Find and replace" data-icon="search"></button><button class="apply-btn" data-action="apply-code" id="apply-code" hidden>Apply code</button></div>
+            <div class="pane-header"><button class="file-tab" data-action="main-file" title="Circuit description"><span data-icon="filecode"></span><span id="code-filename">circuit.cdl</span></button><div class="firmware-files" id="firmware-files" hidden></div><span id="code-state" class="code-state">In sync</span><button class="text-btn generate-breadboard" data-action="generate-breadboard" id="generate-breadboard-code">Generate Breadboard</button><button class="text-btn" data-action="search-code" title="Find and replace" aria-label="Find and replace" data-icon="search"></button><button class="apply-btn" data-action="apply-code" id="apply-code" hidden>Apply code</button></div>
             <div class="editor-search" id="editor-search" hidden><input id="code-find" placeholder="Find" aria-label="Find text"><input id="code-replace" placeholder="Replace" aria-label="Replace with"><button data-action="find-next">Next</button><button data-action="replace-all">Replace all</button></div>
             <div class="code-scroll" id="code-scroll"><pre class="line-numbers" id="line-numbers" aria-hidden="true"></pre><div class="code-input-wrap"><pre class="highlight" id="code-highlight" aria-hidden="true"></pre><textarea id="code-input" aria-label="Circuit code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
             <div id="code-error" class="code-error" role="alert" hidden></div>

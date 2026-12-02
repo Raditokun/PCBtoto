@@ -17,16 +17,8 @@ Milestone labels describe engineering work. The npm package version is stored se
 | V4.1 | Automatic two-pin generation on one explicitly selected breadboard. | [V4.1 API and benchmark](breadboard-generation-v41.md) |
 | V4.2 | Multi-pin and IC generation, including the recovered dense resistor fixture. | [V4.2 API and benchmark](breadboard-generation-v42.md) |
 | V4.3 | Opt-in routing and Full Auto Clean on generated boards, with independent validation and safe fallback. | [V4.3 API and benchmark](breadboard-generation-v43.md) |
+| V4.4 | Editor generation, preflight and verified preview, separate derived projects, and portable access-map verification. | [V4.4 workflow and verification](breadboard-generation-v44.md) |
 
-## Next planned milestone — V4.4 Generate Breadboard editor integration
+## Next priority — usability and component compatibility
 
-V4.4 depends on the V4.3 core API and the editor's existing preview, persistence, and history patterns. Implementation starts when requested or approved. Record the decision for storing a derived project and its junction and port maps before wiring up Apply.
-
-Acceptance criteria for the integration:
-
-- A user can start generation from a logical circuit, select a supported board and cleanup mode, and see eligibility, progress, and meaningful failure or fallback diagnostics.
-- Generation runs in a temporary browser worker. Cancel, completion, errors, and timeouts release worker resources. An outdated preview cannot apply to a changed source.
-- Preview presents only verified results. Apply creates a separate derived layout and preserves the original. Save and reopen preserve the mapping for independent access checks. Use the editor's existing history and persistence paths where applicable.
-- Regression checks cover preview, cancel, stale requests, apply, reopen, and applicable undo/redo. Preserve the earlier generator and Auto Clean baselines. [Execution order](HANDOFF.md) · [Testing](TESTING.md)
-
-Future extensions require their own scope. The current milestone remains single-board editor integration. [Current generation limits](KNOWN_ISSUES.md)
+Observe users completing the schematic-to-breadboard workflow with real circuits. Record which parts block generation and which messages need clearer fixes. Expand footprint support in tested increments that preserve independent copper, placement, and access verification. Use this evidence to scope V5. [Handoff](HANDOFF.md) · [Current generation limits](KNOWN_ISSUES.md)

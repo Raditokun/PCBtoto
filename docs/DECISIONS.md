@@ -25,3 +25,7 @@ Loopback alone cannot separate users or trusted processes on a shared computer. 
 ## ADR-006 · 2026-12-02 · Store development handoffs in Git
 
 People and agents switch devices and sessions. Keep branch-independent startup instructions in `AGENTS.md`, current status in `CURRENT_STATE.md`, and continuation steps in `HANDOFF.md`. Keep decision rationale, historical releases, verified metrics, and ongoing issues in their dedicated documents. Git transfers this context. Browser projects and private environment settings use separate storage and transfer paths. [Session guide](../AGENTS.md) · [Handoff](HANDOFF.md)
+
+## ADR-007 · 2026-12-02 · Store breadboard derivation alongside the editable project
+
+Use a separate browser library record for each applied generated layout. Store an optional versioned `breadboardDerivation` alongside the circuit and bundle it in Project JSON. Preserve the logical CDL, source record ID and SHA-256 revision, selected settings, protected junctions, and external port holes. Run independent verification at reopen and after requested rechecks. Keep verification status in memory and track changes to the source relationship separately. The normal circuit model, simulation, and history continue to operate on the editable layout. [Storage and worker design](breadboard-generation-v44-design.md)

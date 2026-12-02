@@ -1,32 +1,19 @@
 # Development handoff
 
-**Checkpoint 2026-12-02.** V4.3 is complete at code revision `960695d` on `main`. The remote `origin/main` pointed to that revision at the start of this handoff. The working tree was clean. This session added the context documents and README links. Those documentation changes are ready for a separate commit. Recheck Git on each machine. [Current state](CURRENT_STATE.md)
+**Checkpoint 2026-12-02.** V4.4 is implemented in the working tree on `main`. The session started at `ab5e2d2`, tracking `origin/main`. The recommended commit message is `feat: integrate verified breadboard generation in the editor`. [Current state](CURRENT_STATE.md) · [V4.4 verification](breadboard-generation-v44.md#verification)
 
-**Last verification.** All 182 tests passed. CLI validation passed for LED Blink. A fresh V4.3 split-supply timer replay passed all five modes, including reopening and independent access validation. The full benchmark evidence remains in Git. No additional check is pending for the documentation handoff. [Testing](TESTING.md)
+## Resume here
 
-## Resume V4.4 when approved
-
-1. Read [AGENTS.md](../AGENTS.md), [Current state](CURRENT_STATE.md), and [V4.4 acceptance criteria](ROADMAP.md#next-planned-milestone--v44-generate-breadboard-editor-integration). Confirm the checkout and review any newer changes before editing.
-2. Review [the V4.3 API and maps](breadboard-generation-v43.md#use-the-core-api) and the current [editor preview and history flow](../web/app.mjs). First decide how a separately saved derived project will preserve its `junctions` and `portHoles` through save and reopen. Keep original logical source and legacy project compatibility.
-3. Add a temporary generation worker that calls [the existing core generator](../core/breadboard-generation.mjs). Follow [the existing Auto Clean worker](../web/auto-clean-worker.mjs) and editor cleanup lifecycle for completion, timeout, error, cancellation, and stale source checks.
-4. Add board and cleanup selection, progress and diagnostics, and verified Preview, Apply, and Cancel. Connect Apply to the chosen derived-project persistence and existing editor history where applicable.
-5. Test first-generation and cleanup previews, stale input, cancellation, apply, saved access maps on reopen, and applicable undo/redo. Run `npm test` and the relevant compatibility fixtures before updating the handoff. [Testing](TESTING.md)
-
-The initial storage decision and measured Full cleanup memory matter for this integration. The existing validators remain the authority for physical copper and access. [Decisions](DECISIONS.md) · [Known issues](KNOWN_ISSUES.md)
+1. Read [AGENTS.md](../AGENTS.md), [Current state](CURRENT_STATE.md), and [Known issues](KNOWN_ISSUES.md). Run `git status --short --branch`, `git log -5 --oneline`, and `npm test`.
+2. Start the editor with `npm start`. Paste the positionless example in [the V4.4 guide](breadboard-generation-v44.md) into **Circuit code**. Generate a 170-point board, open the access section, and Apply. Reopen it from the project menu and check the verification badge. Copy it to another browser profile with **Project JSON** and check the maps again. [Browser replay](TESTING.md#v44-browser-regression)
+3. Observe users doing the workflow with their own schematics or CDL. Record the source, expected behavior, selected board and rails, and exact preflight or fallback message for each unsuccessful attempt. Keep representative cases with the benchmark fixtures when they can be shared.
+4. Start broader footprint compatibility from the observed package failures. Add seating, pin mapping, copper, and access tests before expanding an eligibility check. Keep the label-masked physical-open regression in GEN-03 and use the completed V4.3 cohort for comparison. [Next priority](ROADMAP.md#next-priority--usability-and-component-compatibility)
 
 ## Transfer the checkpoint
 
-On the current machine, review and commit the documentation by explicit paths. Publish the commit when you authorize the remote update.
+Review and commit the working-tree changes before syncing. The implementation touches `core/breadboard-generation.mjs`, `core/logical-breadboard.mjs`, `web/app.mjs`, `web/index.html`, `web/styles.css`, and the two `web/breadboard-generation*.mjs` modules. It also adds `test/breadboard-editor.test.mjs`, two browser replay files under `tools/`, and the V4.4 documentation, screenshots, and browser report under `docs/`. [Changed paths by responsibility](breadboard-generation-v44.md#implementation)
 
-```sh
-git status --short --branch
-git add -- AGENTS.md README.md docs/PROJECT_CONTEXT.md docs/CURRENT_STATE.md docs/ARCHITECTURE.md docs/DECISIONS.md docs/ROADMAP.md docs/KNOWN_ISSUES.md docs/TESTING.md docs/HANDOFF.md docs/CHANGELOG.md
-git diff --cached --stat
-git commit -m "docs: establish persistent project context and cross-device handoff"
-git push origin main
-```
-
-On the other machine, install a [supported Node version](TESTING.md#setup-on-a-new-computer). For a new checkout run `git clone https://github.com/Raditokun/PCBtoto.git` and `cd PCBtoto`. From a clean checkout, run:
+On the destination computer, install a [supported Node version](TESTING.md#setup-on-a-new-computer). If needed, clone the repository, then run the following from a clean checkout after the checkpoint is available on the remote.
 
 ```sh
 git status --short --branch
@@ -37,4 +24,4 @@ npm test
 npm start
 ```
 
-Open the checkout in a new Codex session and start with [AGENTS.md](../AGENTS.md). When Git reports local changes or a divergent branch, inspect those changes before integrating. Git transfers repository files. Export any personal circuit you need as Project JSON and import it on the other computer using a private transfer method. The browser library and local published workspace are device-local. The destination server can issue fresh credentials.
+Open the checkout in Codex and start from `AGENTS.md`. The browser library and local published workspace are device-local. Export personal circuits as Project JSON and transfer them privately. The destination server can issue fresh workspace credentials.

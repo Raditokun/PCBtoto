@@ -1940,6 +1940,21 @@ svg text {
   font-variant-numeric:tabular-nums;
 }
 
+.generation-fields {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+  gap:10px;
+}
+
+.generation-fields label[hidden] { display:none; }
+
+.generate-breadboard, #breadboard-verification { white-space:nowrap; }
+#breadboard-verification { overflow:hidden; text-overflow:ellipsis; }
+.generation-issues { font-size:12px; margin:5px 0 0; padding-inline-start:20px; }
+.generation-preview .proposal-preview { pointer-events:auto; }
+.generation-preview .generation-verified { color:#bef78d; }
+.generation-preview summary { cursor:pointer; font-size:12px; }
+
 .dialog-body input:not([type=checkbox]),.dialog-body select,.dialog-body textarea {
   width:100%;
   border:1px solid #3f485b;

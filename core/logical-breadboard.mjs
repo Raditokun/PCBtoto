@@ -113,12 +113,23 @@ function boardCapacity(logical, components, layout) {
   return issues;
 }
 
+/** Component nets need terminal strips even when power rails are available. */
+export function terminalStripIssue(logical, boardType, available) {
+  const required = logical.nets.filter(net => net.terminals.some(pin => !pin.startsWith('&'))).length;
+  if (required > available) return { code: 'insufficient-compatible-strips', subject: boardType, required, available };
+}
+
 /** Normalize once for a caller that needs the logical circuit and its preflight report. */
-export function prepareLogicalBreadboard(source, { boardType, rails } = {}) {
+export function prepareLogicalBreadboard(source, { boardType, rails, rejectPCBLayout = false } = {}) {
   const { project, logical } = normalize(source);
   const components = assessFootprints(project, logical);
   const issues = components.filter(part => !part.kind).map(({ id, type }) =>
     ({ code: 'unsupported-footprint', subject: id, type }));
+  if (rejectPCBLayout) {
+    const { pcb } = project;
+    if (Object.keys(pcb.placement).length || pcb.traces.length || pcb.holes.length ||
+      pcb.vias.length || pcb.nodes.length || pcb.zones.length || pcb.silk.length) issues.push({ code: 'physical-pcb-source' });
+  }
   if (boardType !== undefined) {
     if (!boardTypes.has(boardType)) issues.push({ code: 'unsupported-board', subject: boardType });
     else {

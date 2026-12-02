@@ -4,6 +4,7 @@ For current progress use [Current state](CURRENT_STATE.md). Dates below correspo
 
 ## 2026-12-02
 
+- **V4.4** added Generate Breadboard in the editor with an on-demand worker, preflight, verified preview, editable derived projects, and JSON portability for access mappings. [V4.4 workflow and results](breadboard-generation-v44.md)
 - Established repository-based project context and a cross-device handoff. Verified `main` and its remote baseline, reran all 182 tests, and passed a five-mode V4.3 timer smoke replay. [Handoff](HANDOFF.md)
 - **V4.3** added optional Optimize Wires and Full Auto Clean after generation, independent physical and access verification, guarded fallback, and benchmark renders. [V4.3 report](breadboard-generation-v43.md)
 - **V4.2** added compatible TO-92, potentiometer, tactile, and DIP-8/14/16 generation, including interconnected ICs. Recovered the dense resistor case within the original limits. [V4.2 report](breadboard-generation-v42.md)

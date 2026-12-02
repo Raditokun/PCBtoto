@@ -1,6 +1,6 @@
 import { catalog, categories, wireColors } from '../core/catalog.mjs';
 import { addPart, buildNets, copy, definition, emptyProject, endpointPoint, engineeringValue, movePrototypingBoard, newWire, removeEndpoints, removePart, snapComponent, toCDL, validateProject } from '../core/project.mjs';
-import { addPrototypingBoard, boardIndex, boardPoint, boardTypes } from '../core/prototyping.mjs';
+import { addPrototypingBoard, boardIndex, boardPoint, boardTypes, defaultRails } from '../core/prototyping.mjs';
 import { connectedPlacement, routeCircuitWire } from '../core/layout.mjs';
 import { autoCleanObjectiveLabels, autoCleanPresets, autoCleanWeights } from '../core/auto-clean-objectives.mjs';
 import { importSpiceModel } from '../core/spice-model.mjs';
@@ -16,6 +16,8 @@ import { makeEditor } from './editor.mjs';
 import { icon } from './icons.mjs';
 import { action, byId, consolePanel, filesPanel, inspectorPanel, libraryPanel, number, query, readings } from './panels.mjs';
 import { createSerialMonitor } from './serial.mjs';
+import { generationBoards, generationEfforts, generationIssue, generationModes, generationPhases, generationSettings,
+  makeGenerationRunner, readBreadboardDerivation, sourceRevision, verifiedBreadboard } from './breadboard-generation.mjs';
 
 const storageKey = 'ohmwork.project-library.v1';
 const workspaceTokenKey = 'ohmwork.workspace-access';
@@ -58,6 +60,7 @@ const library = readLibrary();
 const record = library.records[library.active];
 const state = {
   project: record.project, source: record.source ?? toCDL(record.project), draft: record.draft ?? null, draftStale: false, codeError: '', file: 'circuit.cdl',
+  derivation: readBreadboardDerivation(record.breadboardDerivation), breadboardVerification: '', sourceRelationship: '',
   selection: record.project.parts.find(part=>part.id==='R1') ? {kind:'part',id:'R1'} : null,
   selectedParts:[], highlight:'', boardPlacement:'', wireStyle:'jumper',
   mode:'breadboard', libTab:'components', inspectorTab:'properties', dockTab:'code', dockSize:'normal', category:'All', search:'',
@@ -72,6 +75,10 @@ const history = { undo:[], redo:[] };
 let codeTimer;
 let cleanupTask;
 let cleanupPreview;
+const generationRunner = makeGenerationRunner(() => new Worker('/web/breadboard-generation-worker.mjs',{type:'module'}));
+let generationContext;
+let generationPreview;
+let derivationCheck;
 let pendingDraft;
 let pendingImport;
 let firmwareTimer;
@@ -85,6 +92,7 @@ let lastGlow = '';
 
 function persist() {
   const current = { project:state.project, source:state.source, draft:state.draft, edited:now() };
+  if (state.derivation) current.breadboardDerivation = state.derivation;
   library.records[library.active] = current;
   const status = byId('save-state');
   try {
@@ -111,6 +119,10 @@ function setProject(next, { source, preserveDraft = false, undoable = true, cont
   const code = source ?? toCDL(normalized);
   const libraryChanged = JSON.stringify(normalized.custom) !== JSON.stringify(state.project.custom);
   const changed = JSON.stringify(normalized) !== JSON.stringify(state.project) || code !== state.source;
+  if (changed && state.derivation) {
+    if (derivationCheck) cancelDerivationCheck();
+    state.breadboardVerification = 'Edited · recheck layout';
+  }
   if (changed && undoable) {
     history.undo.push(snapshot());
     if (history.undo.length > 120) history.undo.shift();
@@ -149,16 +161,26 @@ function navigateHistory(direction) {
   setProject(item.project,{source:item.source,preserveDraft:true,undoable:false});
 }
 
-function openProject(key, project, source) {
+function openProject(key, project, source, verified = false) {
+  if (generationContext) closeDialog();
   flushFirmware();
   clearTimeout(codeTimer);
-  if (project) library.records[key] = {project,source:source ?? toCDL(project),draft:null,edited:now()};
+  if (derivationCheck) cancelDerivationCheck();
+  if (project) {
+    const { breadboardDerivation, ...circuit } = project;
+    library.records[key] = {project:circuit,source:source ?? toCDL(circuit),draft:null,edited:now(),breadboardDerivation};
+  }
   const item = library.records[key];
   library.active = key;
-  Object.assign(state,{selection:null,selectedParts:[],highlight:'',file:'circuit.cdl',mode:'breadboard',dockTab:'code',draft:null,codeError:'',wireStart:'',bends:[],drag:null,zoom:1,pan:{x:0,y:0},signal:'',analysis:'transient'});
+  Object.assign(state,{selection:null,selectedParts:[],highlight:'',file:'circuit.cdl',mode:'breadboard',dockTab:'code',draft:null,codeError:'',wireStart:'',bends:[],drag:null,zoom:1,pan:{x:0,y:0},signal:'',analysis:'transient',derivation:null,breadboardVerification:'',sourceRelationship:''});
   history.undo.length = history.redo.length = 0;
+  state.derivation = readBreadboardDerivation(item.breadboardDerivation);
   setProject(item.project,{source:item.source,undoable:false});
   if (item.draft !== null && item.draft !== undefined) { state.draft = item.draft; state.draftStale = true; persist(); renderEditor(); }
+  if (state.derivation) {
+    if (verified) { state.breadboardVerification = 'Verified against source snapshot'; renderBreadboardStatus(); void refreshSourceRelationship(); }
+    else verifyDerivedBreadboard();
+  } else if (item.breadboardDerivation !== undefined) toast('Breadboard derivation metadata was invalid. The circuit itself is open.',true);
 }
 
 function toast(message,error = false) {
@@ -255,6 +277,7 @@ function renderEditor() {
   byId('code-state').textContent = firmware ? 'Local file' : state.draft === null ? 'In sync' : state.draftStale ? 'Draft differs' : 'Editing';
   byId('code-state').classList.toggle('pending',!firmware && state.draft !== null);
   byId('apply-code').hidden = firmware || state.draft === null;
+  byId('generate-breadboard-code').hidden = firmware;
   byId('code-error').hidden = firmware || !state.codeError;
   byId('code-error').textContent = state.codeError;
 }
@@ -536,6 +559,7 @@ function renderTabs() {
 
 function render() {
   renderTabs();
+  renderBreadboardStatus();
   byId('project-name').textContent=state.project.name;
   query('[data-action=undo]').disabled=!history.undo.length;
   query('[data-action=redo]').disabled=!history.redo.length;
@@ -952,13 +976,248 @@ function showDialog(title,content) {
 
 const dialogButtons = (primary='Apply') => `<div class="dialog-buttons">${action('close-dialog','Cancel','','','soft-button')}<button class="solid-button" type="submit">${esc(primary)}</button></div>`;
 const formDialog = (title,form,body,submit) => showDialog(title,`<form class="dialog-body" data-form="${form}">${body}<p class="dialog-error" hidden></p>${dialogButtons(submit)}</form>`);
-const closeDialog = () => dialog.close();
+const closeDialog = () => { if (generationContext) clearGeneration(); dialog.close(); };
 const inputField = (name,label,value,attrs='') => `<label>${esc(label)}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
 
 const cleanupSwitches=[['signalFlow','Left-to-right signal flow'],['powerGround','Power above and ground below'],
   ['grouping','Functional grouping'],['symmetry','Symmetry for matched branches'],['orientation','Consistent passive orientation']];
 const cleanupMetrics=Object.entries(autoCleanObjectiveLabels);
 const cleanupThresholds=Object.keys(autoCleanPresets.balanced.thresholds);
+
+function renderBreadboardStatus() {
+  const badge = byId('breadboard-verification');
+  badge.hidden = !state.derivation;
+  if (badge.hidden) return;
+  badge.textContent = [state.breadboardVerification || 'Recheck breadboard', state.sourceRelationship].filter(Boolean).join(' · ');
+  badge.title = `${badge.textContent}. Click to recheck the current layout and access mappings.`;
+}
+
+async function refreshSourceRelationship() {
+  const derivation = state.derivation;
+  if (!derivation) return;
+  const record = library.records[derivation.sourceId];
+  const source = record?.draft ?? record?.source;
+  let status;
+  try {
+    status = source === undefined ? 'Source project unavailable here' :
+      await sourceRevision(source) === derivation.sourceRevision ? '' : 'Source changed';
+  } catch { status = 'Source revision unavailable'; }
+  const latest = library.records[derivation.sourceId];
+  if (derivation !== state.derivation || source !== (latest?.draft ?? latest?.source)) return;
+  state.sourceRelationship = status;
+  renderBreadboardStatus();
+}
+
+function cancelDerivationCheck() {
+  generationRunner.cancel();
+  derivationCheck = null;
+  state.breadboardVerification = 'Recheck breadboard';
+}
+
+function verifyDerivedBreadboard(explicit = false) {
+  const derivation = state.derivation;
+  if (!derivation || generationContext) return;
+  void refreshSourceRelationship();
+  const { project } = state;
+  const check = { project };
+  derivationCheck = check;
+  state.breadboardVerification = 'Verifying breadboard…';
+  renderBreadboardStatus();
+  generationRunner.start({ operation:'verify', project, source:derivation.source,
+    mappings:{ junctions:derivation.junctions, portHoles:derivation.portHoles } }, { done(result, error) {
+    if (check !== derivationCheck) return;
+    derivationCheck = null;
+    if (project !== state.project || derivation !== state.derivation) return;
+    const verified = verifiedBreadboard(result);
+    state.breadboardVerification = verified ? 'Verified against source snapshot' :
+      error ? 'Verification unavailable' : 'Does not match source snapshot';
+    renderBreadboardStatus();
+    if (explicit) toast(verified ? 'Connectivity, physical placement, and access points verified' :
+      error ?? result?.issues?.slice(0,3).map(generationIssue).join(' · ') ?? 'Breadboard verification failed', !verified);
+  } });
+}
+
+function clearGeneration() {
+  generationRunner.cancel();
+  generationContext = generationPreview = null;
+  byId('dialog-content').replaceChildren();
+}
+
+function currentGeneration(context) {
+  return generationContext === context && dialog.open && library.active === context.key &&
+    state.project === context.project && state.draft === context.draft;
+}
+
+const optionList = entries => Object.entries(entries).map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('');
+const generationIssues = issues => issues.length ? `<ul class="generation-issues">${issues.slice(0,12).map(issue => `<li>${esc(generationIssue(issue))}</li>`).join('')}</ul>${issues.length > 12 ? `<p>${issues.length - 12} additional issues.</p>` : ''}` : '';
+
+function generationError(message, issues = [], back = true) {
+  generationPreview = null;
+  showDialog('Generate Breadboard', `<div class="dialog-body"><p class="dialog-error" role="alert">${esc(message)}</p>
+    ${generationIssues(issues)}<div class="dialog-buttons">${action('close-dialog','Cancel','','','soft-button')}
+    ${back ? action('breadboard-generation-settings','Back','','','solid-button') : ''}</div></div>`);
+}
+
+function openGeneration() {
+  if (state.mode === 'pcb' && state.draft === null) return generationError('Switch to a logical schematic or open its CDL to generate a breadboard.', [], false);
+  if (firmwareDraft) return generationError('The editor is saving firmware changes. Open Generate Breadboard after they are saved.', [], false);
+  // A pending logical CDL draft belongs to the source entry, even if it cannot open in the canvas.
+  clearTimeout(codeTimer);
+  pendingDraft?.abort();
+  if (derivationCheck) { cancelDerivationCheck(); renderBreadboardStatus(); }
+  generationContext = { key:library.active, project:state.project, draft:state.draft, sourceText:state.draft ?? state.source,
+    settings:{ boardType:'', rails:'', mode:'wires', preset:'readable', effort:'balanced' } };
+  showGenerationSettings();
+}
+
+function showGenerationSettings() {
+  const context = generationContext;
+  if (!context) return;
+  generationPreview = null;
+  const { settings } = context;
+  formDialog('Generate Breadboard','generate-breadboard',`
+    <p>${context.draft === null ? `Current circuit · ${esc(context.project.name)}` : 'Current CDL draft'}</p>
+    <div class="generation-fields">
+      <label>Breadboard<select name="boardType" required><option value="">Select a board</option>${optionList(Object.fromEntries(generationBoards.map(type => [type, boardTypes[type].name.split(' · ').at(-1)])))}</select></label>
+      <label>Power rails<select name="rails"><option value="none">No rails</option>${optionList({ continuous:'Continuous rails', split:'Split rails' })}</select></label>
+      <label>Optimization<select name="mode">${optionList(generationModes)}</select></label>
+      <label>Layout preset<select name="preset">${optionList(Object.fromEntries(Object.entries(autoCleanPresets).map(([id, preset]) => [id, preset.label])))}</select></label>
+      <label>Full optimization effort<select name="effort">${optionList(generationEfforts)}</select></label>
+    </div><div id="generation-preflight" aria-live="polite"></div>`, 'Generate preview');
+  const form = dialog.querySelector('[data-form="generate-breadboard"]');
+  const start = form.querySelector('[type=submit]');
+  const status = byId('generation-preflight');
+  const { boardType, rails, mode, preset, effort } = form.elements;
+  for (const element of [boardType, rails, mode, preset, effort]) element.value = settings[element.name];
+  function updateVisibility() {
+    const hasRails = Boolean(boardType.value) && defaultRails(boardType.value) !== 'none';
+    rails.parentElement.hidden = !hasRails;
+    rails.options[0].disabled = hasRails;
+    preset.parentElement.hidden = mode.value === 'none';
+    effort.parentElement.hidden = mode.value !== 'full';
+  }
+  function preflight() {
+    start.disabled = true;
+    context.ready = false;
+    status.innerHTML = '<p>Checking source and board requirements…</p>';
+    generationRunner.start({ operation:'preflight', source:context.draft ?? context.project,
+      options:boardType.value ? { boardType:boardType.value, rails:rails.value } : undefined }, { done(result, error) {
+      if (!currentGeneration(context)) {
+        if (generationContext === context && dialog.open) generationError('The source changed. Open Generate Breadboard again.', [], false);
+        return;
+      }
+      if (error) { status.innerHTML = `<p class="dialog-error">${esc(error)}</p>`; return; }
+      if (!result.ok) {
+        status.innerHTML = `<p class="dialog-error">${boardType.value ? 'This source and board cannot proceed.' : 'The source cannot proceed.'}</p>${generationIssues(result.issues)}`;
+        return;
+      }
+      context.ready = Boolean(boardType.value);
+      start.disabled = !context.ready;
+      status.innerHTML = `<p>${esc(result.name)} · ${result.count} supported component${result.count === 1 ? '' : 's'}. ${context.ready ? 'Preflight passed. Placement and routing still need to be solved.' : 'Choose a board to check its capacity.'}</p>`;
+    } });
+  }
+  form.addEventListener('change', event => {
+    if (event.target === boardType) rails.value = defaultRails(boardType.value) ?? '';
+    if (event.target === mode && mode.value === 'full') effort.value = 'balanced';
+    for (const element of [boardType, rails, mode, preset, effort]) settings[element.name] = element.value;
+    updateVisibility();
+    if (event.target === boardType || event.target === rails) preflight();
+  });
+  updateVisibility();
+  preflight();
+}
+
+function showGenerationPreview(result) {
+  const { project, junctions, portHoles, before, final, optimization, warnings } = result;
+  const { layouts:[board], points } = boardIndex(project);
+  const drawing = draw(project,{mode:'breadboard',transform:{x:0,y:0,scale:1},labels:true})
+    .replaceAll('id="scene-', 'id="generation-preview-').replaceAll('url(#scene-', 'url(#generation-preview-');
+  const access = [...Object.entries(portHoles).map(([name, hole]) => ['Port', name, hole]),
+    ...Object.entries(junctions).map(([name, hole]) => ['Junction', name, hole])];
+  const markers = access.map(([kind, name, id]) => {
+    const hole = points.get(id);
+    return `<circle cx="${hole.x}" cy="${hole.y}" r="7" fill="none" stroke="${kind === 'Port' ? '#bef78d' : '#aab8ff'}" stroke-width="2"><title>${esc(`${kind} ${name} at ${id}`)}</title></circle>`;
+  }).join('');
+  const rows = [['Jumpers','jumperCount'], ['Wire crossings','crossings'], ['Overlapping segments','overlaps'],
+    ['Component-body intersections','bodyHits'], ['Wire length','length'], ['Occupied area','occupiedArea']].map(([label,key]) =>
+    `<tr><th scope="row">${label}</th>${before ? `<td>${number(before[key])}</td>` : ''}<td>${number(final[key])}</td></tr>`).join('');
+  const fallback = { 'no-improvement':'the optimizer found no usable improvement', 'time-budget':'the optimization time budget expired',
+    'search-limit':'the optimization search limit was reached', 'physical-validation':'the proposed changes failed physical validation',
+    'logical-validation':'the proposed changes failed electrical validation', 'protected-access':'the proposed changes could not preserve access points',
+    'engine-rejected':'the optimizer rejected its proposal', 'regression-limit':'the proposed changes exceeded layout regression limits' };
+  const outcome = !optimization ? 'Generate Only completed.' : optimization.status === 'accepted' ?
+    `${generationModes[optimization.selectedMode]} improved the generated layout.` :
+    `Using the verified generated layout because ${fallback[optimization.reason] ?? 'the optimization could not be accepted'}.`;
+  let left = board.x, top = board.y, right = left + board.width, bottom = top + board.height;
+  for (const wire of project.wires) for (const { x, y } of wire.points) {
+    left = Math.min(left, x); top = Math.min(top, y);
+    right = Math.max(right, x); bottom = Math.max(bottom, y);
+  }
+  const viewBox = `${left - 12} ${top - 12} ${right - left + 24} ${bottom - top + 24}`;
+  showDialog('Breadboard preview',`<div class="dialog-body generation-preview">
+    <svg class="proposal-preview" viewBox="${viewBox}" role="img" aria-label="Verified generated breadboard">${drawing}${markers}</svg>
+    <p class="generation-verified">Electrical connectivity, physical placement, and access mappings verified.</p>
+    <p>${esc(outcome)} Apply saves a separate editable project.</p>
+    <table class="truth-table cleanup-metrics"><thead><tr><th scope="col">Measurement</th>${before ? '<th scope="col">Generated</th>' : ''}<th scope="col">Final</th></tr></thead><tbody>${rows}</tbody></table>
+    <details ${access.length && access.length <= 5 ? 'open' : ''}><summary>Access points (${access.length})</summary>
+      ${access.length ? `<ul class="generation-issues">${access.slice(0,150).map(([kind, name, hole]) => `<li>${kind} <code>${esc(name)}</code> at <code>${esc(hole)}</code></li>`).join('')}</ul>` : '<p>No external ports or protected junctions.</p>'}
+      ${access.length > 150 ? `<p>${access.length - 150} additional mappings are retained in Project JSON.</p>` : ''}</details>
+    <details><summary>Electrical rule check messages (${result.warningCount})</summary>
+      ${warnings.length ? `<ul class="generation-issues">${warnings.map(({ message }) => `<li>${esc(message)}</li>`).join('')}</ul>` : '<p>No warnings.</p>'}
+      ${result.warningCount > warnings.length ? '<p>Open Checks in the editor to see the full report.</p>' : ''}</details>
+    <div class="dialog-buttons">${action('breadboard-generation-settings','Back','','','soft-button')}${action('close-dialog','Cancel','','','soft-button')}
+      ${action('apply-generated-breadboard','Apply','check','','solid-button')}</div></div>`);
+}
+
+function startBreadboardGeneration(data) {
+  const context = generationContext;
+  if (!context?.ready || !currentGeneration(context)) return;
+  const settings = generationSettings(data);
+  showDialog('Generate Breadboard',`<div class="dialog-body"><p id="generation-phase" role="status">Starting the breadboard worker…</p>
+    <div class="dialog-buttons">${action('cancel-breadboard-generation','Cancel','','','soft-button')}</div></div>`);
+  generationRunner.start({operation:'generate',source:context.draft ?? context.project,options:settings}, {
+    onPhase(phase) { if (currentGeneration(context)) byId('generation-phase').textContent = generationPhases[phase]; },
+    done(result, error) {
+      if (!dialog.open || generationContext !== context) return;
+      if (!currentGeneration(context)) return generationError('The source changed. Open Generate Breadboard again.', [], false);
+      if (error) return generationError(error);
+      if (!result?.ok || !verifiedBreadboard(result.validation)) {
+        const messages = { 'search-budget-exhausted':'The bounded search could not find a layout. You can try a larger board or simplify the circuit.',
+          infeasible:'The selected board cannot meet this circuit’s requirements.', 'internal-validation-failure':'The generated layout failed independent validation. No layout can be applied.',
+          cancelled:'Breadboard generation cancelled.' };
+        return generationError(messages[result?.status] ?? 'Breadboard generation could not finish.', result?.issues);
+      }
+      try {
+        showGenerationPreview(result);
+        generationPreview = { result, settings, context };
+      } catch (error) { generationError(`The verified layout could not be drawn. ${error.message}`); }
+    }
+  });
+}
+
+async function applyGeneratedBreadboard(button) {
+  const preview = generationPreview;
+  if (!preview) return;
+  const { result, context, settings } = preview;
+  if (!currentGeneration(context)) return generationError('The source changed. Open Generate Breadboard again.', [], false);
+  button.disabled = true;
+  try {
+    const revision = await sourceRevision(context.sourceText);
+    if (generationPreview !== preview || !dialog.open) return;
+    if (!currentGeneration(context)) return generationError('The source changed. Open Generate Breadboard again.', [], false);
+    const breadboardDerivation = readBreadboardDerivation({ version:1, source:result.logicalSource, sourceId:context.key,
+      sourceRevision:revision, settings, junctions:result.junctions, portHoles:result.portHoles });
+    if (!breadboardDerivation) return generationError('The source or access mappings could not be saved.');
+    const suffix = ' · Breadboard';
+    const project = { ...result.project, name:result.project.name.slice(0,120 - suffix.length) + suffix, breadboardDerivation };
+    closeDialog();
+    openProject(crypto.randomUUID(),project,undefined,true);
+    fit();
+    const unsaved = byId('save-state').classList.contains('error');
+    toast(unsaved ? 'Breadboard opened. Export Project JSON to save it outside browser storage.' :
+      'Breadboard saved as a separate project', unsaved);
+  } catch (error) { if (generationPreview === preview) generationError(`Unable to save the breadboard. ${error.message}`); }
+}
 
 function autoCleanSettings() {
   if(state.mode==='pcb')return;
@@ -1090,7 +1349,7 @@ function startAutoClean(data) {
 }
 
 function projectMenu(element) {
-  showMenu(element,menuItem('New project','plus','new-project')+menuItem('Open saved project','folder','saved-projects')+menuItem('Start from template','layers','templates')+menuItem('Import JSON, CDL, or PCB file','upload','import')+'<div class="menu-rule"></div>'+menuItem('Rename project','filecode','rename')+menuItem('Toggle breadboard','breadboard','toggle-board')+menuItem('Arrange components','grid','arrange')+menuItem('Analysis settings','settings','analysis-setup'));
+  showMenu(element,menuItem('New project','plus','new-project')+menuItem('Open saved project','folder','saved-projects')+menuItem('Start from template','layers','templates')+menuItem('Import JSON, CDL, or PCB file','upload','import')+'<div class="menu-rule"></div>'+menuItem('Rename project','filecode','rename')+menuItem('Generate Breadboard','breadboard','generate-breadboard')+menuItem('Toggle breadboard','breadboard','toggle-board')+menuItem('Arrange components','grid','arrange')+menuItem('Analysis settings','settings','analysis-setup'));
 }
 
 function exportMenu(element) {
@@ -1107,7 +1366,7 @@ function download(file,content,type='text/plain') {
 
 function exportFile(value) {
   const project=state.project,name=cleanName(project.name);
-  if(value==='json')download(`${name}.ohm.json`,JSON.stringify(project,null,2)+'\n','application/json');
+  if(value==='json')download(`${name}.ohm.json`,JSON.stringify(state.derivation ? {...project,breadboardDerivation:state.derivation} : project,null,2)+'\n','application/json');
   if(value==='cdl')download(`${name}.cdl`,state.source);
   if(value==='bom')download(`${name}-bom.csv`,bom(project),'text/csv');
   if(value==='spice')download(`${name}.cir`,spice(project));
@@ -1370,6 +1629,11 @@ function handleAction(button) {
   else if(name==='step' && state.simulation){pauseTransport();state.cursor=Math.min(state.cursor+1,state.simulation.frames.length-1);renderFrame(true);}
   else if(name==='reset'){requestSimulation();render();}
   else if(name==='undo'||name==='redo')navigateHistory(name);
+  else if(name==='generate-breadboard')openGeneration();
+  else if(name==='breadboard-generation-settings')showGenerationSettings();
+  else if(name==='cancel-breadboard-generation'){closeDialog();toast('Breadboard generation cancelled');}
+  else if(name==='apply-generated-breadboard')return applyGeneratedBreadboard(button);
+  else if(name==='verify-breadboard')verifyDerivedBreadboard(true);
   else if(name==='auto-clean')autoCleanSettings();
   else if(name==='apply-auto-clean'&&cleanupPreview?.result.changed) {
     const {result,base,view}=cleanupPreview;
@@ -1547,6 +1811,8 @@ byId('chart-wrap').addEventListener('click',event=>{
 });
 
 dialog.addEventListener('close',()=>{
+  if (dialog.open) return;
+  if (generationContext) clearGeneration();
   stopAutoClean();
   cleanupPreview=null;
 });
@@ -1557,6 +1823,7 @@ dialog.addEventListener('submit',event=>{
   const data=Object.fromEntries(new FormData(form));
   try {
     if(form.dataset.form==='auto-clean')return startAutoClean(data);
+    if(form.dataset.form==='generate-breadboard')return startBreadboardGeneration(data);
     if(form.dataset.form==='new')openProject(crypto.randomUUID(),emptyProject(data.name.trim()));
     if(form.dataset.form==='rename')commit(project=>{project.name=data.name.trim();});
     if(form.dataset.form==='group')groupSelection(data.name.trim());
@@ -1653,7 +1920,21 @@ document.addEventListener('keyup',event=>{
   if(spacePan){spacePan=false;canvas.classList.toggle('tool-pan',state.tool==='pan');}
   for(const button of [...state.heldButtons])if(state.drag?.button!==button)setButton(button,false);
 });
-window.addEventListener('pagehide',flushFirmware);
+window.addEventListener('pagehide',()=>{
+  if (generationContext) { clearGeneration(); if (dialog.open) dialog.close(); }
+  if (derivationCheck) cancelDerivationCheck();
+  flushFirmware();
+});
+window.addEventListener('pageshow', event => { if (event.persisted && state.derivation) verifyDerivedBreadboard(); });
+window.addEventListener('storage', event => {
+  const id = state.derivation?.sourceId;
+  if (event.key !== storageKey || !id || id === library.active) return;
+  try {
+    const source = JSON.parse(event.newValue)?.records?.[id];
+    if (source && (!library.records[id] || source.edited > library.records[id].edited)) library.records[id] = source;
+    void refreshSourceRelationship();
+  } catch { /* Keep the last usable source record. */ }
+});
 window.addEventListener('hashchange',()=>{
   if (!readPrivateLink()) return;
   state.agentPaired=true;
@@ -1666,5 +1947,6 @@ new ResizeObserver(()=>renderScope()).observe(byId('chart-wrap'));
 libraryPanel(state.project,state.category,state.search);
 requestSimulation();
 render();
+if (state.derivation) verifyDerivedBreadboard();
 void refreshAgent();
 setInterval(refreshAgent,4000);

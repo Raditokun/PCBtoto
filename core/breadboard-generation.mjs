@@ -1,7 +1,7 @@
 import { connectBreadboard, linkedStripGroups } from './breadboard-connections.mjs';
 import { breadboardFootprint, footprintIssue, footprintOrientations } from './breadboard-footprints.mjs';
 import { optimizeGeneratedBreadboard, readGenerationCleanup } from './generated-breadboard-cleanup.mjs';
-import { prepareLogicalBreadboard, validateLogicalBreadboard } from './logical-breadboard.mjs';
+import { prepareLogicalBreadboard, terminalStripIssue, validateLogicalBreadboard } from './logical-breadboard.mjs';
 import { physicalComponentBody } from './physical-placement.mjs';
 import { buildNets, definition, emptyProject } from './project.mjs';
 import { boardIndex, closestHole, defaultRails, rotatePoint } from './prototyping.mjs';
@@ -437,9 +437,8 @@ export function generateBreadboard(source, options = {}) {
     const project = { ...emptyProject(name), board: false, boards: [board] };
     const geometry = boardGeometry(project);
     const terminalStrips = geometry.strips.filter(strip => !strip.rail).length;
-    const componentNets = logical.nets.filter(net => net.terminals.some(pin => !pin.startsWith('&'))).length;
-    if (componentNets > terminalStrips) return outcome('infeasible',
-      [{ code: 'insufficient-compatible-strips', subject: boardType, required: componentNets, available: terminalStrips }]);
+    const stripIssue = terminalStripIssue(logical, boardType, terminalStrips);
+    if (stripIssue) return outcome('infeasible', [stripIssue]);
 
     const netFor = new Map(logical.nets.flatMap((net, i) => net.terminals.map(pin => [pin, i])));
     const tasks = createTasks(logical, geometry, project, netFor, control, ordering);

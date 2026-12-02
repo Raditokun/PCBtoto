@@ -8,7 +8,7 @@ The main users are electronics learners, educators, hobbyists, and prototypers. 
 
 - Edit the same circuit as a schematic, on a breadboard, or in CDL. Use named nets, pin numbers, probes, ports, stimuli, and assertions.
 - Simulate transient, DC, and AC behavior using the shared catalog. Inspect measurements, digital timing, and electrical rule checks.
-- Lay out breadboards, perfboards, or stripboards manually. Auto Clean improves existing layouts. The generation core builds and verifies a new single breadboard from supported parts.
+- Lay out breadboards, perfboards, or stripboards manually. Auto Clean improves existing layouts. Generate Breadboard builds a verified editable breadboard from a supported schematic or CDL draft and preserves its access mappings in Project JSON.
 - Route and check two-layer PCBs, exchange supported KiCad boards or Tinkercad EAGLE XML exports, and export fabrication and simulation data.
 - Store firmware source, read physical serial output in supporting browsers, create custom components, and review agent proposals through the local workspace. [Usage and feature limits](../README.md)
 

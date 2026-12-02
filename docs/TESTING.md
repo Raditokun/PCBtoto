@@ -29,17 +29,36 @@ Use the process environment or a local secret store for credentials. Ordinary ed
 
 ## Automated checks
 
-The fresh 2026-12-02 run on code revision `960695d` passed **182 tests** on Node 24.22.3 and npm 11.19.1. The LED Blink CLI validation passed. A fresh V4.3 smoke replay independently verified the split-supply timer in all five modes. The full historical benchmark totals below come from the tracked implementation reports.
+The V4.4 run on 2026-12-02 passed **189 tests** on Node 24.22.3 and npm 11.19.1. It includes all 182 existing tests and seven editor-worker integration tests.
 
 ```sh
 npm test
 node --test test/auto-clean.test.mjs test/breadboard-auto-clean.test.mjs test/coordinated-auto-clean.test.mjs
 node --test test/logical-breadboard.test.mjs test/breadboard-generation.test.mjs test/breadboard-generation-v42.test.mjs test/breadboard-generation-v43.test.mjs
+node --test test/breadboard-editor.test.mjs
 ```
 
 Run the full suite at milestone closeout. When integration changes the editor, also exercise the relevant browser controls and record the result in [Handoff](HANDOFF.md). The V4.3 tests cover preserved identity and power domains, loss and rebuilding of port access, protected junctions, fallback, cancellation, CDL reopening, and driven simulation.
 
+## V4.4 browser regression
+
+Use a dedicated loopback port for the test library. In PowerShell, start the server in one terminal, then run the replay with the installed gstack browse executable in another.
+
+```powershell
+$env:PORT = '4198'
+$env:OHMWORK_DATA_DIR = Join-Path $env:TEMP 'pcbtoto-v44-browser'
+node tools/server.mjs
+```
+
+```powershell
+node tools/breadboard-editor-replay.mjs 'C:/path/to/browse.exe' http://127.0.0.1:4198 .ohmwork/v44-browser.json .ohmwork/v44-images
+```
+
+The replay opens real editor controls, imports and exports through the editor, refreshes the page, records Chromium diagnostics, and can capture three screenshots. The browser fixture set includes a voltage divider, RC filter, transistor switch, tactile switch, NE555, counter with LEDs, and interconnected ICs. [Verified report](breadboard-generation-v44.md#verification) · [Browser data](breadboard-generation-v44-browser.json)
+
 ## Compatibility baselines
+
+V4.4 reran the generation and mapping suites against the working code and replayed V3.3 and V2.1 in an isolated checkout of their unchanged modules. [Verification summary](breadboard-generation-v44.md#verification)
 
 | Benchmark | Latest recorded reference | Raw data |
 | --- | --- | --- |

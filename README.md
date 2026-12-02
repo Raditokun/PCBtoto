@@ -70,8 +70,6 @@ Click **Auto Clean** on the circuit canvas and choose a mode.
 
 On a breadboard, **Arrange Components** and **Full Auto Clean** can move supported, fully seated components on their original board. Eligible packages include common two-pin parts, TO-92 transistors, potentiometers, the generic four-pin tactile switch, and compatible DIP-8, DIP-14, and DIP-16 chips. The preview shows jumper count and occupied board area. Locked, off-board, and unsupported parts stay in place. Perfboards and stripboards use **Wires Only**. Switch to **Schematic** for symbol placement cleanup. PCB copper routing is available through **Auto-route** in PCB view. [Physical placement benchmark](docs/auto-clean-v33-benchmark.md)
 
-For new layouts, the core API generates a verified single breadboard from a schematic or coordinate-free CDL. It supports compatible two-pin parts, TO-92 transistors, potentiometers, tactile switches, and DIP-8/14/16 chips. V4.3 adds optional wire routing and Full Auto Clean with independent verification and a generated fallback. [Breadboard generation API and examples](docs/breadboard-generation-v43.md)
-
 Choose **Quick** to use individual placement, **Balanced** to also try swaps and small group moves, or **Deep** to compare more coordinated layouts. Optimization effort controls the search. The scoring preset controls which layout measurements matter most.
 
 Choose **Balanced** for general cleanup, **Compact** for shorter wires and a smaller component footprint, **Readable** for less wire clutter, or **Minimal Changes** to keep parts near their starting positions. **Advanced scoring** lets you override weights and set limits on increases in crossings, length, bends, and overlaps. You can also standardize wire colors by net role. [Architecture and rollout](docs/auto-clean.md)
@@ -79,6 +77,15 @@ Choose **Balanced** for general cleanup, **Compact** for shorter wires and a sma
 Click **Preview** to compare the measurements. Auto Clean verifies connectivity before presenting the result. **Apply** saves the layout as one undoable change. **Cancel** stops optimization or discards the preview. Auto Clean keeps the original if it cannot find and verify a suitable improvement.
 
 Expand **Layout conventions** to adjust flow, power and ground placement, grouping, symmetry, passive orientation, spacing, clearance, and how far parts may move. Directional rules use declared ports and recognizable drivers. Matched pairs and dedicated power symbols can use their own conventions, while feedback loops keep their feedback topology. [V2.1 benchmark report](docs/auto-clean-v21-benchmark.md)
+
+### Generate a breadboard from a schematic or CDL
+
+1. Open an unseated schematic, or paste coordinate-free CDL in **Circuit code**. Then choose **Generate Breadboard** from the project menu or the Circuit code pane. Coordinate-free CDL can go straight from a draft to generation.
+2. Select a 170-, 400-, or 830-tie-point board. Choose continuous or split rails on boards that have rails. **Optimize Wires** with the **Readable** preset is the editor default. Use **Generate Only** for the baseline layout or **Full Auto Clean** to let compatible components move during cleanup.
+3. Click **Generate preview** to inspect the verified layout, measurements, external ports, and protected junctions. **Apply** saves a separate editable project and keeps the original schematic or CDL draft.
+4. Open the derived project from **Open saved project**. Click its verification badge to recheck after edits. Use **Export → Project JSON** to transfer the layout, logical source, and access mappings together.
+
+Generation supports compatible two-pin parts, TO-92 transistors, potentiometers, tactile switches, and DIP-8/14/16 chips on a single solderless board. Unsupported footprints and existing physical connections are reported during preflight. [Editor screenshots and example CDL](docs/breadboard-generation-v44.md) · [Core API](docs/breadboard-generation-v43.md)
 
 ## Simulation and measurements
 
