@@ -1,0 +1,43 @@
+circuit "NE555 and 74HC595 on separate supplies"
+board off
+breadboard B bb830 at 0 0
+
+# Components
+part C ceramic at 256.5 244 rotate=180
+part R1 resistor at 285 111 resistance=10000
+part R2 resistor at 247 149 rotate=180 resistance=47000
+part T ne555 at 218.5 196.5 rotate=180
+part U 74hc595 at 104.5 196.5
+group Timer T R1 R2 C
+
+# Connections
+wire @B.C12 @B.G9 color=red id=W2
+wire @B.H9 @B.T+8 color=red id=W3
+wire @B.J1 @B.B+2 color=red id=W4
+wire @B.G1 @B.G7 color=red id=W5
+wire @B.A8 @B.T-6 color=black id=W6
+wire @B.D8 @B.G4 color=black id=W7
+wire @B.I4 @B.I12 color=black id=W8
+wire @B.C10 @B.I11 color=green id=W9
+wire @B.A11 @B.A14 color=green id=W10
+wire @B.G6 @B.G10 color=green id=W11
+wire @B.J13 @B.J11 color=green id=W12
+wire @B.C14 @B.C16 color=green id=W13
+net CLOCK T.out
+net DATA U.ds
+net DISCHARGE T.disch
+net GND @B.T-7
+net LATCH U.stclk
+net OUT U.qa
+net TIMING T.trig
+net VCC_ANALOG @B.T+10
+net VCC_DIGITAL @B.B+1
+probe "Timer voltage" T.out
+port input "Analog supply" @B.T+10
+port input "Data" U.ds
+port input "Digital supply" @B.B+1
+port input "Latch" U.stclk
+port input "Return" @B.T-7
+port output "Serial output" U.qa
+
+sim duration=2 step=0.01

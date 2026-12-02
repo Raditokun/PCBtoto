@@ -1,0 +1,39 @@
+circuit "74HC393 and four LED channels"
+board off
+breadboard B bb400 at 0 0
+
+# Components
+part D0 led at 161.5 114 rotate=180 color=red
+part D1 led at 199.5 70 color=red
+part D2 led at 218.5 133 rotate=180 color=red
+part D3 led at 256.5 70 color=red
+part R0 resistor at 209 244 resistance=470
+part R1 resistor at 380 111 resistance=470
+part R2 resistor at 266 168 rotate=180 resistance=470
+part R3 resistor at 285 130 rotate=180 resistance=470
+part U 74hc393 at 95 196.5
+
+# Connections
+wire @B.E8 @B.F12 color=green
+wire @B.E10 @B.D13 color=black
+wire @B.D7 @B.B13 color=black
+wire @B.B9 @B.A21 color=green
+wire @B.D3 @B.F8 color=green
+wire @B.B4 @B.A17 color=green
+wire @B.B5 @B.B15 color=green
+wire @B.B6 @B.B16 color=green
+net CLOCK U.1clk
+net GND U.gnd
+net LED_0 R0.p2
+net LED_1 R1.p2
+net LED_2 R2.p2
+net LED_3 R3.p2
+net Q0 U.1q0
+net Q1 U.1q1
+net Q2 U.1q2
+net Q3 U.1q3
+net RESET U.1clr
+net VCC U.vcc
+port input "Clock" U.1clk
+
+sim duration=2 step=0.01

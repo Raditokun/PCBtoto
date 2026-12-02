@@ -1,0 +1,17 @@
+circuit "74HC08 and 74HC595 on a 170-tie-point board"
+board off
+breadboard B bb170 at 0 0
+
+# Components
+part U 74hc08 at 247 139.5 rotate=180
+part V 74hc595 at 104.5 139.5
+
+# Connections
+wire @B.G3 @B.G13 color=green
+wire @B.D8 @B.G9 color=black
+wire @B.D15 @B.G1 color=red
+net DATA U.1y
+net GND U.gnd
+net VCC U.vcc
+
+sim duration=2 step=0.01

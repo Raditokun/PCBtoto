@@ -1,0 +1,108 @@
+circuit "Resistor blocks on an 830-tie-point board"
+board off
+breadboard B bb830 at 0 0
+
+# Components
+part R01 resistor_025w at 294.5 282 resistance=220
+part R02 resistor_025w at 66.5 92 resistance=230
+part R03 resistor_025w at 123.5 111 resistance=240
+part R04 resistor_025w at 180.5 92 resistance=250
+part R05 resistor_025w at 503.5 149 resistance=260
+part R06 resistor_025w at 370.5 282 resistance=270
+part R07 resistor_025w at 85.5 149 resistance=280
+part R08 resistor_025w at 142.5 168 resistance=290
+part R09 resistor_025w at 199.5 130 resistance=300
+part R10 resistor_025w at 465.5 225 resistance=310
+part R11 resistor_025w at 579.5 149 resistance=320
+part R12 resistor_025w at 66.5 225 resistance=330
+part R13 resistor_025w at 123.5 244 resistance=340
+part R14 resistor_025w at 180.5 225 resistance=350
+part R15 resistor_025w at 484.5 263 resistance=360
+part R16 resistor_025w at 218.5 168 resistance=370
+part R17 resistor_025w at 275.5 92 resistance=380
+part R18 resistor_025w at 332.5 111 resistance=390
+part R19 resistor_025w at 389.5 92 resistance=400
+part R20 resistor_025w at 674.5 92 resistance=410
+part R21 resistor_025w at 560.5 225 resistance=420
+part R22 resistor_025w at 85.5 282 resistance=430
+part R23 resistor_025w at 142.5 301 resistance=440
+part R24 resistor_025w at 199.5 263 resistance=450
+part R25 resistor_025w at 693.5 130 resistance=460
+part R26 resistor_025w at 769.5 92 resistance=470
+part R27 resistor_025w at 294.5 149 resistance=480
+part R28 resistor_025w at 351.5 168 resistance=490
+part R29 resistor_025w at 408.5 130 resistance=500
+part R30 resistor_025w at 579.5 263 resistance=510
+part R31 resistor_025w at 218.5 301 resistance=520
+part R32 resistor_025w at 275.5 225 resistance=530
+part R33 resistor_025w at 332.5 244 resistance=540
+part R34 resistor_025w at 389.5 225 resistance=550
+part R35 resistor_025w at 446.5 301 resistance=560
+part R36 resistor_025w at 427.5 168 resistance=570
+part R37 resistor_025w at 484.5 92 resistance=580
+part R38 resistor_025w at 541.5 111 resistance=590
+part R39 resistor_025w at 598.5 92 resistance=600
+part R40 resistor_025w at 655.5 168 resistance=610
+
+# Connections
+wire @B.E1 @B.F16 color=green via=38,195;323,195
+wire @B.B10 @B.B24 color=green via=230.5,111;230.5,126;377.5,126;377.5,115;475,115
+wire @B.E2 @B.G20 color=green via=57,165;35.5,165;35.5,316;330,316;330,267;399,267
+wire @B.D11 @B.G22 color=green via=263.5,149;263.5,183;434.5,183;434.5,240;437,240
+wire @B.E31 @B.G1 color=green via=608,229;629.5,229;629.5,330;0,330;0,244
+wire @B.G10 @B.G23 color=green via=209,248;230.5,248;230.5,259;453.5,259;453.5,248;456,248
+wire @B.B21 @B.B33 color=green
+wire @B.G2 @B.G30 color=green via=54.5,244;54.5,320;610.5,320;610.5,244
+wire @B.D34 @B.F11 color=green via=700,149;700,210;228,210
+wire @B.B13 @B.B41 color=green via=266,107;240,107;240,77;724.5,77;724.5,111
+wire @B.D22 @B.G28 color=green via=472.5,149;472.5,165;620,165;620,240;551,240
+net BLOCK_0_0 R01.p1
+net BLOCK_0_1 R01.p2
+net BLOCK_0_2 R02.p2
+net BLOCK_0_3 R03.p2
+net BLOCK_0_4 R04.p2
+net BLOCK_0_5 R05.p2
+net BLOCK_1_0 R06.p1
+net BLOCK_1_1 R06.p2
+net BLOCK_1_2 R07.p2
+net BLOCK_1_3 R08.p2
+net BLOCK_1_4 R09.p2
+net BLOCK_1_5 R10.p2
+net BLOCK_2_0 R11.p1
+net BLOCK_2_1 R11.p2
+net BLOCK_2_2 R12.p2
+net BLOCK_2_3 R13.p2
+net BLOCK_2_4 R14.p2
+net BLOCK_2_5 R15.p2
+net BLOCK_3_0 R16.p1
+net BLOCK_3_1 R16.p2
+net BLOCK_3_2 R17.p2
+net BLOCK_3_3 R18.p2
+net BLOCK_3_4 R19.p2
+net BLOCK_3_5 R20.p2
+net BLOCK_4_0 R21.p1
+net BLOCK_4_1 R21.p2
+net BLOCK_4_2 R22.p2
+net BLOCK_4_3 R23.p2
+net BLOCK_4_4 R24.p2
+net BLOCK_4_5 R25.p2
+net BLOCK_5_0 R26.p1
+net BLOCK_5_1 R26.p2
+net BLOCK_5_2 R27.p2
+net BLOCK_5_3 R28.p2
+net BLOCK_5_4 R29.p2
+net BLOCK_5_5 R30.p2
+net BLOCK_6_0 R31.p1
+net BLOCK_6_1 R31.p2
+net BLOCK_6_2 R32.p2
+net BLOCK_6_3 R33.p2
+net BLOCK_6_4 R34.p2
+net BLOCK_6_5 R35.p2
+net BLOCK_7_0 R36.p1
+net BLOCK_7_1 R36.p2
+net BLOCK_7_2 R37.p2
+net BLOCK_7_3 R38.p2
+net BLOCK_7_4 R39.p2
+net BLOCK_7_5 R40.p2
+
+sim duration=2 step=0.01

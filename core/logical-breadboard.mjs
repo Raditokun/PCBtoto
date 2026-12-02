@@ -1,4 +1,5 @@
 import { electricalRoles } from './auto-clean-conventions.mjs';
+import { verifyBreadboardAccess } from './breadboard-access.mjs';
 import { breadboardFootprint } from './breadboard-footprints.mjs';
 import { catalog } from './catalog.mjs';
 import { inspectPhysicalPlacement } from './physical-placement.mjs';
@@ -112,8 +113,8 @@ function boardCapacity(logical, components, layout) {
   return issues;
 }
 
-/** Check the supported package set and, optionally, hard lower bounds for a selected board. */
-export function checkBreadboardFootprints(source, { boardType, rails } = {}) {
+/** Normalize once for a caller that needs the logical circuit and its preflight report. */
+export function prepareLogicalBreadboard(source, { boardType, rails } = {}) {
   const { project, logical } = normalize(source);
   const components = assessFootprints(project, logical);
   const issues = components.filter(part => !part.kind).map(({ id, type }) =>
@@ -130,7 +131,13 @@ export function checkBreadboardFootprints(source, { boardType, rails } = {}) {
       }
     }
   }
-  return { eligible: issues.length === 0, components, issues };
+  return { logical, name: project.name, eligible: issues.length === 0, components, issues };
+}
+
+/** Check the supported package set and, optionally, hard lower bounds for a selected board. */
+export function checkBreadboardFootprints(source, options) {
+  const { eligible, components, issues } = prepareLogicalBreadboard(source, options);
+  return { eligible, components, issues };
 }
 
 function equalData(a, b) {
@@ -223,7 +230,7 @@ function compareElectrical(logical, candidate, model, endpoint, addIssue) {
     seenLabels.add(key);
   }
   for (const name of expectedLabels.keys()) if (!seenLabels.has(name)) addIssue('net-labels-changed', name);
-  return labeledNets;
+  return { labeledNets, copper };
 }
 
 function verifyMetadata(logical, candidate, model, endpoint, labeledNets, addIssue) {
@@ -265,7 +272,7 @@ function verifyMetadata(logical, candidate, model, endpoint, labeledNets, addIss
 }
 
 /** Independently verify one hand-authored physical project. Junction mappings use bare source IDs as keys. */
-export function validateLogicalBreadboard(source, input, { junctions = {} } = {}) {
+export function validateLogicalBreadboard(source, input, { junctions = {}, portHoles, rebuildAccess = false } = {}) {
   let baseline;
   try { baseline = normalize(source); }
   catch (error) {
@@ -306,9 +313,16 @@ export function validateLogicalBreadboard(source, input, { junctions = {} } = {}
 
   const mapping = mapJunctions(logical, model, board, junctions, addIssue);
   const endpoint = pin => pin?.startsWith('&') ? mapping.get(pin) ?? pin : pin;
-  const labeledNets = compareElectrical(logical, candidate, model, endpoint, addIssue);
+  const { labeledNets, copper } = compareElectrical(logical, candidate, model, endpoint, addIssue);
   verifyMetadata(logical, candidate, model, endpoint, labeledNets, addIssue);
   const equivalent = issues.length === physicalIssueCount;
   const valid = physicalValid && equivalent;
+  if (valid && (portHoles !== undefined || rebuildAccess)) {
+    const access = verifyBreadboardAccess(logical, model, copper, mapping, portHoles, rebuildAccess);
+    const accessValid = access.issues.length === 0;
+    return { status: accessValid ? 'valid' : 'invalid-candidate', valid: accessValid, physicalValid, equivalent, accessValid,
+      issues: access.issues, metrics: model.metrics,
+      ...(accessValid ? { portHoles: access.portHoles, reboundPorts: access.reboundPorts } : {}) };
+  }
   return { status: valid ? 'valid' : 'invalid-candidate', valid, physicalValid, equivalent, issues, metrics: model.metrics };
 }

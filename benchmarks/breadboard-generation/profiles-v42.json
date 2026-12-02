@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "node": "v24.22.3",
+  "platform": "win32",
+  "architecture": "x64",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "samples": [
+    {
+      "id": "isolated-dense/bb170",
+      "iterations": 30,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Other generation work": 27000,
+        "Placement ranking": 38430,
+        "Independent validation": 47351,
+        "Footprint domains": 20175,
+        "Source preparation": 18666,
+        "Occupancy and capacity": 216
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 17116392,
+        "Independent validation": 35238080,
+        "Source preparation": 12754472,
+        "Project materialization": 8232,
+        "Jumper construction": 823880,
+        "Placement ranking": 30303984,
+        "Occupancy and capacity": 1570840,
+        "Footprint domains": 26345600
+      },
+      "unprofiledHeapBeforeBytes": 7440080,
+      "unprofiledHeapAfterBytes": 8005144,
+      "peakRssBytes": 126173184
+    },
+    {
+      "id": "seeded-blocks/bb830/20261128",
+      "iterations": 30,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 60795,
+        "Other generation work": 69991,
+        "Footprint domains": 104895,
+        "Occupancy and capacity": 6706,
+        "Placement ranking": 277090,
+        "Jumper construction": 6926,
+        "Independent validation": 192278,
+        "Project materialization": 1551
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 44150776,
+        "Independent validation": 176558968,
+        "Source preparation": 49428360,
+        "Project materialization": 427520,
+        "Jumper construction": 3615352,
+        "Placement ranking": 147888672,
+        "Occupancy and capacity": 4950760,
+        "Footprint domains": 104486760
+      },
+      "unprofiledHeapBeforeBytes": 7559232,
+      "unprofiledHeapAfterBytes": 8251520,
+      "peakRssBytes": 254500864
+    },
+    {
+      "id": "counter-leds/bb400",
+      "iterations": 30,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 30281,
+        "Other generation work": 21638,
+        "Footprint domains": 133925,
+        "Placement ranking": 20238,
+        "Independent validation": 97883,
+        "Jumper construction": 9412,
+        "Occupancy and capacity": 3122
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 22439544,
+        "Independent validation": 73619024,
+        "Source preparation": 21455880,
+        "Project materialization": 65816,
+        "Jumper construction": 2646960,
+        "Placement ranking": 15419216,
+        "Occupancy and capacity": 2186640,
+        "Footprint domains": 136524992
+      },
+      "unprofiledHeapBeforeBytes": 7501168,
+      "unprofiledHeapAfterBytes": 7997856,
+      "peakRssBytes": 220225536
+    },
+    {
+      "id": "timer-shift-split/bb830",
+      "iterations": 30,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 44247,
+        "Other generation work": 43615,
+        "Footprint domains": 276653,
+        "Placement ranking": 24855,
+        "Jumper construction": 17216,
+        "Independent validation": 161749,
+        "Occupancy and capacity": 4721
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 43106328,
+        "Independent validation": 136373120,
+        "Source preparation": 37945048,
+        "Project materialization": 140032,
+        "Jumper construction": 19764800,
+        "Placement ranking": 17952912,
+        "Occupancy and capacity": 1455360,
+        "Footprint domains": 301998944
+      },
+      "unprofiledHeapBeforeBytes": 7469808,
+      "unprofiledHeapAfterBytes": 8033584,
+      "peakRssBytes": 271785984
+    }
+  ]
+}

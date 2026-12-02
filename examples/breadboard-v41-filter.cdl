@@ -1,0 +1,17 @@
+circuit "RC low-pass filter"
+board off
+breadboard B bb400 at 0 0
+
+# Components
+part C ceramic at 47.5 92
+part R resistor at 76 111 rotate=180 resistance=10000
+net FILTERED R.p2
+net GND C.p2
+net INPUT R.p1
+probe "Capacitor voltage" @B.C1 C.p2
+port input "Drive" R.p1
+port output "Filtered" @B.C1
+
+sim duration=0.02 step=0.001
+assert at 0.02 pin @B.C1 min=4.8 max=5.1
+meta {"files":{"notes.txt":"Filter specifications."}}

@@ -1,0 +1,5972 @@
+{
+  "schema": 1,
+  "node": "v24.22.3",
+  "platform": "win32",
+  "architecture": "x64",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "repetitions": 5,
+  "compatibility": {
+    "cases": 42,
+    "differences": [
+      {
+        "id": "isolated-dense/bb170",
+        "before": "search-budget-exhausted",
+        "after": "generated",
+        "fields": [
+          "status",
+          "issues",
+          "search",
+          "validation",
+          "generated"
+        ]
+      },
+      {
+        "id": "unsupported-multi-pin",
+        "before": "unsupported",
+        "after": "generated",
+        "fields": [
+          "status",
+          "issues",
+          "search",
+          "validation",
+          "generated"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "led-resistor/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 1976,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        17.152,
+        7.7172999999999945,
+        5.053300000000007,
+        3.8289000000000044,
+        4.115899999999996
+      ],
+      "rssBeforeBytes": 59658240,
+      "peakRssBytes": 69799936,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6141.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 7596,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "led-resistor/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 3620,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        23.955600000000004,
+        12.888599999999997,
+        8.012600000000006,
+        8.739000000000004,
+        8.074900000000014
+      ],
+      "rssBeforeBytes": 59678720,
+      "peakRssBytes": 85143552,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6141.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 7596,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "led-resistor/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7712,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        43.730999999999995,
+        24.33080000000001,
+        25.818700000000007,
+        23.16809999999998,
+        13.674599999999998
+      ],
+      "rssBeforeBytes": 59908096,
+      "peakRssBytes": 109842432,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6141.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 7596,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "voltage-divider/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 1336,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 38,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        16.15270000000001,
+        6.015600000000006,
+        4.475700000000003,
+        4.3652000000000015,
+        3.0237999999999943
+      ],
+      "rssBeforeBytes": 59760640,
+      "peakRssBytes": 68493312,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6794,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 32390,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 171,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "voltage-divider/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2480,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 68,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        19.159099999999995,
+        10.878500000000003,
+        5.837600000000009,
+        6.273899999999998,
+        6.238900000000001
+      ],
+      "rssBeforeBytes": 59482112,
+      "peakRssBytes": 79667200,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6794,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 32390,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 171,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "voltage-divider/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 5384,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 138,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        29.5895,
+        18.471999999999994,
+        13.6143,
+        12.26740000000001,
+        12.919600000000003
+      ],
+      "rssBeforeBytes": 59723776,
+      "peakRssBytes": 106770432,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6794,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 32390,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 171,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "rc-low-pass/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2008,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 228,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        17.174900000000008,
+        8.068400000000011,
+        4.6976999999999975,
+        4.239400000000003,
+        3.9154000000000053
+      ],
+      "rssBeforeBytes": 60080128,
+      "peakRssBytes": 69992448,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 4702.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 7308,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "rc-low-pass/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 3620,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 418,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        24.709199999999996,
+        12.267200000000003,
+        8.214700000000008,
+        7.481099999999998,
+        8.3279
+      ],
+      "rssBeforeBytes": 59666432,
+      "peakRssBytes": 84484096,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 4702.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 7308,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "rc-low-pass/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7712,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 888,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        37.2264,
+        25.25330000000001,
+        23.855999999999995,
+        20.03389999999999,
+        14.799099999999981
+      ],
+      "rssBeforeBytes": 59756544,
+      "peakRssBytes": 111480832,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 4702.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 7308,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "diode-rectifier/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2002,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        15.2466,
+        7.454800000000006,
+        4.589700000000008,
+        3.5186999999999955,
+        3.2283000000000044
+      ],
+      "rssBeforeBytes": 60149760,
+      "peakRssBytes": 71966720,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 5977,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 11259,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "diode-rectifier/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 3640,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        21.8831,
+        11.2667,
+        7.728799999999993,
+        7.107700000000008,
+        6.376800000000003
+      ],
+      "rssBeforeBytes": 59924480,
+      "peakRssBytes": 82161664,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 5977,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 11259,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "diode-rectifier/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7798,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        35.092600000000004,
+        24.94490000000002,
+        17.88379999999998,
+        16.114400000000018,
+        13.379000000000019
+      ],
+      "rssBeforeBytes": 59904000,
+      "peakRssBytes": 107110400,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 5977,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 11259,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "lc-filter/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 1988,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        16.654399999999995,
+        7.6905,
+        4.064000000000007,
+        3.932299999999998,
+        3.9910999999999888
+      ],
+      "rssBeforeBytes": 59768832,
+      "peakRssBytes": 69591040,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 4838,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 8640,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "lc-filter/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 3600,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        22.930300000000003,
+        11.650199999999998,
+        7.135600000000011,
+        7.289299999999997,
+        7.380799999999979
+      ],
+      "rssBeforeBytes": 60100608,
+      "peakRssBytes": 82833408,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 4838,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 8640,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "lc-filter/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7692,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        33.92229999999999,
+        24.056700000000006,
+        21.31649999999999,
+        16.82990000000001,
+        13.5899
+      ],
+      "rssBeforeBytes": 59789312,
+      "peakRssBytes": 104443904,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 4838,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 8640,
+        "componentCollisions": 0,
+        "occupiedHoles": 4,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "repeated-leds/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7280,
+        "placementAttempts": 9,
+        "backtracks": 1,
+        "jumperAttempts": 1,
+        "jumperChecks": 34,
+        "deepestPlacement": 8,
+        "placementRejections": {
+          "capacity": 1
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        26.978899999999996,
+        15.736999999999995,
+        13.053700000000006,
+        8.376800000000003,
+        10.216400000000021
+      ],
+      "rssBeforeBytes": 60116992,
+      "peakRssBytes": 89784320,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 29988,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 212.083276,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "repeated-leds/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 15728,
+        "placementAttempts": 9,
+        "backtracks": 1,
+        "jumperAttempts": 1,
+        "jumperChecks": 34,
+        "deepestPlacement": 8,
+        "placementRejections": {
+          "capacity": 1
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        41.96390000000001,
+        23.379699999999985,
+        26.617099999999994,
+        28.651699999999977,
+        14.948499999999996
+      ],
+      "rssBeforeBytes": 60088320,
+      "peakRssBytes": 105873408,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 29988,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 212.083276,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "repeated-leds/bb400/1931",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "seed": 1931,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7280,
+        "placementAttempts": 9,
+        "backtracks": 1,
+        "jumperAttempts": 1,
+        "jumperChecks": 34,
+        "deepestPlacement": 8,
+        "placementRejections": {
+          "capacity": 1
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        27.546900000000008,
+        15.292699999999996,
+        13.3519,
+        8.269900000000007,
+        9.329499999999996
+      ],
+      "rssBeforeBytes": 59838464,
+      "peakRssBytes": 85553152,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 29988,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 212.083276,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "repeated-leds/bb400/20261128",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "seed": 20261128,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7280,
+        "placementAttempts": 9,
+        "backtracks": 1,
+        "jumperAttempts": 1,
+        "jumperChecks": 34,
+        "deepestPlacement": 8,
+        "placementRejections": {
+          "capacity": 1
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        28.049599999999998,
+        16.401300000000006,
+        13.77040000000001,
+        8.763800000000003,
+        9.421199999999999
+      ],
+      "rssBeforeBytes": 60051456,
+      "peakRssBytes": 89841664,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 29988,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 212.083276,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "split-rails-and-isolated-supplies/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 5384,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 1863,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        30.116600000000005,
+        20.924800000000005,
+        13.905999999999992,
+        13.731599999999986,
+        16.544999999999987
+      ],
+      "rssBeforeBytes": 59404288,
+      "peakRssBytes": 98000896,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 52614,
+        "componentCollisions": 0,
+        "occupiedHoles": 8,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 273.016844,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 63074,
+        "componentCollisions": 0,
+        "occupiedHoles": 12,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 488.812465,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "single-resistor/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 994,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        12.837400000000002,
+        5.090699999999998,
+        3.246299999999991,
+        3.1340999999999894,
+        3.022199999999998
+      ],
+      "rssBeforeBytes": 60174336,
+      "peakRssBytes": 68161536,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 1512,
+        "componentCollisions": 0,
+        "occupiedHoles": 2,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 1512,
+        "componentCollisions": 0,
+        "occupiedHoles": 2,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "single-resistor/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 1800,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        17.243499999999997,
+        8.592000000000013,
+        4.7420999999999935,
+        4.9543000000000035,
+        5.540500000000009
+      ],
+      "rssBeforeBytes": 59965440,
+      "peakRssBytes": 74768384,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 1512,
+        "componentCollisions": 0,
+        "occupiedHoles": 2,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 1512,
+        "componentCollisions": 0,
+        "occupiedHoles": 2,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "single-resistor/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 3846,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        27.6635,
+        15.087100000000007,
+        13.942799999999991,
+        9.466499999999996,
+        8.882199999999983
+      ],
+      "rssBeforeBytes": 60239872,
+      "peakRssBytes": 90222592,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 1512,
+        "componentCollisions": 0,
+        "occupiedHoles": 2,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 1512,
+        "componentCollisions": 0,
+        "occupiedHoles": 2,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "series/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2564,
+        "placementAttempts": 6,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 6,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 6,
+      "runtimeMs": [
+        15.691000000000003,
+        6.961399999999998,
+        4.394600000000011,
+        4.385599999999997,
+        2.9403000000000077
+      ],
+      "rssBeforeBytes": 60043264,
+      "peakRssBytes": 68722688,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 44400,
+        "componentCollisions": 0,
+        "occupiedHoles": 12,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 23533,
+        "componentCollisions": 0,
+        "occupiedHoles": 22,
+        "jumperCount": 5,
+        "crossings": 2,
+        "length": 340.216225,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "parallel/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7200,
+        "placementAttempts": 14,
+        "backtracks": 4,
+        "jumperAttempts": 1,
+        "jumperChecks": 19,
+        "deepestPlacement": 10,
+        "placementRejections": {
+          "capacity": 4
+        }
+      },
+      "componentCount": 10,
+      "runtimeMs": [
+        24.35119999999999,
+        10.2898,
+        8.074699999999993,
+        7.586299999999994,
+        6.859300000000019
+      ],
+      "rssBeforeBytes": 59867136,
+      "peakRssBytes": 81915904,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 29100,
+        "componentCollisions": 0,
+        "occupiedHoles": 28,
+        "jumperCount": 4,
+        "crossings": 0,
+        "length": 685.580594,
+        "bends": 0,
+        "overlaps": 1
+      },
+      "reference": {
+        "occupiedArea": 50095,
+        "componentCollisions": 0,
+        "occupiedHoles": 56,
+        "jumperCount": 18,
+        "crossings": 1,
+        "length": 1249.434406,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "isolated-dense/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 3192,
+        "placementAttempts": 16,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 16,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 16,
+      "runtimeMs": [
+        17.930999999999997,
+        8.147099999999995,
+        5.0852999999999895,
+        4.381199999999993,
+        3.933399999999992
+      ],
+      "rssBeforeBytes": 59981824,
+      "peakRssBytes": 70688768,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 72230,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 72230,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "seeded-blocks/bb170/1931",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "seed": 1931,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 4448,
+        "placementAttempts": 12,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 7,
+        "deepestPlacement": 12,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 12,
+      "runtimeMs": [
+        17.8759,
+        8.445600000000013,
+        5.559600000000003,
+        4.341200000000001,
+        4.579800000000006
+      ],
+      "rssBeforeBytes": 60280832,
+      "peakRssBytes": 70496256,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 46112,
+        "componentCollisions": 0,
+        "occupiedHoles": 26,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 72230,
+        "componentCollisions": 0,
+        "occupiedHoles": 42,
+        "jumperCount": 9,
+        "crossings": 16,
+        "length": 1569.114611,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "seeded-blocks/bb170/20261128",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "seed": 20261128,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 4448,
+        "placementAttempts": 12,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 7,
+        "deepestPlacement": 12,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 12,
+      "runtimeMs": [
+        18.04249999999999,
+        8.107700000000008,
+        5.4214000000000055,
+        4.491900000000001,
+        4.337900000000005
+      ],
+      "rssBeforeBytes": 59957248,
+      "peakRssBytes": 70627328,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 46112,
+        "componentCollisions": 0,
+        "occupiedHoles": 26,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 72230,
+        "componentCollisions": 0,
+        "occupiedHoles": 42,
+        "jumperCount": 9,
+        "crossings": 11,
+        "length": 1270.490768,
+        "bends": 0,
+        "overlaps": 1
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "seeded-blocks/bb400/1931",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "seed": 1931,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 15600,
+        "placementAttempts": 24,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 78,
+        "deepestPlacement": 24,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 24,
+      "runtimeMs": [
+        27.938300000000012,
+        14.391599999999997,
+        11.089700000000008,
+        8.757800000000017,
+        7.806899999999985
+      ],
+      "rssBeforeBytes": 59752448,
+      "peakRssBytes": 81801216,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 103219,
+        "componentCollisions": 0,
+        "occupiedHoles": 62,
+        "jumperCount": 7,
+        "crossings": 6,
+        "length": 1352.064268,
+        "bends": 0,
+        "overlaps": 3
+      },
+      "reference": {
+        "occupiedArea": 129781,
+        "componentCollisions": 0,
+        "occupiedHoles": 86,
+        "jumperCount": 19,
+        "crossings": 89,
+        "length": 5161.996253,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "seeded-blocks/bb400/20261128",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "seed": 20261128,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 15600,
+        "placementAttempts": 24,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 78,
+        "deepestPlacement": 24,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 24,
+      "runtimeMs": [
+        28.217400000000012,
+        14.560300000000012,
+        10.92280000000001,
+        8.853200000000001,
+        7.540700000000015
+      ],
+      "rssBeforeBytes": 59662336,
+      "peakRssBytes": 81854464,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 103219,
+        "componentCollisions": 0,
+        "occupiedHoles": 62,
+        "jumperCount": 7,
+        "crossings": 6,
+        "length": 1352.064268,
+        "bends": 0,
+        "overlaps": 3
+      },
+      "reference": {
+        "occupiedArea": 129781,
+        "componentCollisions": 0,
+        "occupiedHoles": 86,
+        "jumperCount": 19,
+        "crossings": 80,
+        "length": 4394.987158,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "seeded-blocks/bb830/1931",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "seed": 1931,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 55560,
+        "placementAttempts": 40,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 105,
+        "deepestPlacement": 40,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 40,
+      "runtimeMs": [
+        48.43079999999999,
+        31.125500000000002,
+        20.317099999999982,
+        34.74519999999998,
+        18.63210000000001
+      ],
+      "rssBeforeBytes": 59854848,
+      "peakRssBytes": 104939520,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 178478,
+        "componentCollisions": 0,
+        "occupiedHoles": 102,
+        "jumperCount": 11,
+        "crossings": 15,
+        "length": 3842.563231,
+        "bends": 0,
+        "overlaps": 4
+      },
+      "reference": {
+        "occupiedArea": 258164,
+        "componentCollisions": 0,
+        "occupiedHoles": 144,
+        "jumperCount": 32,
+        "crossings": 129,
+        "length": 12621.858094,
+        "bends": 0,
+        "overlaps": 7
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "seeded-blocks/bb830/20261128",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "seed": 20261128,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 55560,
+        "placementAttempts": 40,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 105,
+        "deepestPlacement": 40,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 40,
+      "runtimeMs": [
+        47.00149999999999,
+        31.453400000000016,
+        21.111099999999993,
+        20.62299999999999,
+        17.5308
+      ],
+      "rssBeforeBytes": 59973632,
+      "peakRssBytes": 101998592,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 178478,
+        "componentCollisions": 0,
+        "occupiedHoles": 102,
+        "jumperCount": 11,
+        "crossings": 15,
+        "length": 3842.563231,
+        "bends": 0,
+        "overlaps": 4
+      },
+      "reference": {
+        "occupiedArea": 253737,
+        "componentCollisions": 0,
+        "occupiedHoles": 144,
+        "jumperCount": 32,
+        "crossings": 126,
+        "length": 10695.019371,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "unsupported-smd",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": false,
+      "control": false,
+      "expected": "unsupported",
+      "expectedIssue": "unsupported-footprint",
+      "status": "unsupported",
+      "issues": [
+        {
+          "code": "unsupported-footprint",
+          "subject": "SMD",
+          "type": "resistor_0603",
+          "kind": null
+        }
+      ],
+      "search": {
+        "candidateChecks": 0,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        3.31580000000001,
+        0.39109999999999445,
+        0.2897999999999996,
+        0.277000000000001,
+        0.2837999999999994
+      ],
+      "rssBeforeBytes": 59465728,
+      "peakRssBytes": 60293120,
+      "validation": null,
+      "generated": null,
+      "reference": null,
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "unsupported-multi-pin",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "expected": "generated",
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 4780,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        27.80279999999999,
+        16.125100000000003,
+        9.124899999999997,
+        9.140999999999991,
+        9.5642
+      ],
+      "rssBeforeBytes": 59703296,
+      "peakRssBytes": 87625728,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 14850,
+        "componentCollisions": 0,
+        "occupiedHoles": 7,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 40656,
+        "componentCollisions": 0,
+        "occupiedHoles": 11,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 140.693449,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": true,
+      "packages": [
+        "TO-92",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "insufficient-holes",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": false,
+      "control": false,
+      "expected": "infeasible",
+      "expectedIssue": "insufficient-holes",
+      "status": "infeasible",
+      "issues": [
+        {
+          "code": "insufficient-holes",
+          "subject": "bb170"
+        },
+        {
+          "code": "insufficient-strips",
+          "subject": "bb170"
+        }
+      ],
+      "search": {
+        "candidateChecks": 0,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 92,
+      "runtimeMs": [
+        6.098700000000008,
+        1.8268999999999949,
+        1.819900000000004,
+        1.5626000000000033,
+        1.074300000000008
+      ],
+      "rssBeforeBytes": 59707392,
+      "peakRssBytes": 62308352,
+      "validation": null,
+      "generated": null,
+      "reference": null,
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "insufficient-terminal-strips",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": false,
+      "control": false,
+      "expected": "infeasible",
+      "expectedIssue": "insufficient-compatible-strips",
+      "status": "infeasible",
+      "issues": [
+        {
+          "code": "insufficient-compatible-strips",
+          "subject": "bb400",
+          "required": 62,
+          "available": 60
+        }
+      ],
+      "search": {
+        "candidateChecks": 0,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 31,
+      "runtimeMs": [
+        6.865800000000007,
+        2.7231000000000023,
+        1.8950999999999993,
+        1.4702000000000055,
+        1.6517999999999944
+      ],
+      "rssBeforeBytes": 59539456,
+      "peakRssBytes": 64823296,
+      "validation": null,
+      "generated": null,
+      "reference": null,
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "invalid-source",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": false,
+      "control": false,
+      "expected": "invalid-source",
+      "expectedIssue": "invalid-source",
+      "status": "invalid-source",
+      "issues": [
+        {
+          "code": "invalid-source",
+          "subject": "Invalid wire W1 (R.p1 to R.p2)"
+        }
+      ],
+      "search": {
+        "candidateChecks": 0,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": null,
+      "runtimeMs": [
+        2.862099999999998,
+        0.3755999999999915,
+        0.25140000000000384,
+        0.2844000000000051,
+        0.2839000000000027
+      ],
+      "rssBeforeBytes": 59723776,
+      "peakRssBytes": 60776448,
+      "validation": null,
+      "generated": null,
+      "reference": null,
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "zero-backtracks",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": true,
+      "expected": "search-budget-exhausted",
+      "expectedIssue": "work-limit",
+      "status": "search-budget-exhausted",
+      "issues": [
+        {
+          "code": "work-limit",
+          "subject": "backtracks"
+        }
+      ],
+      "search": {
+        "candidateChecks": 6640,
+        "placementAttempts": 7,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 6,
+        "placementRejections": {
+          "capacity": 1
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        19.898700000000005,
+        11.328599999999994,
+        6.582700000000003,
+        7.089399999999998,
+        7.637799999999999
+      ],
+      "rssBeforeBytes": 59453440,
+      "peakRssBytes": 86233088,
+      "validation": null,
+      "generated": null,
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "candidate-budget",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": true,
+      "expected": "search-budget-exhausted",
+      "expectedIssue": "work-limit",
+      "status": "search-budget-exhausted",
+      "issues": [
+        {
+          "code": "work-limit",
+          "subject": "candidateChecks"
+        }
+      ],
+      "search": {
+        "candidateChecks": 8,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        7.049800000000005,
+        2.2912000000000035,
+        1.9655000000000058,
+        1.5568999999999988,
+        2.5060000000000002
+      ],
+      "rssBeforeBytes": 59879424,
+      "peakRssBytes": 65196032,
+      "validation": null,
+      "generated": null,
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "zero-jumper-budget",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": true,
+      "expected": "search-budget-exhausted",
+      "expectedIssue": "work-limit",
+      "status": "search-budget-exhausted",
+      "issues": [
+        {
+          "code": "work-limit",
+          "subject": "jumperAttempts"
+        }
+      ],
+      "search": {
+        "candidateChecks": 7280,
+        "placementAttempts": 9,
+        "backtracks": 1,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 8,
+        "placementRejections": {
+          "capacity": 1
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        20.64609999999999,
+        10.341999999999999,
+        6.740099999999998,
+        8.009200000000007,
+        7.494100000000003
+      ],
+      "rssBeforeBytes": 59736064,
+      "peakRssBytes": 85909504,
+      "validation": null,
+      "generated": null,
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "zero-time-budget",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": true,
+      "expected": "search-budget-exhausted",
+      "expectedIssue": "time-limit",
+      "status": "search-budget-exhausted",
+      "issues": [
+        {
+          "code": "time-limit"
+        }
+      ],
+      "search": {
+        "candidateChecks": 0,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        0.2914000000000101,
+        0.06419999999999959,
+        0.02400000000000091,
+        0.020699999999990837,
+        0.017099999999999227
+      ],
+      "rssBeforeBytes": 59686912,
+      "peakRssBytes": 59883520,
+      "validation": null,
+      "generated": null,
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "cancel-during-placement",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": true,
+      "expected": "cancelled",
+      "expectedIssue": "cancelled",
+      "status": "cancelled",
+      "issues": [
+        {
+          "code": "cancelled"
+        }
+      ],
+      "search": {
+        "candidateChecks": 5883,
+        "placementAttempts": 5,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 5,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 8,
+      "runtimeMs": [
+        19.2436,
+        11.507899999999992,
+        7.033499999999989,
+        6.590999999999994,
+        6.017099999999999
+      ],
+      "rssBeforeBytes": 59797504,
+      "peakRssBytes": 82079744,
+      "cancellationPolls": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "validation": null,
+      "generated": null,
+      "reference": {
+        "occupiedArea": 79048.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 32,
+        "jumperCount": 8,
+        "crossings": 3,
+        "length": 2149.428797,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": true,
+      "multiPin": false,
+      "packages": [
+        "two-pin"
+      ]
+    },
+    {
+      "id": "npn-switch/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2586,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        19.5026,
+        10.239099999999993,
+        4.989400000000003,
+        4.715100000000007,
+        5.7303
+      ],
+      "rssBeforeBytes": 60231680,
+      "peakRssBytes": 76611584,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 13999.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 7,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 40656,
+        "componentCollisions": 0,
+        "occupiedHoles": 11,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 140.693449,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "TO-92",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "npn-switch/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 4780,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        28.873199999999997,
+        15.881,
+        9.7577,
+        9.745800000000003,
+        10.442800000000005
+      ],
+      "rssBeforeBytes": 59584512,
+      "peakRssBytes": 87838720,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 14850,
+        "componentCollisions": 0,
+        "occupiedHoles": 7,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 40656,
+        "componentCollisions": 0,
+        "occupiedHoles": 11,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 140.693449,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "TO-92",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "npn-switch/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 10192,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        49.7863,
+        25.722800000000007,
+        35.274,
+        17.314899999999994,
+        17.778999999999996
+      ],
+      "rssBeforeBytes": 60018688,
+      "peakRssBytes": 112926720,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 14850,
+        "componentCollisions": 0,
+        "occupiedHoles": 7,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 40656,
+        "componentCollisions": 0,
+        "occupiedHoles": 11,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 140.693449,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "TO-92",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "potentiometer/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 580,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        13.639399999999995,
+        5.408000000000001,
+        5.1839999999999975,
+        3.2537999999999982,
+        2.750799999999998
+      ],
+      "rssBeforeBytes": 60018688,
+      "peakRssBytes": 69005312,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 3844,
+        "componentCollisions": 0,
+        "occupiedHoles": 3,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 3844,
+        "componentCollisions": 0,
+        "occupiedHoles": 3,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "potentiometer"
+      ]
+    },
+    {
+      "id": "potentiometer/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 1160,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        18.599099999999993,
+        10.196100000000001,
+        7.4247999999999905,
+        5.523399999999995,
+        6.139099999999999
+      ],
+      "rssBeforeBytes": 60157952,
+      "peakRssBytes": 83927040,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 3844,
+        "componentCollisions": 0,
+        "occupiedHoles": 3,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 3844,
+        "componentCollisions": 0,
+        "occupiedHoles": 3,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "potentiometer"
+      ]
+    },
+    {
+      "id": "potentiometer/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2480,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        29.4396,
+        19.571200000000005,
+        14.248499999999993,
+        17.53449999999998,
+        18.4187
+      ],
+      "rssBeforeBytes": 59609088,
+      "peakRssBytes": 105357312,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 3844,
+        "componentCollisions": 0,
+        "occupiedHoles": 3,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 3844,
+        "componentCollisions": 0,
+        "occupiedHoles": 3,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "potentiometer"
+      ]
+    },
+    {
+      "id": "pushbutton/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 1588,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 38,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        16.450699999999998,
+        7.9724000000000075,
+        5.011800000000008,
+        3.637299999999996,
+        3.459000000000003
+      ],
+      "rssBeforeBytes": 60166144,
+      "peakRssBytes": 75554816,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6360,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 8640,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "tactile",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "pushbutton/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2888,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 68,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        22.720799999999997,
+        12.471100000000007,
+        7.969200000000001,
+        8.301200000000009,
+        7.591200000000001
+      ],
+      "rssBeforeBytes": 60035072,
+      "peakRssBytes": 81346560,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6360,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 8640,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "tactile",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "pushbutton/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 6188,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 138,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        35.4023,
+        24.09090000000002,
+        15.638499999999993,
+        14.455700000000007,
+        12.59390000000002
+      ],
+      "rssBeforeBytes": 59777024,
+      "peakRssBytes": 105185280,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 6360,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 8640,
+        "componentCollisions": 0,
+        "occupiedHoles": 6,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "tactile",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "ne555-timer/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2070,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        18.431200000000004,
+        8.569700000000012,
+        4.6875,
+        4.022600000000011,
+        3.8680999999999983
+      ],
+      "rssBeforeBytes": 59715584,
+      "peakRssBytes": 71368704,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 14803.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 318.806163,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 45136,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 6,
+        "crossings": 4,
+        "length": 887.145665,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "ne555-timer/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 3734,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        26.0347,
+        12.182199999999995,
+        9.07719999999999,
+        7.732300000000009,
+        7.452799999999996
+      ],
+      "rssBeforeBytes": 60084224,
+      "peakRssBytes": 85839872,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 14803.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 318.806163,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 45136,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 6,
+        "crossings": 4,
+        "length": 887.145665,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "ne555-timer/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7958,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        41.441799999999986,
+        25.141200000000012,
+        27.579499999999996,
+        27.558300000000003,
+        13.300999999999988
+      ],
+      "rssBeforeBytes": 59965440,
+      "peakRssBytes": 110616576,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 14803.5,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 4,
+        "crossings": 1,
+        "length": 318.806163,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 45136,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 6,
+        "crossings": 4,
+        "length": 887.145665,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "lm358-follower/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 62,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 17,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        11.65570000000001,
+        3.885000000000005,
+        2.7432000000000016,
+        3.278800000000004,
+        3.040700000000001
+      ],
+      "rssBeforeBytes": 59797504,
+      "peakRssBytes": 69074944,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 10147,
+        "componentCollisions": 0,
+        "occupiedHoles": 10,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 10147,
+        "componentCollisions": 0,
+        "occupiedHoles": 10,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8"
+      ]
+    },
+    {
+      "id": "lm358-follower/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 114,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 17,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        14.77239999999999,
+        6.4428999999999945,
+        5.046800000000005,
+        4.394900000000007,
+        5.551200000000009
+      ],
+      "rssBeforeBytes": 59863040,
+      "peakRssBytes": 73969664,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 10147,
+        "componentCollisions": 0,
+        "occupiedHoles": 10,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 10147,
+        "componentCollisions": 0,
+        "occupiedHoles": 10,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8"
+      ]
+    },
+    {
+      "id": "lm358-follower/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 246,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 17,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        21.856099999999998,
+        9.7817,
+        10.173200000000008,
+        9.448399999999992,
+        7.405899999999988
+      ],
+      "rssBeforeBytes": 59949056,
+      "peakRssBytes": 87146496,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 10147,
+        "componentCollisions": 0,
+        "occupiedHoles": 10,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 10147,
+        "componentCollisions": 0,
+        "occupiedHoles": 10,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8"
+      ]
+    },
+    {
+      "id": "dip14-logic/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 56,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 17,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        11.7209,
+        3.9939999999999998,
+        3.0444999999999993,
+        3.4975000000000023,
+        3.002899999999997
+      ],
+      "rssBeforeBytes": 59736064,
+      "peakRssBytes": 68591616,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 18070,
+        "componentCollisions": 0,
+        "occupiedHoles": 16,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 18070,
+        "componentCollisions": 0,
+        "occupiedHoles": 16,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14"
+      ]
+    },
+    {
+      "id": "dip14-logic/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 108,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 17,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        15.246100000000013,
+        6.156300000000002,
+        5.027000000000001,
+        4.436400000000006,
+        4.097999999999999
+      ],
+      "rssBeforeBytes": 59699200,
+      "peakRssBytes": 72216576,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 18070,
+        "componentCollisions": 0,
+        "occupiedHoles": 16,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 18070,
+        "componentCollisions": 0,
+        "occupiedHoles": 16,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14"
+      ]
+    },
+    {
+      "id": "dip14-logic/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 240,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 17,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        21.8767,
+        9.825599999999994,
+        10.931399999999996,
+        8.878799999999998,
+        7.772800000000004
+      ],
+      "rssBeforeBytes": 59678720,
+      "peakRssBytes": 90587136,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 18070,
+        "componentCollisions": 0,
+        "occupiedHoles": 16,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 18070,
+        "componentCollisions": 0,
+        "occupiedHoles": 16,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 19,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14"
+      ]
+    },
+    {
+      "id": "dip16-shift-register/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 54,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 34,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        12.411500000000004,
+        3.9054,
+        2.813199999999995,
+        3.3234000000000066,
+        2.7601000000000084
+      ],
+      "rssBeforeBytes": 60190720,
+      "peakRssBytes": 69029888,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 15049,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 2,
+        "crossings": 1,
+        "length": 235.659361,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 26373,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 283.941166,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "dip16-shift-register/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 106,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 34,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        17.0895,
+        6.334599999999995,
+        5.434100000000001,
+        4.823100000000011,
+        4.183300000000003
+      ],
+      "rssBeforeBytes": 59748352,
+      "peakRssBytes": 72130560,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 15049,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 2,
+        "crossings": 1,
+        "length": 235.659361,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 26373,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 283.941166,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "dip16-shift-register/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 238,
+        "placementAttempts": 1,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 34,
+        "deepestPlacement": 1,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 1,
+      "runtimeMs": [
+        22.1558,
+        10.264499999999998,
+        10.28240000000001,
+        7.898899999999998,
+        8.004400000000018
+      ],
+      "rssBeforeBytes": 60256256,
+      "peakRssBytes": 90185728,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 15049,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 2,
+        "crossings": 1,
+        "length": 235.659361,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 26373,
+        "componentCollisions": 0,
+        "occupiedHoles": 20,
+        "jumperCount": 2,
+        "crossings": 0,
+        "length": 283.941166,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "interconnected-ics/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 214,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        17.636100000000013,
+        7.221800000000002,
+        5.627200000000002,
+        5.1861999999999995,
+        6.691499999999991
+      ],
+      "rssBeforeBytes": 60006400,
+      "peakRssBytes": 77422592,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 28482,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 2,
+        "length": 569.336677,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 66729,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 0,
+        "length": 760,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14",
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "interconnected-ics/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 478,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        25.599499999999992,
+        12.653999999999996,
+        11.973299999999995,
+        9.689600000000013,
+        10.0899
+      ],
+      "rssBeforeBytes": 60014592,
+      "peakRssBytes": 96354304,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 28482,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 2,
+        "length": 569.336677,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 66729,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 0,
+        "length": 760,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14",
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "interconnected-ics/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 110,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        12.946200000000005,
+        4.4879999999999995,
+        3.471599999999995,
+        3.7010000000000076,
+        3.078800000000001
+      ],
+      "rssBeforeBytes": 60416000,
+      "peakRssBytes": 69468160,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 28482,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 2,
+        "length": 569.336677,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 47558,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 0,
+        "length": 537.960461,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14",
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "bc547-amplifier/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 5420,
+        "placementAttempts": 4,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 142,
+        "deepestPlacement": 4,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 4,
+      "runtimeMs": [
+        31.427999999999997,
+        15.816599999999994,
+        9.717700000000008,
+        10.817800000000005,
+        16.096299999999985
+      ],
+      "rssBeforeBytes": 59867136,
+      "peakRssBytes": 98484224,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 20130,
+        "componentCollisions": 0,
+        "occupiedHoles": 11,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 57,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 39648,
+        "componentCollisions": 0,
+        "occupiedHoles": 11,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 114,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "TO-92",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "pnp-switch/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2586,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 0,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        19.040999999999997,
+        10.28500000000001,
+        5.263800000000003,
+        4.495099999999994,
+        5.127200000000002
+      ],
+      "rssBeforeBytes": 59670528,
+      "peakRssBytes": 76668928,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 12546,
+        "componentCollisions": 0,
+        "occupiedHoles": 7,
+        "jumperCount": 0,
+        "crossings": 0,
+        "length": 0,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 27888,
+        "componentCollisions": 0,
+        "occupiedHoles": 9,
+        "jumperCount": 1,
+        "crossings": 0,
+        "length": 133,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "TO-92",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "counter-leds/bb400",
+      "board": {
+        "id": "B",
+        "type": "bb400",
+        "rails": "continuous"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 7388,
+        "placementAttempts": 9,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 150,
+        "deepestPlacement": 9,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 9,
+      "runtimeMs": [
+        28.343099999999993,
+        15.500699999999995,
+        10.887100000000004,
+        9.799300000000002,
+        13.3844
+      ],
+      "rssBeforeBytes": 60248064,
+      "peakRssBytes": 88674304,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 65130,
+        "componentCollisions": 0,
+        "occupiedHoles": 46,
+        "jumperCount": 8,
+        "crossings": 4,
+        "length": 1163.080346,
+        "bends": 0,
+        "overlaps": 6
+      },
+      "reference": {
+        "occupiedArea": 108864,
+        "componentCollisions": 0,
+        "occupiedHoles": 54,
+        "jumperCount": 12,
+        "crossings": 9,
+        "length": 1905.947947,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "timer-shift-split/bb830",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 9628,
+        "placementAttempts": 5,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 2989,
+        "deepestPlacement": 5,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 5,
+      "runtimeMs": [
+        45.7993,
+        24.87479999999998,
+        30.6918,
+        20.0291,
+        17.327399999999983
+      ],
+      "rssBeforeBytes": 59510784,
+      "peakRssBytes": 110555136,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 92241,
+        "componentCollisions": 0,
+        "occupiedHoles": 52,
+        "jumperCount": 11,
+        "crossings": 6,
+        "length": 1203.407599,
+        "bends": 0,
+        "overlaps": 2
+      },
+      "reference": {
+        "occupiedArea": 174376,
+        "componentCollisions": 0,
+        "occupiedHoles": 60,
+        "jumperCount": 15,
+        "crossings": 22,
+        "length": 3298.253716,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "DIP-16",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "ne555-access-backtracking/bb170",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 2070,
+        "placementAttempts": 7,
+        "backtracks": 4,
+        "jumperAttempts": 5,
+        "jumperChecks": 1211,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 3,
+      "runtimeMs": [
+        19.63300000000001,
+        9.8339,
+        4.5548,
+        4.805900000000008,
+        4.106499999999997
+      ],
+      "rssBeforeBytes": 59670528,
+      "peakRssBytes": 73670656,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 24500,
+        "componentCollisions": 0,
+        "occupiedHoles": 22,
+        "jumperCount": 5,
+        "crossings": 0,
+        "length": 481.730815,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 45136,
+        "componentCollisions": 0,
+        "occupiedHoles": 24,
+        "jumperCount": 6,
+        "crossings": 4,
+        "length": 887.145665,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "timer-shift-split/bb830/1931",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "seed": 1931,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 9628,
+        "placementAttempts": 5,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 2989,
+        "deepestPlacement": 5,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 5,
+      "runtimeMs": [
+        46.693200000000004,
+        24.776500000000013,
+        31.520399999999995,
+        18.60069999999999,
+        17.089100000000002
+      ],
+      "rssBeforeBytes": 59846656,
+      "peakRssBytes": 109801472,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 92241,
+        "componentCollisions": 0,
+        "occupiedHoles": 52,
+        "jumperCount": 11,
+        "crossings": 6,
+        "length": 1203.407599,
+        "bends": 0,
+        "overlaps": 2
+      },
+      "reference": {
+        "occupiedArea": 174376,
+        "componentCollisions": 0,
+        "occupiedHoles": 60,
+        "jumperCount": 15,
+        "crossings": 22,
+        "length": 3298.253716,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "DIP-16",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "timer-shift-split/bb830/20261128",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "seed": 20261128,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 9628,
+        "placementAttempts": 5,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 2989,
+        "deepestPlacement": 5,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 5,
+      "runtimeMs": [
+        45.404399999999995,
+        25.65209999999999,
+        31.37439999999998,
+        22.49029999999999,
+        18.401600000000002
+      ],
+      "rssBeforeBytes": 59891712,
+      "peakRssBytes": 115015680,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 92241,
+        "componentCollisions": 0,
+        "occupiedHoles": 52,
+        "jumperCount": 11,
+        "crossings": 6,
+        "length": 1203.407599,
+        "bends": 0,
+        "overlaps": 2
+      },
+      "reference": {
+        "occupiedArea": 174376,
+        "componentCollisions": 0,
+        "occupiedHoles": 60,
+        "jumperCount": 15,
+        "crossings": 22,
+        "length": 3298.253716,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "DIP-16",
+        "two-pin"
+      ]
+    },
+    {
+      "id": "interconnected-ics/bb170/1931",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "seed": 1931,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 110,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        13.162300000000002,
+        5.379899999999992,
+        3.91340000000001,
+        3.477499999999992,
+        2.8873999999999995
+      ],
+      "rssBeforeBytes": 59666432,
+      "peakRssBytes": 68661248,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 28482,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 2,
+        "length": 569.336677,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 47558,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 0,
+        "length": 537.960461,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14",
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "interconnected-ics/bb170/20261128",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "seed": 20261128,
+      "knownFeasible": true,
+      "control": false,
+      "status": "generated",
+      "issues": [],
+      "search": {
+        "candidateChecks": 110,
+        "placementAttempts": 2,
+        "backtracks": 0,
+        "jumperAttempts": 1,
+        "jumperChecks": 51,
+        "deepestPlacement": 2,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 2,
+      "runtimeMs": [
+        13.493399999999994,
+        4.853099999999998,
+        3.4902999999999906,
+        4.111999999999995,
+        3.113500000000002
+      ],
+      "rssBeforeBytes": 60039168,
+      "peakRssBytes": 69349376,
+      "validation": {
+        "equivalent": true,
+        "physicalValid": true,
+        "componentAndNamedPinPreservation": true
+      },
+      "generated": {
+        "occupiedArea": 28482,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 2,
+        "length": 569.336677,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "reference": {
+        "occupiedArea": 47558,
+        "componentCollisions": 0,
+        "occupiedHoles": 36,
+        "jumperCount": 3,
+        "crossings": 0,
+        "length": 537.960461,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-14",
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "legacy-dip-geometry",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": false,
+      "control": false,
+      "expected": "unsupported",
+      "expectedIssue": "unsupported-footprint",
+      "status": "unsupported",
+      "issues": [
+        {
+          "code": "unsupported-footprint",
+          "subject": "U",
+          "type": "74hc00",
+          "kind": null
+        }
+      ],
+      "search": {
+        "candidateChecks": 0,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": null,
+      "runtimeMs": [
+        3.891599999999997,
+        0.35070000000000334,
+        0.2727999999999895,
+        0.21240000000000236,
+        0.26149999999999807
+      ],
+      "rssBeforeBytes": 59482112,
+      "peakRssBytes": 60297216,
+      "validation": null,
+      "generated": null,
+      "reference": null,
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "incompatible DIP"
+      ]
+    },
+    {
+      "id": "dip16-capacity",
+      "board": {
+        "id": "B",
+        "type": "bb170",
+        "rails": "none"
+      },
+      "knownFeasible": false,
+      "control": false,
+      "expected": "infeasible",
+      "expectedIssue": "insufficient-strips",
+      "status": "infeasible",
+      "issues": [
+        {
+          "code": "insufficient-strips",
+          "subject": "bb170"
+        }
+      ],
+      "search": {
+        "candidateChecks": 0,
+        "placementAttempts": 0,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 0,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": null,
+      "runtimeMs": [
+        5.1015000000000015,
+        0.7022000000000048,
+        0.7574000000000041,
+        0.9899000000000058,
+        1.1152999999999906
+      ],
+      "rssBeforeBytes": 60014592,
+      "peakRssBytes": 62132224,
+      "validation": null,
+      "generated": null,
+      "reference": null,
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-16"
+      ]
+    },
+    {
+      "id": "cancel-multi-pin-placement",
+      "board": {
+        "id": "B",
+        "type": "bb830",
+        "rails": "split"
+      },
+      "knownFeasible": true,
+      "control": true,
+      "expected": "cancelled",
+      "expectedIssue": "cancelled",
+      "status": "cancelled",
+      "issues": [
+        {
+          "code": "cancelled"
+        }
+      ],
+      "search": {
+        "candidateChecks": 7293,
+        "placementAttempts": 3,
+        "backtracks": 0,
+        "jumperAttempts": 0,
+        "jumperChecks": 0,
+        "deepestPlacement": 3,
+        "placementRejections": {
+          "capacity": 0
+        }
+      },
+      "componentCount": 5,
+      "runtimeMs": [
+        32.407799999999995,
+        24.2239,
+        14.825900000000019,
+        12.1404,
+        12.3981
+      ],
+      "rssBeforeBytes": 60207104,
+      "peakRssBytes": 107511808,
+      "cancellationPolls": [
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "validation": null,
+      "generated": null,
+      "reference": {
+        "occupiedArea": 174376,
+        "componentCollisions": 0,
+        "occupiedHoles": 60,
+        "jumperCount": 15,
+        "crossings": 22,
+        "length": 3298.253716,
+        "bends": 0,
+        "overlaps": 0
+      },
+      "v41": false,
+      "multiPin": true,
+      "packages": [
+        "DIP-8",
+        "DIP-16",
+        "two-pin"
+      ]
+    }
+  ],
+  "orderings": [
+    {
+      "id": "isolated-dense/bb170",
+      "constrained": {
+        "id": "isolated-dense/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 3192,
+          "placementAttempts": 16,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 0,
+          "deepestPlacement": 16,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 16,
+        "runtimeMs": [
+          17.930999999999997,
+          8.147099999999995,
+          5.0852999999999895,
+          4.381199999999993,
+          3.933399999999992
+        ],
+        "rssBeforeBytes": 59981824,
+        "peakRssBytes": 70688768,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 72230,
+          "componentCollisions": 0,
+          "occupiedHoles": 32,
+          "jumperCount": 0,
+          "crossings": 0,
+          "length": 0,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 72230,
+          "componentCollisions": 0,
+          "occupiedHoles": 32,
+          "jumperCount": 0,
+          "crossings": 0,
+          "length": 0,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "v41": true,
+        "multiPin": false,
+        "packages": [
+          "two-pin"
+        ]
+      },
+      "existing": {
+        "id": "isolated-dense/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "search-budget-exhausted",
+        "issues": [
+          {
+            "code": "work-limit",
+            "subject": "backtracks"
+          }
+        ],
+        "search": {
+          "candidateChecks": 256904,
+          "placementAttempts": 815,
+          "backtracks": 800,
+          "jumperAttempts": 0,
+          "jumperChecks": 0,
+          "deepestPlacement": 15,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 16,
+        "runtimeMs": [
+          25.444599999999994,
+          21.137100000000004,
+          13.994299999999981,
+          13.21120000000002,
+          13.539699999999982
+        ],
+        "rssBeforeBytes": 60461056,
+        "peakRssBytes": 70860800,
+        "validation": null,
+        "generated": null,
+        "reference": {
+          "occupiedArea": 72230,
+          "componentCollisions": 0,
+          "occupiedHoles": 32,
+          "jumperCount": 0,
+          "crossings": 0,
+          "length": 0,
+          "bends": 0,
+          "overlaps": 0
+        }
+      },
+      "largest": {
+        "id": "isolated-dense/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "search-budget-exhausted",
+        "issues": [
+          {
+            "code": "work-limit",
+            "subject": "backtracks"
+          }
+        ],
+        "search": {
+          "candidateChecks": 256904,
+          "placementAttempts": 815,
+          "backtracks": 800,
+          "jumperAttempts": 0,
+          "jumperChecks": 0,
+          "deepestPlacement": 15,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 16,
+        "runtimeMs": [
+          25.22789999999999,
+          21.5664,
+          13.686999999999998,
+          12.839600000000019,
+          13.309499999999986
+        ],
+        "rssBeforeBytes": 59727872,
+        "peakRssBytes": 70537216,
+        "validation": null,
+        "generated": null,
+        "reference": {
+          "occupiedArea": 72230,
+          "componentCollisions": 0,
+          "occupiedHoles": 32,
+          "jumperCount": 0,
+          "crossings": 0,
+          "length": 0,
+          "bends": 0,
+          "overlaps": 0
+        }
+      }
+    },
+    {
+      "id": "npn-switch/bb400",
+      "constrained": {
+        "id": "npn-switch/bb400",
+        "board": {
+          "id": "B",
+          "type": "bb400",
+          "rails": "continuous"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 4780,
+          "placementAttempts": 3,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 0,
+          "deepestPlacement": 3,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 3,
+        "runtimeMs": [
+          28.873199999999997,
+          15.881,
+          9.7577,
+          9.745800000000003,
+          10.442800000000005
+        ],
+        "rssBeforeBytes": 59584512,
+        "peakRssBytes": 87838720,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 14850,
+          "componentCollisions": 0,
+          "occupiedHoles": 7,
+          "jumperCount": 0,
+          "crossings": 0,
+          "length": 0,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 40656,
+          "componentCollisions": 0,
+          "occupiedHoles": 11,
+          "jumperCount": 2,
+          "crossings": 0,
+          "length": 140.693449,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "v41": false,
+        "multiPin": true,
+        "packages": [
+          "TO-92",
+          "two-pin"
+        ]
+      },
+      "existing": {
+        "id": "npn-switch/bb400",
+        "board": {
+          "id": "B",
+          "type": "bb400",
+          "rails": "continuous"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 4780,
+          "placementAttempts": 3,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 0,
+          "deepestPlacement": 3,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 3,
+        "runtimeMs": [
+          29.5068,
+          18.3553,
+          12.216300000000018,
+          12.5685,
+          17.031199999999984
+        ],
+        "rssBeforeBytes": 59740160,
+        "peakRssBytes": 99098624,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 14850,
+          "componentCollisions": 0,
+          "occupiedHoles": 7,
+          "jumperCount": 0,
+          "crossings": 0,
+          "length": 0,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 40656,
+          "componentCollisions": 0,
+          "occupiedHoles": 11,
+          "jumperCount": 2,
+          "crossings": 0,
+          "length": 140.693449,
+          "bends": 0,
+          "overlaps": 0
+        }
+      },
+      "largest": {
+        "id": "npn-switch/bb400",
+        "board": {
+          "id": "B",
+          "type": "bb400",
+          "rails": "continuous"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 4780,
+          "placementAttempts": 3,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 0,
+          "deepestPlacement": 3,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 3,
+        "runtimeMs": [
+          27.720600000000005,
+          14.818100000000001,
+          9.486199999999997,
+          9.357200000000006,
+          9.149799999999999
+        ],
+        "rssBeforeBytes": 59899904,
+        "peakRssBytes": 87695360,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 15840,
+          "componentCollisions": 0,
+          "occupiedHoles": 7,
+          "jumperCount": 0,
+          "crossings": 0,
+          "length": 0,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 40656,
+          "componentCollisions": 0,
+          "occupiedHoles": 11,
+          "jumperCount": 2,
+          "crossings": 0,
+          "length": 140.693449,
+          "bends": 0,
+          "overlaps": 0
+        }
+      }
+    },
+    {
+      "id": "interconnected-ics/bb170",
+      "constrained": {
+        "id": "interconnected-ics/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 110,
+          "placementAttempts": 2,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 51,
+          "deepestPlacement": 2,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 2,
+        "runtimeMs": [
+          12.946200000000005,
+          4.4879999999999995,
+          3.471599999999995,
+          3.7010000000000076,
+          3.078800000000001
+        ],
+        "rssBeforeBytes": 60416000,
+        "peakRssBytes": 69468160,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 28482,
+          "componentCollisions": 0,
+          "occupiedHoles": 36,
+          "jumperCount": 3,
+          "crossings": 2,
+          "length": 569.336677,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 47558,
+          "componentCollisions": 0,
+          "occupiedHoles": 36,
+          "jumperCount": 3,
+          "crossings": 0,
+          "length": 537.960461,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "v41": false,
+        "multiPin": true,
+        "packages": [
+          "DIP-14",
+          "DIP-16"
+        ]
+      },
+      "existing": {
+        "id": "interconnected-ics/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 110,
+          "placementAttempts": 2,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 51,
+          "deepestPlacement": 2,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 2,
+        "runtimeMs": [
+          12.868899999999996,
+          4.5017,
+          3.6089999999999947,
+          3.4033000000000015,
+          2.802800000000005
+        ],
+        "rssBeforeBytes": 60063744,
+        "peakRssBytes": 68894720,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 44556,
+          "componentCollisions": 0,
+          "occupiedHoles": 36,
+          "jumperCount": 3,
+          "crossings": 1,
+          "length": 464.245642,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 47558,
+          "componentCollisions": 0,
+          "occupiedHoles": 36,
+          "jumperCount": 3,
+          "crossings": 0,
+          "length": 537.960461,
+          "bends": 0,
+          "overlaps": 0
+        }
+      },
+      "largest": {
+        "id": "interconnected-ics/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 110,
+          "placementAttempts": 2,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 51,
+          "deepestPlacement": 2,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 2,
+        "runtimeMs": [
+          13.176500000000004,
+          4.6222000000000065,
+          3.3583,
+          3.329099999999997,
+          2.8523999999999887
+        ],
+        "rssBeforeBytes": 60022784,
+        "peakRssBytes": 68784128,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 28482,
+          "componentCollisions": 0,
+          "occupiedHoles": 36,
+          "jumperCount": 3,
+          "crossings": 2,
+          "length": 569.336677,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 47558,
+          "componentCollisions": 0,
+          "occupiedHoles": 36,
+          "jumperCount": 3,
+          "crossings": 0,
+          "length": 537.960461,
+          "bends": 0,
+          "overlaps": 0
+        }
+      }
+    },
+    {
+      "id": "counter-leds/bb400",
+      "constrained": {
+        "id": "counter-leds/bb400",
+        "board": {
+          "id": "B",
+          "type": "bb400",
+          "rails": "continuous"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 7388,
+          "placementAttempts": 9,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 150,
+          "deepestPlacement": 9,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 9,
+        "runtimeMs": [
+          28.343099999999993,
+          15.500699999999995,
+          10.887100000000004,
+          9.799300000000002,
+          13.3844
+        ],
+        "rssBeforeBytes": 60248064,
+        "peakRssBytes": 88674304,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 65130,
+          "componentCollisions": 0,
+          "occupiedHoles": 46,
+          "jumperCount": 8,
+          "crossings": 4,
+          "length": 1163.080346,
+          "bends": 0,
+          "overlaps": 6
+        },
+        "reference": {
+          "occupiedArea": 108864,
+          "componentCollisions": 0,
+          "occupiedHoles": 54,
+          "jumperCount": 12,
+          "crossings": 9,
+          "length": 1905.947947,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "v41": false,
+        "multiPin": true,
+        "packages": [
+          "DIP-14",
+          "two-pin"
+        ]
+      },
+      "existing": {
+        "id": "counter-leds/bb400",
+        "board": {
+          "id": "B",
+          "type": "bb400",
+          "rails": "continuous"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 7388,
+          "placementAttempts": 9,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 150,
+          "deepestPlacement": 9,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 9,
+        "runtimeMs": [
+          26.992500000000007,
+          14.245800000000003,
+          11.064099999999996,
+          10.352199999999996,
+          12.45320000000001
+        ],
+        "rssBeforeBytes": 60010496,
+        "peakRssBytes": 88342528,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 65130,
+          "componentCollisions": 0,
+          "occupiedHoles": 46,
+          "jumperCount": 8,
+          "crossings": 4,
+          "length": 1163.080346,
+          "bends": 0,
+          "overlaps": 6
+        },
+        "reference": {
+          "occupiedArea": 108864,
+          "componentCollisions": 0,
+          "occupiedHoles": 54,
+          "jumperCount": 12,
+          "crossings": 9,
+          "length": 1905.947947,
+          "bends": 0,
+          "overlaps": 0
+        }
+      },
+      "largest": {
+        "id": "counter-leds/bb400",
+        "board": {
+          "id": "B",
+          "type": "bb400",
+          "rails": "continuous"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 7388,
+          "placementAttempts": 10,
+          "backtracks": 1,
+          "jumperAttempts": 1,
+          "jumperChecks": 153,
+          "deepestPlacement": 9,
+          "placementRejections": {
+            "capacity": 1
+          }
+        },
+        "componentCount": 9,
+        "runtimeMs": [
+          28.166399999999996,
+          14.475000000000009,
+          11.302899999999994,
+          10.372399999999985,
+          12.274400000000014
+        ],
+        "rssBeforeBytes": 59777024,
+        "peakRssBytes": 90488832,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 75824,
+          "componentCollisions": 0,
+          "occupiedHoles": 48,
+          "jumperCount": 9,
+          "crossings": 3,
+          "length": 924.652265,
+          "bends": 0,
+          "overlaps": 1
+        },
+        "reference": {
+          "occupiedArea": 108864,
+          "componentCollisions": 0,
+          "occupiedHoles": 54,
+          "jumperCount": 12,
+          "crossings": 9,
+          "length": 1905.947947,
+          "bends": 0,
+          "overlaps": 0
+        }
+      }
+    },
+    {
+      "id": "timer-shift-split/bb830",
+      "constrained": {
+        "id": "timer-shift-split/bb830",
+        "board": {
+          "id": "B",
+          "type": "bb830",
+          "rails": "split"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 9628,
+          "placementAttempts": 5,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 2989,
+          "deepestPlacement": 5,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 5,
+        "runtimeMs": [
+          45.7993,
+          24.87479999999998,
+          30.6918,
+          20.0291,
+          17.327399999999983
+        ],
+        "rssBeforeBytes": 59510784,
+        "peakRssBytes": 110555136,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 92241,
+          "componentCollisions": 0,
+          "occupiedHoles": 52,
+          "jumperCount": 11,
+          "crossings": 6,
+          "length": 1203.407599,
+          "bends": 0,
+          "overlaps": 2
+        },
+        "reference": {
+          "occupiedArea": 174376,
+          "componentCollisions": 0,
+          "occupiedHoles": 60,
+          "jumperCount": 15,
+          "crossings": 22,
+          "length": 3298.253716,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "v41": false,
+        "multiPin": true,
+        "packages": [
+          "DIP-8",
+          "DIP-16",
+          "two-pin"
+        ]
+      },
+      "existing": {
+        "id": "timer-shift-split/bb830",
+        "board": {
+          "id": "B",
+          "type": "bb830",
+          "rails": "split"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 9628,
+          "placementAttempts": 5,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 2989,
+          "deepestPlacement": 5,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 5,
+        "runtimeMs": [
+          47.9297,
+          26.0103,
+          31.11840000000001,
+          18.34699999999998,
+          16.155100000000004
+        ],
+        "rssBeforeBytes": 60116992,
+        "peakRssBytes": 109408256,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 92241,
+          "componentCollisions": 0,
+          "occupiedHoles": 52,
+          "jumperCount": 11,
+          "crossings": 5,
+          "length": 1032.57499,
+          "bends": 0,
+          "overlaps": 2
+        },
+        "reference": {
+          "occupiedArea": 174376,
+          "componentCollisions": 0,
+          "occupiedHoles": 60,
+          "jumperCount": 15,
+          "crossings": 22,
+          "length": 3298.253716,
+          "bends": 0,
+          "overlaps": 0
+        }
+      },
+      "largest": {
+        "id": "timer-shift-split/bb830",
+        "board": {
+          "id": "B",
+          "type": "bb830",
+          "rails": "split"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 9628,
+          "placementAttempts": 5,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 2989,
+          "deepestPlacement": 5,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 5,
+        "runtimeMs": [
+          46.005300000000005,
+          26.513599999999997,
+          29.828100000000006,
+          22.857699999999994,
+          16.701899999999995
+        ],
+        "rssBeforeBytes": 60006400,
+        "peakRssBytes": 113463296,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 92241,
+          "componentCollisions": 0,
+          "occupiedHoles": 52,
+          "jumperCount": 11,
+          "crossings": 6,
+          "length": 1203.407599,
+          "bends": 0,
+          "overlaps": 2
+        },
+        "reference": {
+          "occupiedArea": 174376,
+          "componentCollisions": 0,
+          "occupiedHoles": 60,
+          "jumperCount": 15,
+          "crossings": 22,
+          "length": 3298.253716,
+          "bends": 0,
+          "overlaps": 0
+        }
+      }
+    },
+    {
+      "id": "ne555-access-backtracking/bb170",
+      "constrained": {
+        "id": "ne555-access-backtracking/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 2070,
+          "placementAttempts": 7,
+          "backtracks": 4,
+          "jumperAttempts": 5,
+          "jumperChecks": 1211,
+          "deepestPlacement": 3,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 3,
+        "runtimeMs": [
+          19.63300000000001,
+          9.8339,
+          4.5548,
+          4.805900000000008,
+          4.106499999999997
+        ],
+        "rssBeforeBytes": 59670528,
+        "peakRssBytes": 73670656,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 24500,
+          "componentCollisions": 0,
+          "occupiedHoles": 22,
+          "jumperCount": 5,
+          "crossings": 0,
+          "length": 481.730815,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 45136,
+          "componentCollisions": 0,
+          "occupiedHoles": 24,
+          "jumperCount": 6,
+          "crossings": 4,
+          "length": 887.145665,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "v41": false,
+        "multiPin": true,
+        "packages": [
+          "DIP-8",
+          "two-pin"
+        ]
+      },
+      "existing": {
+        "id": "ne555-access-backtracking/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 2070,
+          "placementAttempts": 7,
+          "backtracks": 4,
+          "jumperAttempts": 5,
+          "jumperChecks": 1211,
+          "deepestPlacement": 3,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 3,
+        "runtimeMs": [
+          19.451700000000002,
+          9.508300000000006,
+          4.451800000000006,
+          4.375199999999992,
+          5.208999999999989
+        ],
+        "rssBeforeBytes": 59957248,
+        "peakRssBytes": 76701696,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 24500,
+          "componentCollisions": 0,
+          "occupiedHoles": 22,
+          "jumperCount": 5,
+          "crossings": 0,
+          "length": 481.730815,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 45136,
+          "componentCollisions": 0,
+          "occupiedHoles": 24,
+          "jumperCount": 6,
+          "crossings": 4,
+          "length": 887.145665,
+          "bends": 0,
+          "overlaps": 0
+        }
+      },
+      "largest": {
+        "id": "ne555-access-backtracking/bb170",
+        "board": {
+          "id": "B",
+          "type": "bb170",
+          "rails": "none"
+        },
+        "knownFeasible": true,
+        "control": false,
+        "status": "generated",
+        "issues": [],
+        "search": {
+          "candidateChecks": 2070,
+          "placementAttempts": 3,
+          "backtracks": 0,
+          "jumperAttempts": 1,
+          "jumperChecks": 302,
+          "deepestPlacement": 3,
+          "placementRejections": {
+            "capacity": 0
+          }
+        },
+        "componentCount": 3,
+        "runtimeMs": [
+          19.035700000000006,
+          8.871799999999993,
+          4.675600000000003,
+          4.093900000000005,
+          4.018600000000006
+        ],
+        "rssBeforeBytes": 60080128,
+        "peakRssBytes": 72404992,
+        "validation": {
+          "equivalent": true,
+          "physicalValid": true,
+          "componentAndNamedPinPreservation": true
+        },
+        "generated": {
+          "occupiedArea": 22897.5,
+          "componentCollisions": 0,
+          "occupiedHoles": 22,
+          "jumperCount": 5,
+          "crossings": 1,
+          "length": 522.356028,
+          "bends": 0,
+          "overlaps": 0
+        },
+        "reference": {
+          "occupiedArea": 45136,
+          "componentCollisions": 0,
+          "occupiedHoles": 24,
+          "jumperCount": 6,
+          "crossings": 4,
+          "length": 887.145665,
+          "bends": 0,
+          "overlaps": 0
+        }
+      }
+    }
+  ]
+}

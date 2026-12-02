@@ -1,0 +1,22 @@
+circuit "BC547B common-emitter amplifier"
+board off
+breadboard B bb400 at 0 0
+
+# Components
+part C ceramic at 104.5 92
+part Q bc547b at 57 73
+part RB resistor at 95 130 resistance=100000
+part RC resistor at 38 187 rotate=270 resistance=4700
+
+# Connections
+wire @B.B1 @B.B4 color=green
+net BASE Q.b
+net COLLECTOR Q.c
+net DRIVE RB.p2
+net GND Q.e
+net OUT C.p2
+net VCC RC.p1
+port input "Input" RB.p2
+port output "Output" C.p2
+
+sim duration=2 step=0.01

@@ -1,0 +1,12 @@
+circuit "LED and series resistor"
+board off
+breadboard B bb170 at 0 0
+
+# Components
+part D led at 47.5 32 color=red
+part R resistor at 76 73 rotate=180 resistance=330
+net GND D.cathode
+net LIMITED R.p2
+net VCC R.p1
+
+sim duration=2 step=0.01

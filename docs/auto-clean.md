@@ -67,3 +67,15 @@ Quick retains the V3.2 greedy pass. Balanced examines nearby swaps and small gro
 ## V4.0 schematic-to-breadboard validation
 
 The core API reads a schematic or coordinate-free CDL and checks whether a hand-authored breadboard can implement the same circuit. It checks the actual conductive strips, rails, and jumpers independently of matching schematic labels. [V4.0 design](auto-clean-v40-design.md) · [API usage and validation results](auto-clean-v40-validation.md)
+
+## V4.1 two-pin breadboard generation
+
+The core API generates a separate breadboard project from a schematic or CDL on a selected 170-, 400-, or 830-tie-point board. It places compatible two-pin parts, constructs jumpers, and verifies the completed project with V4.0. [API, example projects, and benchmark](breadboard-generation-v41.md)
+
+## V4.2 multi-pin breadboard generation
+
+The same core API now handles supported TO-92, potentiometer, tactile, DIP-8, DIP-14, and DIP-16 footprints. It preserves named pins and permanent links, and independently validates interconnected chips on the selected board. [API, rendered comparisons, and benchmark](breadboard-generation-v42.md)
+
+## V4.3 generated layout cleanup
+
+Generated breadboards can optionally run the existing wire router or Full Auto Clean. The API verifies placement, copper continuity, and port access again before selecting an optimized layout. [API, rendered comparisons, benchmark, and profiles](breadboard-generation-v43.md)

@@ -40,6 +40,13 @@ function bodyShape(part,model,footprint) {
   return [-width,-height,width,height];
 }
 
+export function physicalComponentBody(part,model,footprint) {
+  return rectangle(bodyShape(part,model,footprint),(x,y)=>{
+    const p=rotatePoint(x,y,part.rotation);
+    return {x:part.x+p.x,y:part.y+p.y};
+  });
+}
+
 function add(map,key,value) {
   if(!map.has(key))map.set(key,[]);
   map.get(key).push(value);
@@ -80,10 +87,7 @@ function buildPhysicalModel(project) {
     const model=definition(project,part.type);
     const constraint=breadboardFootprint(part.type,model);
     const footprint=constraint?.kind??null;
-    const body=rectangle(bodyShape(part,model,constraint),(x,y)=>{
-      const p=rotatePoint(x,y,part.rotation);
-      return {x:part.x+p.x,y:part.y+p.y};
-    });
+    const body=physicalComponentBody(part,model,constraint);
     const pins=model.pins.map(pin=>{
       const endpoint=`${part.id}.${pin.id}`,point=pinPoint(part,pin);
       const hole=geometry.points.get(topology.touching.get(endpoint));

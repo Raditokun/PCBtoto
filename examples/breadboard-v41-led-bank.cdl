@@ -1,0 +1,27 @@
+circuit "Four LED channels"
+board off
+breadboard B bb400 at 0 0
+
+# Components
+part D0 led at 47.5 70 color=red
+part D1 led at 66.5 133 rotate=180 color=red
+part D2 led at 104.5 70 color=red
+part D3 led at 123.5 133 rotate=180 color=red
+part R0 resistor at 38 187 rotate=270 resistance=330
+part R1 resistor at 76 206 rotate=270 resistance=330
+part R2 resistor at 76 263 resistance=330
+part R3 resistor at 133 206 rotate=270 resistance=330
+
+# Connections
+wire @B.E2 @B.E5 color=black
+wire @B.E4 @B.F5 color=green
+wire @B.I1 @B.I3 color=red
+wire @B.J3 @B.J6 color=red
+net CH_0 R0.p2
+net CH_1 R1.p2
+net CH_2 R2.p2
+net CH_3 R3.p2
+net GND D0.cathode
+net VCC R0.p1
+
+sim duration=2 step=0.01

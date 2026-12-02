@@ -1,0 +1,240 @@
+{
+  "schema": 1,
+  "node": "v24.22.3",
+  "platform": "win32",
+  "architecture": "x64",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "profiles": [
+    {
+      "id": "seeded-blocks/bb830/20261128/generate",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 18746,
+        "Other generation work": 14389,
+        "Footprint domains": 32152,
+        "Constructive placement and jumpers": 114349,
+        "V4.0 validation": 66524
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 11606800,
+        "V4.0 validation": 48168712,
+        "Source preparation": 13671808,
+        "Project materialization": 139688,
+        "Constructive placement and jumpers": 47255552,
+        "Footprint domains": 29137376
+      },
+      "unprofiledHeapBeforeBytes": 7710752,
+      "unprofiledHeapAfterBytes": 8032872,
+      "peakRssBytes": 154456064
+    },
+    {
+      "id": "seeded-blocks/bb830/20261128/wires",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 15628,
+        "Other generation work": 14279,
+        "Footprint domains": 33144,
+        "Constructive placement and jumpers": 132391,
+        "V4.0 validation": 61279,
+        "Wires Only router": 204379,
+        "Final verification": 119697
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 11508064,
+        "V4.0 validation": 47591072,
+        "Source preparation": 13282368,
+        "Final verification": 83842512,
+        "Wires Only router": 123283440,
+        "Project materialization": 115072,
+        "Constructive placement and jumpers": 51197664,
+        "Footprint domains": 29267016
+      },
+      "unprofiledHeapBeforeBytes": 8553816,
+      "unprofiledHeapAfterBytes": 9109664,
+      "peakRssBytes": 259719168
+    },
+    {
+      "id": "seeded-blocks/bb830/20261128/balanced",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 12834,
+        "Other generation work": 18893,
+        "Footprint domains": 30160,
+        "Constructive placement and jumpers": 114276,
+        "V4.0 validation": 55449,
+        "Full V3.3 optimization": 1170919,
+        "Final verification": 193268,
+        "Wires Only router": 302160
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 11618832,
+        "V4.0 validation": 46469568,
+        "Source preparation": 13046848,
+        "Full V3.3 optimization": 977232920,
+        "Final verification": 161815184,
+        "Wires Only router": 313397832,
+        "Project materialization": 90648,
+        "Constructive placement and jumpers": 43551928,
+        "Footprint domains": 29253016
+      },
+      "unprofiledHeapBeforeBytes": 9913800,
+      "unprofiledHeapAfterBytes": 9932480,
+      "peakRssBytes": 370823168
+    },
+    {
+      "id": "counter-leds/bb400/generate",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 9131,
+        "Footprint domains": 42153,
+        "Constructive placement and jumpers": 14952,
+        "V4.0 validation": 34403,
+        "Other generation work": 6357
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 5674984,
+        "V4.0 validation": 20356360,
+        "Source preparation": 5501992,
+        "Project materialization": 65720,
+        "Constructive placement and jumpers": 7863304,
+        "Footprint domains": 38892288
+      },
+      "unprofiledHeapBeforeBytes": 7650776,
+      "unprofiledHeapAfterBytes": 7938112,
+      "peakRssBytes": 127836160
+    },
+    {
+      "id": "counter-leds/bb400/wires",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 12548,
+        "Footprint domains": 46108,
+        "Constructive placement and jumpers": 15544,
+        "Project materialization": 1957,
+        "V4.0 validation": 26487,
+        "Wires Only router": 133005,
+        "Other generation work": 1580
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 5535216,
+        "V4.0 validation": 20200560,
+        "Source preparation": 5600360,
+        "Wires Only router": 115690768,
+        "Project materialization": 16440,
+        "Constructive placement and jumpers": 6632888,
+        "Footprint domains": 38694256
+      },
+      "unprofiledHeapBeforeBytes": 8199168,
+      "unprofiledHeapAfterBytes": 8614152,
+      "peakRssBytes": 149266432
+    },
+    {
+      "id": "counter-leds/bb400/balanced",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 8150,
+        "Footprint domains": 41389,
+        "Constructive placement and jumpers": 15137,
+        "V4.0 validation": 39358,
+        "Full V3.3 optimization": 1634325,
+        "Final verification": 49260,
+        "Other generation work": 3146
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 5630168,
+        "V4.0 validation": 20127128,
+        "Source preparation": 5825664,
+        "Full V3.3 optimization": 1174750344,
+        "Final verification": 34815192,
+        "Project materialization": 41032,
+        "Constructive placement and jumpers": 6689168,
+        "Footprint domains": 39619504
+      },
+      "unprofiledHeapBeforeBytes": 9876816,
+      "unprofiledHeapAfterBytes": 10107216,
+      "peakRssBytes": 379940864
+    },
+    {
+      "id": "timer-shift-split/bb830/generate",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 17048,
+        "Other generation work": 9494,
+        "Footprint domains": 100508,
+        "Constructive placement and jumpers": 27499,
+        "V4.0 validation": 48907
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 11489176,
+        "V4.0 validation": 37153520,
+        "Source preparation": 9951704,
+        "Project materialization": 32824,
+        "Constructive placement and jumpers": 17134648,
+        "Footprint domains": 85024992
+      },
+      "unprofiledHeapBeforeBytes": 7688104,
+      "unprofiledHeapAfterBytes": 8014200,
+      "peakRssBytes": 201207808
+    },
+    {
+      "id": "timer-shift-split/bb830/wires",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 17698,
+        "Other generation work": 9497,
+        "Footprint domains": 94506,
+        "Constructive placement and jumpers": 23941,
+        "V4.0 validation": 52557,
+        "Wires Only router": 102317,
+        "Project materialization": 1624
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 11491264,
+        "V4.0 validation": 37131656,
+        "Source preparation": 9929136,
+        "Wires Only router": 72295856,
+        "Project materialization": 16408,
+        "Constructive placement and jumpers": 14119184,
+        "Footprint domains": 85941328
+      },
+      "unprofiledHeapBeforeBytes": 8227872,
+      "unprofiledHeapAfterBytes": 8777576,
+      "peakRssBytes": 239456256
+    },
+    {
+      "id": "timer-shift-split/bb830/balanced",
+      "iterations": 8,
+      "sampleInterval": 8192,
+      "cpuMicros": {
+        "Source preparation": 11301,
+        "Other generation work": 12744,
+        "Footprint domains": 100135,
+        "Constructive placement and jumpers": 23869,
+        "V4.0 validation": 49859,
+        "Full V3.3 optimization": 1637470,
+        "Final verification": 83981
+      },
+      "sampledAllocationBytes": {
+        "Other generation work": 11099288,
+        "V4.0 validation": 34901592,
+        "Source preparation": 10218168,
+        "Full V3.3 optimization": 1150892024,
+        "Final verification": 63569352,
+        "Project materialization": 32872,
+        "Constructive placement and jumpers": 14216296,
+        "Footprint domains": 88166336
+      },
+      "unprofiledHeapBeforeBytes": 9737528,
+      "unprofiledHeapAfterBytes": 10230888,
+      "peakRssBytes": 401416192
+    }
+  ]
+}
