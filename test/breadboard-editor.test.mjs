@@ -7,10 +7,35 @@ import { templates } from '../core/templates.mjs';
 import { generationIssue, generationSettings, makeGenerationRunner, readBreadboardDerivation, sourceRevision,
   verifiedBreadboard } from '../web/breadboard-generation.mjs';
 import { runBreadboardOperation } from '../web/breadboard-generation-worker.mjs';
+import { draw } from '../web/drawing.mjs';
 
 const cases = generationCasesV42();
 const scenario = id => cases.find(item => item.id === id);
 const raw = 'circuit "Protected tap"\npart R resistor resistance=10k\njunction Tap\nwire R.p1 &Tap\nport output "Tap" &Tap';
+
+test('hiding breadboard labels clears overlays on selected components while keeping wires and pin targets', () => {
+  const project = parseCDL(`circuit "Label visibility"
+board off
+breadboard B bb170 at 0 0
+part R1 resistor at 76 35 note="Check here"
+part R2 resistor at 171 54
+net SIGNAL R1.p2
+wire R1.p2 R2.p1`);
+  const state = { mode:'breadboard', selection:{ kind:'part', id:'R1' }, transform:{ x:0, y:0, scale:1 } };
+  const shown = draw(project, { ...state, labels:true });
+  const hidden = draw(project, { ...state, labels:false });
+  assert.match(shown, /class="component-label"/);
+  assert.match(shown, /Check here/);
+  assert.match(shown, /data-net-label="SIGNAL"/);
+  assert.doesNotMatch(hidden, /component-label|Check here|data-net-label/);
+  assert.match(hidden, /class="scene-part selected" data-part="R1"/);
+  assert.match(hidden, /data-pin="R1.p2"/);
+  assert.match(hidden, /data-board="B"/);
+  const wire = /<path [^<>]+data-wire="W1"[^<>]*>/;
+  assert.match(shown, wire);
+  assert.equal(hidden.match(wire)?.[0], shown.match(wire)?.[0]);
+  assert.match(draw(project, { ...state, mode:'schematic', labels:false }), /data-net-label="SIGNAL"/);
+});
 
 test('editor options preserve core settings and reject incompatible board rails', () => {
   const settings = { boardType:'bb400', rails:'split', mode:'wires', preset:'readable', effort:'deep' };

@@ -21,6 +21,7 @@ import { generationBoards, generationEfforts, generationIssue, generationModes, 
   makeGenerationRunner, readBreadboardDerivation, sourceRevision, verifiedBreadboard } from './breadboard-generation.mjs';
 
 const storageKey = 'ohmwork.project-library.v1';
+const breadboardLabelsKey = 'ohmwork.breadboard-labels';
 const workspaceTokenKey = 'ohmwork.workspace-access';
 let workspaceToken = '';
 try { workspaceToken = sessionStorage.getItem(workspaceTokenKey) ?? ''; }
@@ -61,6 +62,11 @@ function readBrowserLibrary() {
   catch { return readLibrary(null); }
 }
 
+function showBreadboardLabels() {
+  try { return localStorage.getItem(breadboardLabelsKey) !== 'hidden'; }
+  catch { return true; }
+}
+
 let libraryLoadError;
 const library = desktop ? await desktop.load().then(readLibrary).catch(error => {
   libraryLoadError = error;
@@ -73,7 +79,7 @@ const state = {
   selection: record.project.parts.find(part=>part.id==='R1') ? {kind:'part',id:'R1'} : null,
   selectedParts:[], highlight:'', boardPlacement:'', wireStyle:'jumper',
   mode:'breadboard', libTab:'components', inspectorTab:'properties', dockTab:'code', dockSize:'normal', category:'All', search:'',
-  tool:'select', wireColor:'green', wireStart:'', bends:[], pointer:null, snap:true, grid:true, labels:true, zoom:1, pan:{x:0,y:0}, transform:{x:0,y:0,scale:1},
+  tool:'select', wireColor:'green', wireStart:'', bends:[], pointer:null, snap:true, grid:true, labels:showBreadboardLabels(), zoom:1, pan:{x:0,y:0}, transform:{x:0,y:0,scale:1},
   pcb3d:false, pcbLayer:'front', orbit:-29, drag:null, positions:null,
   analysis:'transient', sweep:{from:10,to:100000,samples:100}, simulation:null, requested:0, pending:false, speed:1, cursor:0, transport:'stopped', signal:'probes|LED forward voltage', simError:'', logs:[], live:null, heldButtons:new Set(),
   desktop:Boolean(desktop), workspaceBusy:false, agentOnline:false, agentPaired:!desktop&&Boolean(workspaceToken),
@@ -552,7 +558,12 @@ function renderCanvasControls() {
   const cut=state.mode==='breadboard'&&state.project.boards.some(board=>board.type==='stripboard')?toolButton('cut','minus','Toggle strip cut','C'):'';
   byId('canvas-tools').innerHTML = `${toolButton('select','cursor','Select','V')}${toolButton('wire','wire',pcb?'Route trace':'Wire','W')}${toolButton('pan','hand','Pan','H')}${cut}<span class="tool-rule"></span>${action('rotate','','rotate','','','title="Rotate selection (R)" aria-label="Rotate selection"'+(partSelected()||state.selection?.kind==='board'?'':' disabled'))}${pcb ? action('pcb-layer','','layers','','',`title="${state.pcbLayer==='front'?'Front':'Back'} copper layer" aria-label="Change copper layer"`)+action('pcb-via','','pin','',state.tool==='via'?'active':'',`title="Add routing via (L)" aria-label="Add routing via" ${state.wireStart?'':'disabled'}`) : color}`;
   byId('canvas-actions').innerHTML = (pcb ? `${action('autoroute','Auto-route','wire','','canvas-action','title="Auto-route unrouted PCB nets" aria-label="Auto-route unrouted PCB nets"')}${action('pcb-check','DRC','circle-check','','canvas-action','title="Check PCB" aria-label="Check PCB"')}${action('pcb-3d','3D preview','box','',`canvas-action${state.pcb3d?' active':''}`,'title="Toggle 3D PCB preview" aria-label="Toggle 3D PCB preview"')}` : `${action('grid','Grid','grid','',`canvas-action${state.grid?' active':''}`,'title="Toggle grid" aria-label="Toggle grid"')}${action('snap','Snap','pin','',`canvas-action${state.snap?' active':''}`,'title="Toggle snapping" aria-label="Toggle snapping"')}`) + action('show-inspector','','sliders','','canvas-action mobile-inspector','title="Toggle inspector" aria-label="Toggle inspector"');
-  if(state.mode==='breadboard')byId('canvas-actions').insertAdjacentHTML('afterbegin',action('boards','Add board','breadboard','','canvas-action','title="Add prototyping board" aria-label="Add prototyping board"'));
+  if(state.mode==='breadboard') {
+    const actions = byId('canvas-actions');
+    actions.insertAdjacentHTML('afterbegin',action('boards','Add board','breadboard','','canvas-action','title="Add prototyping board" aria-label="Add prototyping board"'));
+    actions.insertAdjacentHTML('beforeend',action('breadboard-labels','Labels','eye','',`canvas-action${state.labels?' active':''}`,
+      `title="Toggle breadboard labels" aria-label="Breadboard labels" aria-pressed="${state.labels}"`));
+  }
   if(!pcb)byId('canvas-actions').insertAdjacentHTML('beforeend',action('auto-clean','Auto Clean','sparkles','','canvas-action','title="Preview Auto Clean" aria-label="Auto Clean"'));
   if(!pcb)byId('canvas-actions').insertAdjacentHTML('beforeend',action('route-wires','','wire','','canvas-action','title="Route all jumper wires" aria-label="Route all jumper wires"'));
   const count=boardIndex(state.project).layouts.length;
@@ -1160,7 +1171,7 @@ function showGenerationSettings() {
 function showGenerationPreview(result) {
   const { project, junctions, portHoles, before, final, optimization, warnings } = result;
   const { layouts:[board], points } = boardIndex(project);
-  const drawing = draw(project,{mode:'breadboard',transform:{x:0,y:0,scale:1},labels:true})
+  const drawing = draw(project,{mode:'breadboard',transform:{x:0,y:0,scale:1},labels:state.labels})
     .replaceAll('id="scene-', 'id="generation-preview-').replaceAll('url(#scene-', 'url(#generation-preview-');
   const access = [...Object.entries(portHoles).map(([name, hole]) => ['Port', name, hole]),
     ...Object.entries(junctions).map(([name, hole]) => ['Junction', name, hole])];
@@ -1334,7 +1345,7 @@ function showCleanPreview(result,task) {
   const coordinated=result.search?.coordinated;
   const transactions=coordinated?Object.values(coordinated.operations).reduce((sum,count)=>sum+count,0):0;
   const rows=metrics.map(([label,key])=>`<tr><th scope="row">${label}</th><td>${Math.round(result.before[key]*10)/10}</td><td>${Math.round(result.after[key]*10)/10}</td></tr>`).join('');
-  const scene=draw(result.project,{mode:task.view,positions:task.view==='schematic'?result.project.schematic:undefined,transform:{x:0,y:0,scale:1},labels:true})
+  const scene=draw(result.project,{mode:task.view,positions:task.view==='schematic'?result.project.schematic:undefined,transform:{x:0,y:0,scale:1},labels:state.labels})
     .replaceAll('id="scene-','id="clean-preview-').replaceAll('url(#scene-','url(#clean-preview-');
   showDialog('Auto Clean preview',`<div class="dialog-body">
     <div inert><svg class="proposal-preview" viewBox="${result.bounds.join(' ')}" role="img" aria-label="Cleaned circuit layout">${scene}</svg></div>
@@ -1622,7 +1633,7 @@ function reviewProposal() {
   const changes=['parts','wires'].flatMap(group=>Object.entries(diff[group]).map(([kind,list])=>[`${kind} ${group}`,list.map(item=>item.id).join(', ')])).filter(([,list])=>list);
   if(diff.settings.length)changes.push(['Changed settings',diff.settings.join(', ')]);
   const mode=proposal.project.board?'breadboard':'schematic';
-  const preview=draw(proposal.project,{mode,positions:mode==='schematic'?proposal.project.schematic:undefined,transform:{x:0,y:0,scale:1},labels:true}).replaceAll('id="scene-','id="proposal-').replaceAll('url(#scene-','url(#proposal-');
+  const preview=draw(proposal.project,{mode,positions:mode==='schematic'?proposal.project.schematic:undefined,transform:{x:0,y:0,scale:1},labels:state.labels}).replaceAll('id="scene-','id="proposal-').replaceAll('url(#scene-','url(#proposal-');
   showDialog('Review proposed changes',`<div class="dialog-body"><p><strong>${esc(proposal.title)}</strong></p><svg class="proposal-preview" viewBox="0 45 900 397" role="img" aria-label="Proposed circuit diagram" inert>${preview}</svg><ul class="inspector-console">${changes.length?changes.map(([title,list])=>`<li><strong>${esc(title)}</strong><br>${esc(list)}</li>`).join(''):'<li>The proposed project matches the current circuit.</li>'}</ul><details><summary>Preview circuit description</summary><pre style="white-space:pre-wrap;font:11px var(--mono);color:#becfdf">${esc(toCDL(proposal.project))}</pre></details><div class="dialog-buttons">${action('reject-proposal','Dismiss','','','soft-button')}${action('apply-proposal','Apply changes','check','','solid-button')}</div></div>`);
 }
 
@@ -1728,6 +1739,14 @@ function handleAction(button) {
   else if(name==='delete')deleteSelection();
   else if(name==='straighten'&&state.selection?.kind==='wire')commit(project=>{project.wires.find(wire=>wire.id===state.selection.id).points=[];});
   else if(name==='grid'||name==='snap'){state[name]=!state[name];renderCanvasControls();renderCanvas();}
+  else if(name==='breadboard-labels') {
+    state.labels = !state.labels;
+    try { localStorage.setItem(breadboardLabelsKey,state.labels?'visible':'hidden'); }
+    catch { /* The toggle also works for the current session without storage. */ }
+    button.classList.toggle('active',state.labels);
+    button.setAttribute('aria-pressed',String(state.labels));
+    renderCanvas();
+  }
   else if(name==='zoom-in')changeZoom(1.22);
   else if(name==='zoom-out')changeZoom(1/1.22);
   else if(name==='zoom-reset'){state.zoom=1;state.pan={x:0,y:0};renderCanvas();}

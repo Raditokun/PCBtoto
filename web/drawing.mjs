@@ -167,8 +167,11 @@ function physicalPart(project, part, state) {
   const energized = reading?.display ?? reading?.segments ?? (state.transport !== 'stopped' && (reading?.current ?? 0) > .001);
   const width=Math.max(47,...model.pins.map(pin=>Math.abs(pin.x)+5));
   const frame = bounds[part.type] ?? [-width,-30,width*2,60];
-  const label = selected || state.labels ? `<g pointer-events="none" transform="rotate(${-part.rotation})">${r(-17,frame[1]-18,34,15,3,`fill="${selected ? '#29382a' : '#242a30'}" stroke="${selected ? '#799b45' : '#646b65'}" stroke-width=".8"`)}${t(0,frame[1]-7,part.id.length > 9 ? `${part.id.slice(0,8)}…` : part.id,`text-anchor="middle" fill="${selected ? '#ddf8ae' : '#f0eee5'}" font-size="9" font-weight="700" ${mono}`)}</g>` : '';
-  return `<g class="scene-part${selected ? ' selected' : ''}" data-part="${part.id}" transform="translate(${part.x} ${part.y}) rotate(${part.rotation})"><g tabindex="0" role="button" aria-label="${esc(part.id)} ${esc(model.name)}" data-part-key="${part.id}"><title>${esc(part.id)} · ${esc(model.name)}</title>${r(...frame,5,'class="part-frame"')}${artwork(part.type,state.heldButtons?.has(part.id)?{...part.props,closed:true}:part.props,'scene',energized,model)}</g>${model.pins.map(pin => `<circle cx="${pin.x}" cy="${pin.y}" r="5.4" tabindex="0" role="button" aria-label="${esc(`${part.id} ${pin.name}`)}" class="pin-hit${state.wireStart === `${part.id}.${pin.id}`||state.connectedPins?.has(`${part.id}.${pin.id}`) ? ' source' : ''}" data-pin="${part.id}.${pin.id}"><title>${esc(`${part.id}.${pin.id} · ${pin.number?`Pin ${pin.number} · `:''}${pin.name}`)}</title></circle>`).join('')}${label}${part.note?t(0,frame[1]+frame[3]+15,part.note,`fill="#ddedbe" text-anchor="middle" font-size="9" transform="rotate(${-part.rotation})" pointer-events="none"`):''}</g>`;
+  const label = state.labels === false ? '' : `<g class="component-label" pointer-events="none" transform="rotate(${-part.rotation})">
+    ${r(-17,frame[1]-18,34,15,3,`fill="${selected ? '#29382a' : '#242a30'}" stroke="${selected ? '#799b45' : '#646b65'}" stroke-width=".8"`)}
+    ${t(0,frame[1]-7,part.id.length > 9 ? `${part.id.slice(0,8)}…` : part.id,`text-anchor="middle" fill="${selected ? '#ddf8ae' : '#f0eee5'}" font-size="9" font-weight="700" ${mono}`)}
+    ${part.note?t(0,frame[1]+frame[3]+15,part.note,'fill="#ddedbe" text-anchor="middle" font-size="9"'):''}</g>`;
+  return `<g class="scene-part${selected ? ' selected' : ''}" data-part="${part.id}" transform="translate(${part.x} ${part.y}) rotate(${part.rotation})"><g tabindex="0" role="button" aria-label="${esc(part.id)} ${esc(model.name)}" data-part-key="${part.id}"><title>${esc(part.id)} · ${esc(model.name)}</title>${r(...frame,5,'class="part-frame"')}${artwork(part.type,state.heldButtons?.has(part.id)?{...part.props,closed:true}:part.props,'scene',energized,model)}</g>${model.pins.map(pin => `<circle cx="${pin.x}" cy="${pin.y}" r="5.4" tabindex="0" role="button" aria-label="${esc(`${part.id} ${pin.name}`)}" class="pin-hit${state.wireStart === `${part.id}.${pin.id}`||state.connectedPins?.has(`${part.id}.${pin.id}`) ? ' source' : ''}" data-pin="${part.id}.${pin.id}"><title>${esc(`${part.id}.${pin.id} · ${pin.number?`Pin ${pin.number} · `:''}${pin.name}`)}</title></circle>`).join('')}${label}</g>`;
 }
 
 function rounded(points, radius = 11) {
@@ -329,7 +332,7 @@ export function draw(project, state) {
   if(state.mode!=='pcb') {
     const junctions=project.junctions??[];
     layers+=junctions.map(item=>`<circle class="pin-hit source" data-junction="${item.id}" cx="${item.x}" cy="${item.y}" r="3.8" tabindex="0" role="button" aria-label="Junction ${item.id}"/>`).join('');
-    layers+=netLabels(project,state);
+    if(state.mode==='schematic'||state.labels!==false)layers+=netLabels(project,state);
   }
   if (state.mode !== 'pcb' && state.wireStart) layers+=p(wirePreviewPath(project,state),`id="active-wire-preview" fill="none" stroke="${wireColors[state.wireColor]}" stroke-width="3" stroke-dasharray="5 4" pointer-events="none"`);
   if (state.mode !== 'pcb' && !parts.length && (!project.board&&!project.boards?.length || state.mode==='schematic')) layers += t(450,245,'Drag a component here to start', 'text-anchor="middle" font-size="17" fill="#9ba7bc"');

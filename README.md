@@ -56,6 +56,8 @@ Choose **Start from template** in the project-name menu for the built-in example
 
 Open **Breadboard → Add board**. Choose a 170-, 400-, or 830-point breadboard, isolated-pad perfboard, or row-connected stripboard. Click the canvas to place it. Select a board to drag or rotate it and its seated components. Choose **Fit circuit** to frame several boards. Boards with power rails offer split or continuous rails in the inspector.
 
+Use **Labels** (the eye icon) in the Breadboard toolbar to hide or restore the floating component names, notes, and named nets while tracing wires. The editor remembers your choice.
+
 The Wire tool connects pads on the same board or across different boards. Its color menu also offers **Solder bridge**. On stripboard, choose **Cut strip** and click a pad to cut the copper immediately before it. The ERC reports conflicting pins occupying one physical hole. IC sockets are available in the component catalog and as PCB footprints.
 
 Shift-click components to select and move several together. Use **Group** in the inspector to save the selection as a group. Right-click a wire to insert a junction or highlight its net, and right-click a pin to name or inspect the net. Matching labels are electrically connected. The inspector shows physical pin numbers, names, and board contacts. **Arrange components** uses circuit connectivity and leaves seated parts in place. **Route all jumper wires** recomputes visual bends.

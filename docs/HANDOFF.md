@@ -1,8 +1,8 @@
 # Development handoff
 
-**Checkpoint 2026-12-02.** Beta is in progress. The session started at `786cac4` on `main`, with V4.4 and TO-220 support committed. The Beta increment adds the 30-circuit corpus, coordinate-free editor import, and reproducible checks and tester materials. [Current state](CURRENT_STATE.md) · [Beta report](BETA_TEST_REPORT.md)
+**Checkpoint 2026-12-02.** The committed baseline at `180980a` includes the Beta corpus, coordinate-free editor import, and Tauri 2 Windows packaging. The current increment adds the Breadboard toolbar **Labels** toggle for the floating component and net overlays. All 205 tests passed, and Chromium confirmed wire geometry and project data were preserved and the preference survived reload. The toggle still needs a check in installed WebView2. [Current state](CURRENT_STATE.md) · [Windows desktop](DESKTOP_WINDOWS.md)
 
-All 203 tests, the pinned compatibility replays, and 30 Chromium editor workflows passed. Five physical builds and three human workflow sessions are pending. Retain the frozen NPN result and the GEN-03 regression when evaluating new evidence. Queue V5 after the Beta exit criteria are met.
+The Beta baseline passed all 203 tests, the pinned compatibility replays, and 30 Chromium editor workflows. Five physical builds and three human workflow sessions are pending. Retain the frozen NPN result and the GEN-03 regression when evaluating new evidence. Queue V5 after desktop packaging verification. [Beta report](BETA_TEST_REPORT.md) · [Roadmap](ROADMAP.md)
 
 ## Resume here
 
@@ -13,7 +13,7 @@ All 203 tests, the pinned compatibility replays, and 30 Chromium editor workflow
 
 ## Transfer the checkpoint
 
-Review and commit the Beta working-tree changes before syncing them. The dedicated [Beta fixtures](../benchmarks/beta/README.md) coexist with the pinned compatibility cohorts. The editor opts into positionless parsing through `core/project-file.mjs` and the project worker.
+The dedicated [Beta fixtures](../benchmarks/beta/README.md) coexist with the pinned compatibility cohorts. The editor opts into positionless parsing through `core/project-file.mjs` and the project worker. Build the Windows setup locally using the [desktop build commands](DESKTOP_WINDOWS.md#build-and-test).
 
 On the destination computer, install a [supported Node version](TESTING.md#setup-on-a-new-computer). If needed, clone the repository, then run the following from a clean checkout after the checkpoint is available on the remote.
 
