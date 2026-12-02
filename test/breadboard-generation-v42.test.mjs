@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generationCases } from '../benchmarks/breadboard-generation/corpus.mjs';
 import { generationCasesV42 } from '../benchmarks/breadboard-generation/corpus-v42.mjs';
@@ -102,6 +103,55 @@ port input "Clock" U.11
   assert.notEqual(model.topology.pinNet.get('U.qa'), model.topology.pinNet.get('U.shclk'));
 });
 
+test('catalog TO-220 regulators seat numbered leads on isolated terminal strips', () => {
+  for (const [type, expected] of [['7805', ['in', 'gnd', 'out']], ['7812', ['in', 'gnd', 'out']],
+    ['lm317', ['adj', 'out', 'in']]]) {
+    const source = `circuit "Regulator pinout"\npart U ${type}\nport input "Input" U.${expected.indexOf('in') + 1}\nport output "Output" U.${expected.indexOf('out') + 1}`;
+    for (const boardType of ['bb170', 'bb400', 'bb830']) {
+      const result = generateBreadboard(source, { boardType });
+      assert.ok(result.ok, JSON.stringify(result.issues));
+      const project = parseCDL(toCDL(result.project));
+      const model = inspectPhysicalPlacement(project);
+      const { pins, fit } = model.parts.get('U');
+      assert.equal(fit, 'supported');
+      assert.deepEqual(pins.map(pin => [pin.number, pin.id]), expected.map((id, index) => [index + 1, id]));
+      assert.equal(new Set(pins.map(pin => pin.hole.row)).size, 1);
+      assert.equal(new Set(pins.map(pin => pin.hole.strip)).size, 3);
+      assert.deepEqual(project.ports.map(({ pin }) => pin).sort(), ['U.in', 'U.out']);
+      assert.ok(validateLogicalBreadboard(source, project, { portHoles: result.portHoles }).accessValid);
+    }
+  }
+});
+
+test('the 7805 supply needs copper connections, legal seating, and clear access sockets', () => {
+  const source = readFileSync(new URL('../benchmarks/breadboard-generation/fixtures/7805-supply.cdl', import.meta.url), 'utf8');
+  const result = generateBreadboard(source, { boardType: 'bb170' });
+  assert.ok(result.ok, JSON.stringify(result.issues));
+  const { junctions, portHoles } = result;
+  const project = parseCDL(toCDL(result.project));
+  const verify = (candidate, ports = portHoles) => validateLogicalBreadboard(source, candidate, { junctions, portHoles: ports });
+  assert.ok(verify(project).accessValid);
+  assert.equal(portHoles['Regulated output'], junctions.Tap);
+
+  const wrongAccess = verify(project, { ...portHoles, 'DC supply': portHoles.Return });
+  assert.equal(wrongAccess.physicalValid, true);
+  assert.equal(wrongAccess.equivalent, true);
+  assert.equal(wrongAccess.accessValid, false);
+  assert.ok(wrongAccess.issues.some(issue => issue.code === 'stale-port-hole' && issue.subject === 'DC supply'));
+
+  const model = inspectPhysicalPlacement(project);
+  const open = structuredClone(project);
+  const inputNet = model.topology.pinNet.get('U.in');
+  open.wires = open.wires.filter(wire => model.topology.pinNet.get(wire.a) !== inputNet);
+  assert.ok(open.wires.length < project.wires.length);
+  assert.ok(verify(open).issues.some(issue => issue.code === 'net-open' && issue.subject === 'Cin.p1'));
+
+  const rotated = structuredClone(project);
+  const { x, y } = model.holes.get('@B.C2');
+  Object.assign(rotated.parts.find(part => part.id === 'U'), { x, y, rotation: 90 });
+  assert.ok(verify(rotated).issues.some(issue => issue.code === 'footprint-orientation' && issue.subject === 'U'));
+});
+
 test('V4.2 recovers the known-feasible dense packing with the existing default budget', () => {
   const { source, options } = generationCases().find(item => item.id === 'isolated-dense/bb170');
   const result = generateBreadboard(source, options);
@@ -113,7 +163,7 @@ test('V4.2 recovers the known-feasible dense packing with the existing default b
 });
 
 test('incompatible DIP geometry and packages outside the catalog scope stay unsupported', () => {
-  for (const type of ['74hc00', 'resistor_0603', 'button']) {
+  for (const type of ['74hc00', 'resistor_0603', 'button', 'regulator']) {
     const result = generateBreadboard(`circuit "Unsupported"\npart U ${type}`, { boardType: 'bb400' });
     assert.equal(result.status, 'unsupported');
     assert.equal(result.issues[0].subject, 'U');

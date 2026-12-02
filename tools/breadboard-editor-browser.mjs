@@ -177,27 +177,34 @@ export async function breadboardEditorBrowserTest(fixtures, screenshotView) {
 
     for (const [key, board, mode, rails, effort] of [['rc','bb400','wires','continuous'],['transistor','bb400','full','split','quick'],
       ['switch','bb170','wires'],['timer','bb830','full','continuous','balanced'],['counter','bb400','full','continuous','deep'],
-      ['ics','bb830','wires','split']]) {
+      ['ics','bb830','wires','split'],['regulator','bb170','full',undefined,'balanced']]) {
       await open(fixtures[key],board,mode,rails,effort);
       assert(options().effort.parentElement.hidden === (mode !== 'full'), 'Full-only control visibility differs');
       const before = JSON.stringify(selected());
       await preview();
       assert(JSON.stringify(selected()) === before,'Preview changed coordinate-free CDL');
       assert(active.size === 0, 'Worker retained after producing a preview');
+      if (key === 'regulator') {
+        const text = $('#dialog .generation-preview').textContent;
+        assert(text.includes('Access points (4)') && text.includes('Regulated output'), 'Regulator access mappings are missing');
+        assert($('#dialog svg [data-part="U"]').textContent.includes('7805'), 'The regulator is missing from the drawing');
+      }
       close();
       log(`Positionless ${key}, ${board}, ${mode}${effort ? `, ${effort}` : ''}${rails ? `, ${rails}` : ''}`);
     }
 
-    for (const [code, board, diagnostic] of [[fixtures.unsupported,'bb400','no supported generation footprint'],
-      [fixtures.capacity,'bb400','terminal strips are required'],['circuit "Invalid"\nwire R.p1 R.p2','bb170','Invalid wire']]) {
+    for (const [code, board, diagnostics] of [[fixtures.unsupported,'bb400',['through-hole equivalent']],
+      [fixtures.simulationRC,'bb170',['GND net','replace the simulated source with input ports']],
+      [fixtures.capacity,'bb400',['terminal strips are required']],['circuit "Invalid"\nwire R.p1 R.p2','bb170',['Invalid wire']]]) {
       draft(code);
       actionClick('generate-breadboard','.pane-header');
       change('boardType',board);
-      await wait(() => $('#generation-preflight').textContent.includes(diagnostic), `Missing preflight diagnostic ${diagnostic}`);
+      await wait(() => diagnostics.every(diagnostic => $('#generation-preflight').textContent.includes(diagnostic)),
+        `Missing preflight diagnostics: ${diagnostics.join(', ')}`);
       assert(submit().disabled, 'Invalid preflight enabled the generation button');
       close();
     }
-    log('Unsupported footprint, capacity, and malformed CDL diagnostics');
+    log('Simulation source, unsupported footprint, capacity, and malformed CDL diagnostics');
 
     await open(fixtures.limited,'bb400','none');
     bounded = true;

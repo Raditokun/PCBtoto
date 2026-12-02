@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generationCasesV42 } from '../benchmarks/breadboard-generation/corpus-v42.mjs';
 import { toCDL, validateProject } from '../core/project.mjs';
+import { templates } from '../core/templates.mjs';
 import { breadboardEditorBrowserTest } from './breadboard-editor-browser.mjs';
 
 const [browse, url, output, screenshotDir] = process.argv.slice(2);
@@ -30,6 +31,8 @@ const fixtures = {
   ics:fixture('interconnected-ics/bb830',true), mapped:fixture('timer-shift-split/bb830',true), mappedSchematic:fixture('timer-shift-split/bb830'),
   capacity:fixture('insufficient-terminal-strips',true), unsupported:fixture('unsupported-smd',true),
   limited:fixture('candidate-budget',true), large:fixture('seeded-blocks/bb830/20261128',true),
+  simulationRC:templates.rc.source,
+  regulator:readFileSync(new URL('../benchmarks/breadboard-generation/fixtures/7805-supply.cdl', import.meta.url), 'utf8'),
   tap:'circuit "Protected tap"\npart R resistor resistance=10k\njunction Tap\nwire R.p1 &Tap\nport output "Tap" &Tap'
 };
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');

@@ -29,7 +29,7 @@ Use the process environment or a local secret store for credentials. Ordinary ed
 
 ## Automated checks
 
-The V4.4 run on 2026-12-02 passed **189 tests** on Node 24.22.3 and npm 11.19.1. It includes all 182 existing tests and seven editor-worker integration tests.
+The V4.4 checkpoint passed **189 tests**. The TO-220 and preflight increment passed **192 tests** on Node 24.22.3. The localhost interface test requires a supported Node version and permission to connect to loopback.
 
 ```sh
 npm test
@@ -39,6 +39,8 @@ node --test test/breadboard-editor.test.mjs
 ```
 
 Run the full suite at milestone closeout. When integration changes the editor, also exercise the relevant browser controls and record the result in [Handoff](HANDOFF.md). The V4.3 tests cover preserved identity and power domains, loss and rebuilding of port access, protected junctions, fallback, cancellation, CDL reopening, and driven simulation.
+
+The [7805 supply fixture](../benchmarks/breadboard-generation/fixtures/7805-supply.cdl) exercises three external ports and a protected output junction. TO-220 tests check numbered lead order on all three board sizes, illegal orientation, rejection of a physically open net despite matching labels, and rejection of an access hole on the wrong net.
 
 ## V4.4 browser regression
 
@@ -54,11 +56,17 @@ node tools/server.mjs
 node tools/breadboard-editor-replay.mjs 'C:/path/to/browse.exe' http://127.0.0.1:4198 .ohmwork/v44-browser.json .ohmwork/v44-images
 ```
 
-The replay opens real editor controls, imports and exports through the editor, refreshes the page, records Chromium diagnostics, and can capture three screenshots. The browser fixture set includes a voltage divider, RC filter, transistor switch, tactile switch, NE555, counter with LEDs, and interconnected ICs. [Verified report](breadboard-generation-v44.md#verification) · [Browser data](breadboard-generation-v44-browser.json)
+The replay opens real editor controls, imports and exports through the editor, refreshes the page, records Chromium diagnostics, and can capture three screenshots. The browser fixture set includes a voltage divider, RC filter, transistor switch, tactile switch, NE555, counter with LEDs, interconnected ICs, and the 7805 supply. It also checks the preflight guidance for the bundled RC simulation template. [V4.4 report](breadboard-generation-v44.md#verification) · [V4.4 browser data](breadboard-generation-v44-browser.json)
+
+The TO-220 increment replay on Headless Chrome 158 passed all 17 checks and terminated all 81 generation workers. The regulator preview showed the three ports and the protected output junction. The timer and shift-register project reloaded with six ports and three protected junctions after Project JSON import.
 
 ## Compatibility baselines
 
 V4.4 reran the generation and mapping suites against the working code and replayed V3.3 and V2.1 in an isolated checkout of their unchanged modules. [Verification summary](breadboard-generation-v44.md#verification)
+
+The TO-220 increment reran V4.0 and V4.3 against the same fixtures. The V4.0 validation decisions, diagnostics, and geometry matched all 32 rows. All 78 V4.3 cases matched the stored search results, diagnostics, and geometry across all five modes. Generate Only also matched the V4.2 baseline.
+
+Run the full test suite separately from performance replays. During a concurrent run the timed Full cleanup regression hit its search limit before it could exercise the expected logical validation rejection. The standalone test suite passed.
 
 | Benchmark | Latest recorded reference | Raw data |
 | --- | --- | --- |

@@ -29,3 +29,7 @@ People and agents switch devices and sessions. Keep branch-independent startup i
 ## ADR-007 · 2026-12-02 · Store breadboard derivation alongside the editable project
 
 Use a separate browser library record for each applied generated layout. Store an optional versioned `breadboardDerivation` alongside the circuit and bundle it in Project JSON. Preserve the logical CDL, source record ID and SHA-256 revision, selected settings, protected junctions, and external port holes. Run independent verification at reopen and after requested rechecks. Keep verification status in memory and track changes to the source relationship separately. The normal circuit model, simulation, and history continue to operate on the editable layout. [Storage and worker design](breadboard-generation-v44-design.md)
+
+## ADR-008 · 2026-12-02 · Use package coordinates for regulator seating
+
+Use the catalog leads and a package body envelope for the physical TO-220 regulators. The three leads must seat in a row on separate terminal strips, with clearance for nearby components, jumper sockets, and access holes. The `regulator` alias retains its existing schematic coordinates for older projects. Preflight directs the user to the physical catalog part and leaves source edits under user control. [Footprint rules](../core/breadboard-footprints.mjs) · [Regression tests](../test/breadboard-generation-v42.test.mjs)

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { generationCasesV42 } from '../benchmarks/breadboard-generation/corpus-v42.mjs';
 import { readProjectFile } from '../core/project-file.mjs';
 import { parseCDL, validateProject } from '../core/project.mjs';
+import { templates } from '../core/templates.mjs';
 import { generationIssue, generationSettings, makeGenerationRunner, readBreadboardDerivation, sourceRevision,
   verifiedBreadboard } from '../web/breadboard-generation.mjs';
 import { runBreadboardOperation } from '../web/breadboard-generation-worker.mjs';
@@ -36,6 +37,18 @@ test('editor preflight distinguishes unsupported layouts and proven board limits
   const alreadySeated = await runBreadboardOperation({ operation:'generate', source:raw, options:{ boardType:'bb170' } });
   const rejected = await runBreadboardOperation({ operation:'preflight', source:alreadySeated.project });
   assert.ok(!rejected.ok && /already uses breadboard contacts/.test(generationIssue(rejected.issues[0])));
+});
+
+test('built-in simulation schematics report what is needed for breadboard preflight', async () => {
+  const options = { boardType: 'bb170', rails: 'none' };
+  const rc = await runBreadboardOperation({ operation: 'preflight', source: templates.rc.source, options });
+  assert.ok(!rc.ok);
+  const messages = Object.fromEntries(rc.issues.map(issue => [issue.subject, generationIssue(issue)]));
+  assert.match(messages.V1, /input ports.*return/);
+  assert.match(messages.GND1, /GND net/);
+  const counter = await runBreadboardOperation({ operation: 'preflight', source: templates.counter.source, options });
+  assert.match(generationIssue(counter.issues.find(issue => issue.type === 'jk')), /physical logic IC.*power/);
+  assert.match(generationIssue({ code: 'unsupported-footprint', type: 'resistor_0603' }), /through-hole equivalent/);
 });
 
 test('editor worker returns verified results across board sizes, examples, and mode settings', async () => {

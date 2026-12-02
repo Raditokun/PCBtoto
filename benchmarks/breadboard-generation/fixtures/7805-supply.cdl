@@ -1,0 +1,14 @@
+circuit "7805 regulator with external supply"
+board off
+part U 7805
+part Cin ceramic capacitance=330nF
+part Cout ceramic capacitance=100nF
+part R resistor resistance=1k
+junction Tap
+net VIN U.1 Cin.p1
+net GND U.2 Cin.p2 Cout.p2 R.p2
+net VOUT U.3 Cout.p1 R.p1 &Tap
+port input "DC supply" U.1
+port input "Return" U.2
+port output "Regulated output" &Tap
+probe "Output voltage" &Tap U.2

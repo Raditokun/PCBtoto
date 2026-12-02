@@ -68,7 +68,7 @@ Click **Auto Clean** on the circuit canvas and choose a mode.
 - **Arrange Components** aligns components to the grid and uses circuit connections to keep related parts close. Select **Lock for Auto Clean** in a component’s Placement inspector to keep it fixed.
 - **Full Auto Clean** arranges components and routes wires in the resulting layout.
 
-On a breadboard, **Arrange Components** and **Full Auto Clean** can move supported, fully seated components on their original board. Eligible packages include common two-pin parts, TO-92 transistors, potentiometers, the generic four-pin tactile switch, and compatible DIP-8, DIP-14, and DIP-16 chips. The preview shows jumper count and occupied board area. Locked, off-board, and unsupported parts stay in place. Perfboards and stripboards use **Wires Only**. Switch to **Schematic** for symbol placement cleanup. PCB copper routing is available through **Auto-route** in PCB view. [Physical placement benchmark](docs/auto-clean-v33-benchmark.md)
+On a breadboard, **Arrange Components** and **Full Auto Clean** can move supported, fully seated components on their original board. Eligible packages include common two-pin parts, TO-92 transistors, TO-220 regulators, potentiometers, the generic four-pin tactile switch, and compatible DIP-8, DIP-14, and DIP-16 chips. The preview shows jumper count and occupied board area. Locked, off-board, and unsupported parts stay in place. Perfboards and stripboards use **Wires Only**. Switch to **Schematic** for symbol placement cleanup. PCB copper routing is available through **Auto-route** in PCB view. [Physical placement benchmark](docs/auto-clean-v33-benchmark.md)
 
 Choose **Quick** to use individual placement, **Balanced** to also try swaps and small group moves, or **Deep** to compare more coordinated layouts. Optimization effort controls the search. The scoring preset controls which layout measurements matter most.
 
@@ -85,7 +85,7 @@ Expand **Layout conventions** to adjust flow, power and ground placement, groupi
 3. Click **Generate preview** to inspect the verified layout, measurements, external ports, and protected junctions. **Apply** saves a separate editable project and keeps the original schematic or CDL draft.
 4. Open the derived project from **Open saved project**. Click its verification badge to recheck after edits. Use **Export → Project JSON** to transfer the layout, logical source, and access mappings together.
 
-Generation supports compatible two-pin parts, TO-92 transistors, potentiometers, tactile switches, and DIP-8/14/16 chips on a single solderless board. Unsupported footprints and existing physical connections are reported during preflight. [Editor screenshots and example CDL](docs/breadboard-generation-v44.md) · [Core API](docs/breadboard-generation-v43.md)
+Generation supports compatible two-pin parts, TO-92 transistors, catalog TO-220 regulators (7805, 7812, LM317), potentiometers, tactile switches, and DIP-8/14/16 chips on a single solderless board. Preflight reports existing physical connections and suggests ways to adapt virtual circuit elements. [Editor screenshots and example CDL](docs/breadboard-generation-v44.md) · [Core API](docs/breadboard-generation-v43.md)
 
 ## Simulation and measurements
 

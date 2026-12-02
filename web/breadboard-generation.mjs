@@ -1,4 +1,5 @@
 import { autoCleanPresets } from '../core/auto-clean-objectives.mjs';
+import { catalog, smdFootprints } from '../core/catalog.mjs';
 import { defaultRails } from '../core/prototyping.mjs';
 
 export const generationBoards = ['bb170', 'bb400', 'bb830'];
@@ -44,6 +45,17 @@ export function readBreadboardDerivation(value) {
   } catch { return null; }
 }
 
+function footprintGuidance(type) {
+  if (type === 'ground') return 'Join the return connections on a GND net in a copy of the schematic.';
+  const model = Object.hasOwn(catalog, type) ? catalog[type] : null;
+  if (model?.category === 'Sources') return 'In a copy of the schematic, replace the simulated source with input ports on the signal or supply net and its return.';
+  if (model?.category === 'Instruments') return 'In a copy of the schematic, use probes or ports at the measurement points.';
+  if (model?.category === 'Logic') return 'Choose a physical logic IC and wire its matching pins and power connections.';
+  if (type === 'regulator') return 'Use the catalog 7805 part and reconnect input, ground, and output.';
+  if (smdFootprints.has(model?.footprint)) return 'Use a through-hole equivalent with a supported footprint.';
+  return 'Use a supported through-hole part.';
+}
+
 export function generationIssue(issue) {
   const { code, subject, type, required, available, net } = issue;
   switch (code) {
@@ -51,7 +63,7 @@ export function generationIssue(issue) {
       'The source already uses breadboard contacts. Open the original unseated schematic or remove the physical connections in a separate copy.' : subject;
     case 'empty-source': return 'Add at least one supported component to the logical circuit.';
     case 'physical-pcb-source': return 'The source contains a PCB layout. Generate from the logical schematic before PCB placement or routing.';
-    case 'unsupported-footprint': return `${subject ?? 'A component'}${type ? ` (${type})` : ''} has no supported generation footprint. Use a supported through-hole part.`;
+    case 'unsupported-footprint': return `${subject ?? 'A component'}${type ? ` (${type})` : ''} has no supported generation footprint. ${footprintGuidance(type)}`;
     case 'insufficient-holes': return 'The selected board has too few holes for the component leads or junctions. Choose a larger board.';
     case 'insufficient-strips': return 'The selected board has too few isolated strips for the logical nets. Choose a larger board.';
     case 'insufficient-compatible-strips': return `${required} terminal strips are required for component nets, but ${available} are available. Choose a larger board.`;

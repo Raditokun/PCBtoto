@@ -67,7 +67,11 @@ export function artwork(type, props, id, energized = false, model = catalog[type
     return `<g transform="scale(${span} 1)">${artwork(model.primitive,props,id,energized,ref)}</g>`;
   }
   if(model?.package==='TO-92-3')return artwork('bjt',props,id,false,catalog.bjt);
-  if(model?.package==='TO-220-3'&&type!=='regulator')return artwork('regulator',props,id,false,catalog.regulator);
+  if(model?.package==='TO-220-3'&&type!=='regulator') {
+    return model.pins.map(pin=>p(`M${pin.x} -8V${pin.y}`,metal)).join('')+
+      r(-38,-31,76,24,3,darkPart)+c(0,-25,3,'fill="#a4aab0"')+
+      t(0,-12,model.name,`fill="#b9c4d0" ${mono} font-size="9" text-anchor="middle"`);
+  }
   if (type === 'resistor' || type === 'inductor') return resistorArt(id, props.resistance ?? 1000, type);
   if (type === 'led' || type === 'buzzer') {
     const paint = ledColors[props.color] ?? '#5b616d';

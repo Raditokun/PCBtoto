@@ -7,6 +7,8 @@ const twoPinTypes=new Set(['resistor','resistor_025w','resistor_1w','inductor','
 const discrete=Object.freeze({kind:'two-pin',orientations:quarterTurns,boards:breadboards});
 const inline=Object.freeze({kind:'multi-pin',orientations:axis,boards:breadboards,isolatedGroups:true});
 const tactile=Object.freeze({...inline,body:Object.freeze([-15,-7,15,7]),clearance:1});
+const regulator=Object.freeze({...inline,boards:Object.freeze(['bb170','bb400','bb830']),
+  body:Object.freeze([-38,-31,38,-7]),clearance:1});
 const dip=Object.freeze({kind:'dip',orientations:axis,boards:Object.freeze(['bb170','bb400','bb830']),centerGap:true});
 
 export function breadboardFootprint(type,model) {
@@ -14,6 +16,8 @@ export function breadboardFootprint(type,model) {
   if(twoPinTypes.has(type)&&model.pins.length===2)return discrete;
   if(type==='tactile4')return {...tactile,terminalLinks:model.terminalLinks.map(group=>group.slice())};
   if(type==='potentiometer'||model.package==='TO-92-3'&&model.pins.length===3&&model.analog?.kind==='bjt')return inline;
+  if(model.package==='TO-220-3'&&model.analog?.kind==='regulator'&&model.pins.length===3&&
+    model.pins.every((pin,index)=>pin.x===(index-1)*19&&pin.y===0))return regulator;
   if(/^DIP-(8|14|16|20)$/.test(model.footprint??'')&&model.package===`P${model.footprint}`&&
     model.pins.length===Number(model.footprint.slice(4))&&model.pins.every(pin=>Math.abs(pin.y)===28.5))return dip;
   return null;

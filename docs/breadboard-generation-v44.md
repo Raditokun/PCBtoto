@@ -32,6 +32,27 @@ Use **Project JSON** to take the source snapshot, generation settings, junctions
 
 ![Applied project in the normal breadboard editor](images/breadboard-v44-applied.png)
 
+## Adapting simulation schematics
+
+The bundled RC filter has an ideal AC source and a ground symbol. In a copy of the schematic, connect the return nodes using a `GND` net and expose the signal input and return as ports for external wiring. Probes can stay in the circuit, and you can expose their signals as output ports. Abstract logic blocks need a physical IC with its corresponding signal and power pins wired.
+
+This version of the RC filter is ready to paste into **Circuit code** and generate on a 170-tie-point board.
+
+```cdl
+circuit "RC low-pass filter with external input"
+board off
+part R1 resistor resistance=1k
+part C1 capacitor capacitance=10uF
+wire R1.p2 C1.p1
+net GND C1.p2
+port input "Signal input" R1.p1
+port input "Return" C1.p2
+port output "Filtered output" C1.p1
+probe "Filter output" C1.p1 C1.p2
+```
+
+The [7805 supply fixture](../benchmarks/breadboard-generation/fixtures/7805-supply.cdl) demonstrates numbered TO-220 pins, input and return ports, and a protected output test point. The physical catalog entries `7805`, `7812`, and `lm317` can be generated on all three board sizes.
+
 ## Implementation
 
 | Responsibility | Files |

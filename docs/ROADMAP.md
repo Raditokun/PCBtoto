@@ -21,4 +21,6 @@ Milestone labels describe engineering work. The npm package version is stored se
 
 ## Next priority — usability and component compatibility
 
-Observe users completing the schematic-to-breadboard workflow with real circuits. Record which parts block generation and which messages need clearer fixes. Expand footprint support in tested increments that preserve independent copper, placement, and access verification. Use this evidence to scope V5. [Handoff](HANDOFF.md) · [Current generation limits](KNOWN_ISSUES.md)
+The first increment replayed the bundled circuits and added targeted guidance for virtual sources, ground and instrument symbols, abstract logic, and SMD parts. It added verified single-board support for the catalog TO-220 regulators, with a 7805 circuit in the fixture set. [Adapting simulation schematics](breadboard-generation-v44.md#adapting-simulation-schematics) · [7805 fixture](../benchmarks/breadboard-generation/fixtures/7805-supply.cdl)
+
+Observe users completing the schematic-to-breadboard workflow with their own circuits. Record which parts block generation and which messages need clearer fixes. Expand footprint support in tested increments that preserve independent copper, placement, and access verification. Use this evidence to scope V5. [Handoff](HANDOFF.md) · [Current generation limits](KNOWN_ISSUES.md)
