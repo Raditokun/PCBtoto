@@ -1,0 +1,21 @@
+# Known issues and limitations
+
+Priority describes impact on the next work. A recorded limitation or rejected candidate is distinct from a confirmed invalid result. Update this list when a reproduction changes or a fix is verified.
+
+| ID | Priority / status | Verified behavior and reproduction |
+| --- | --- | --- |
+| GEN-01 | P1 · V4.4 requirement | The core API returns junction and port-hole maps separately from the project. A plain CDL export alone carries the project data but does not bundle both verification maps. Decide how the editor stores and restores them with a derived layout. [API and mapping contract](breadboard-generation-v43.md#use-the-core-api) |
+| GEN-02 | P2 · Measured trade-off | V4.3 Full Balanced reduced overlap, crossings, and body intersections while increasing aggregate wire length by 16.7%, occupied area by 1.5%, and jumper count by three across the cohort. Some overlaps and body hits remain. Replay `parallel/bb400` or `seeded-blocks/bb830/20261128` with the individual-case command in [Testing](TESTING.md). [V4.3 geometry](breadboard-generation-v43.md#geometry) |
+| GEN-03 | P2 · Rejected candidate | V4.3 Full produced three voltage-divider proposals with a physical open concealed by matching labels. The strict validator rejected each and preserved the independently verified baseline. Two seeded 400-tie-point Full searches also kept the original when search limits were reached. [Rejected proposal details](breadboard-generation-v43.md#selection-and-rejected-proposals) |
+| GEN-04 | P2 · Measured bottleneck | Full search and candidate evaluation dominate added work. Full Balanced peaked at 289.60 MiB process RSS in the recorded suite. The profiling data separates sampled allocation traffic from process peak memory. Use the V4.3 profile command and the split-supply timer case for reproduction. [Timing and profiles](breadboard-generation-v43.md#runtime-peak-rss-and-allocation-profiles) |
+| GEN-05 | P2 · Supported scope | Generation accepts one explicit 170-, 400-, or 830-tie-point solderless board. Supported catalog two-pin parts, TO-92 transistors, potentiometers, four-pin tactile switches, and compatible DIP-8/14/16 parts are eligible. SMD parts, unsupported legacy geometry, off-board modules such as Arduino, and sources using existing breadboard contacts are rejected. Manual multi-board editing, perfboard, stripboard, and PCB editing are separate features. [Footprint and scope tests](../test/breadboard-generation-v42.test.mjs) |
+| SIM-01 | P3 · Model scope | Some semiconductors, timers, digital ICs, and other active devices are approximations. MCU boards and some peripherals are layout-only. Firmware editing and physical serial monitoring work. Firmware compilation, MCU emulation, and simulated GPIO remain outside the simulator. [Model fidelity](../README.md#model-fidelity-and-current-limits) · [Model guide](component-models.md) |
+| IO-01 | P3 · Format scope | Tinkercad exchange consumes EAGLE XML PCB exports. That format lacks the original breadboard layout and firmware. KiCad exchange and fabrication use the documented two-layer and geometric subset. [Tinkercad import](../README.md#import-a-tinkercad-circuit) · [PCB workflow](../README.md#pcb-workflow) |
+| AUTO-01 | P3 · Measured trade-off | Some V3.3 cases increase displacement or individual wire metrics relative to pinned V3.2. V3.3 report rows distinguish the individual increases from the aggregate behavior. Use the isolated worktree replay in [Testing](TESTING.md). [Per-case V3.3 regressions](auto-clean-v33-regressions.md) |
+
+## Resolved
+
+| ID | Verification |
+| --- | --- |
+| GEN-06 | V4.2 recovered the known-feasible 16-resistor `isolated-dense/bb170` fixture under the original budget. Candidate checks fell from 256,904 to 3,192 and backtracks fell from 800 to zero. [V4.2 dense case](breadboard-generation-v42.md#v41-compatibility-and-dense-packing) |
+| SEC-01 | The approved November audit remediation was applied, including workspace tokens, bounded CDL processing, export fixes, and the supported Node minimum. Keep the [historical audit](../security-reports/README.md) paired with the [remediation record](../security-reports/remediation/README.md) when reviewing old findings. |

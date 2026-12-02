@@ -1,0 +1,23 @@
+# Development changelog
+
+For current progress use [Current state](CURRENT_STATE.md). Dates below correspond to the recorded Git checkpoints or verification dates.
+
+## 2026-12-02
+
+- Established repository-based project context and a cross-device handoff. Verified `main` and its remote baseline, reran all 182 tests, and passed a five-mode V4.3 timer smoke replay. [Handoff](HANDOFF.md)
+- **V4.3** added optional Optimize Wires and Full Auto Clean after generation, independent physical and access verification, guarded fallback, and benchmark renders. [V4.3 report](breadboard-generation-v43.md)
+- **V4.2** added compatible TO-92, potentiometer, tactile, and DIP-8/14/16 generation, including interconnected ICs. Recovered the dense resistor case within the original limits. [V4.2 report](breadboard-generation-v42.md)
+- **V4.1** added bounded two-pin generation with strip ownership, socket reservation, and deterministic jumper construction. [V4.1 report](breadboard-generation-v41.md)
+- **V4.0** added geometry-independent logical sources and independent logical-to-physical validation. The 32-case suite distinguishes valid, invalid, unsupported, and infeasible inputs. [V4.0 validation](auto-clean-v40-validation.md)
+- **V3.3** added coordinated physical moves, swaps, group search, and the Quick, Balanced, and Deep effort levels. [V3.3 report](auto-clean-v33-benchmark.md)
+
+## 2026-12-01
+
+- **V3.2** extended physical placement and jumper reconstruction to compatible multi-pin discretes and DIP packages. [V3.2 report](auto-clean-v32-benchmark.md)
+- **V3.1** added connectivity-preserving two-pin placement and jumper reconstruction. [V3.1 report](auto-clean-v31-benchmark.md)
+- **V3.0** established physical footprint, seating, occupancy, and independent validation primitives. [V3.0 validation](auto-clean-v30-validation.md)
+- **V1–V2.1** introduced Auto Clean routing and preview, added schematic layout conventions and the benchmark corpus, and refined normalized scoring, regression limits, and performance. [Auto Clean rollout](auto-clean.md) · [V2.1 report](auto-clean-v21-benchmark.md)
+
+## 2026-11-28
+
+- Applied the approved security remediation, including workspace access controls and bounds on large parsing and export operations. [Remediation](../security-reports/remediation/README.md)

@@ -1,0 +1,83 @@
+# Testing and reproduction
+
+## Setup on a new computer
+
+Install Git, a modern browser with Web Workers, and Node.js 24.x at 24.22.3 or later or Node.js 26.x at 26.13.1 or later. Use npm bundled with the runtime. `package.json` and the server enforce the supported Node lines. The repository has zero npm dependencies and currently has no tracked npm lockfile. Cloning and starting Node is the full setup. Preserve any future tracked lockfile when transferring the repository.
+
+```sh
+git clone https://github.com/Raditokun/PCBtoto.git
+cd PCBtoto
+git switch main
+node --version
+npm test
+npm start
+```
+
+The server serves the checked-in browser modules directly. Open the localhost address printed by `npm start`. The standard address is `http://127.0.0.1:4173`. For a server-free smoke test, run `node tools/cli.mjs validate examples/led-blink.cdl`. [Editor quick start](../README.md#quick-start)
+
+### Optional environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Loopback server port. Defaults to `4173`. |
+| `OHMWORK_DATA_DIR` | Directory holding the server's `workspace.json`. Defaults to the ignored `.ohmwork/` directory in the checkout. |
+| `OHMWORK_OWNER_TOKEN`, `OHMWORK_AGENT_TOKEN` | Optional distinct server-side tokens for persistent pairing. The server generates both at startup when they are unset. |
+| `OHMWORK_TOKEN` | Client bearer token for authenticated workspace commands. Use the locally issued agent token for agent access. |
+| `OHMWORK_URL` | MCP server's base URL for the workspace. Defaults to the local editor address. |
+
+Use the process environment or a local secret store for credentials. Ordinary editing and offline CLI validation require no token. The repository reads these variables from the process environment and has no required `.env` file. [Agent setup](../README.md#command-line-and-agent-access)
+
+## Automated checks
+
+The fresh 2026-12-02 run on code revision `960695d` passed **182 tests** on Node 24.22.3 and npm 11.19.1. The LED Blink CLI validation passed. A fresh V4.3 smoke replay independently verified the split-supply timer in all five modes. The full historical benchmark totals below come from the tracked implementation reports.
+
+```sh
+npm test
+node --test test/auto-clean.test.mjs test/breadboard-auto-clean.test.mjs test/coordinated-auto-clean.test.mjs
+node --test test/logical-breadboard.test.mjs test/breadboard-generation.test.mjs test/breadboard-generation-v42.test.mjs test/breadboard-generation-v43.test.mjs
+```
+
+Run the full suite at milestone closeout. When integration changes the editor, also exercise the relevant browser controls and record the result in [Handoff](HANDOFF.md). The V4.3 tests cover preserved identity and power domains, loss and rebuilding of port access, protected junctions, fallback, cancellation, CDL reopening, and driven simulation.
+
+## Compatibility baselines
+
+| Benchmark | Latest recorded reference | Raw data |
+| --- | --- | --- |
+| V2.1 Auto Clean | 71 scenarios match stored status, geometry, search, and equivalence results. | [V2.1 results](../benchmarks/auto-clean/results-v21.json) |
+| V3.3 physical optimization | 148 scenarios per variant across V3.2, Quick, Balanced, and Deep. Poses, routes, and validation match the recorded replay. | [V3.3 results](../benchmarks/physical-placement/results-v33.json) |
+| V4.0 logical-to-physical mapping | 32 decisions. All 15 valid references were accepted and all 17 unsuitable inputs were rejected. | [V4.0 results](../benchmarks/breadboard-mapping/results-v40.json) |
+| V4.2 generation | All 66 known-feasible cases passed. V4.3 Generate Only reproduced all 78 V4.2 cases, including controls. | [V4.2 results](../benchmarks/breadboard-generation/results-v42.json) |
+| V4.3 generation and routing | All 66 feasible layouts passed independent validation after CDL reopening in each of five modes. The remaining inputs retained their negative or cancelled outcomes. | [V4.3 results](../benchmarks/breadboard-generation/results-v43.json) |
+
+```sh
+node benchmarks/auto-clean/run.mjs --out .ohmwork/benchmarks/v21.json
+node benchmarks/breadboard-mapping/run.mjs --out .ohmwork/benchmarks/v40.json
+node benchmarks/breadboard-generation/run-v42.mjs --out .ohmwork/benchmarks/v42.json
+node benchmarks/breadboard-generation/run-v43.mjs --out .ohmwork/benchmarks/v43.json
+node benchmarks/breadboard-generation/run-v43.mjs --profile --out .ohmwork/benchmarks/profiles-v43.json
+node benchmarks/breadboard-generation/run-v43.mjs --case timer-shift-split/bb830 --out .ohmwork/benchmarks/v43-smoke.json
+```
+
+Use `--case` on the V4.3 runner to reproduce a named input. The `--out` paths above keep new measurements separate from tracked references. Use `--examples` only when intentionally regenerating the tracked editable CDL and SVG comparisons.
+
+The V3.3 runner writes its tracked output and loads V3.2 from Git history. Use a separate clean checkout or an isolated worktree with a fresh directory name.
+
+```sh
+git worktree add --detach ../PCBtoto-v33-replay HEAD
+cd ../PCBtoto-v33-replay
+node benchmarks/physical-placement/run-v33.mjs --verify-v21
+```
+
+The V3.3 flag checks the stored V2.1 replay artifact. Run the V2.1 command above to produce a fresh replay. Compare status, geometry, search outcomes, and electrical validation. Timing and process memory vary by machine.
+
+## Measured V4.3 performance
+
+The recorded run used Windows x64, Node 24.22.3, and an AMD Ryzen 5 5600G. Each mode and case ran in a fresh Node process. Two calls ran per input, with five for six representative complex cases. Timing includes the generator and its own validation. Reopening and benchmark-only validation run outside the timed call. RSS is the process high-water mark, while V8 profiles report sampled allocation traffic separately.
+
+| Mode | Median | 95th percentile | Worst observed | Peak process RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Generate Only | 18.47 ms | 45.43 ms | 60.06 ms | 107.58 MiB |
+| Optimize Wires | 26.06 ms | 80.67 ms | 145.73 ms | 140.48 MiB |
+| Full Balanced | 84.99 ms | 256.66 ms | 416.43 ms | 289.60 MiB |
+
+The figures are historical observations. For other efforts, geometry trade-offs, rejected proposals, and profile data see the [V4.3 report](breadboard-generation-v43.md) and [raw profiles](../benchmarks/breadboard-generation/profiles-v43.json).

@@ -6,6 +6,8 @@ Ohmwork is a browser-based electronics workbench for building circuits, editing 
 
 [Quick start](#quick-start) · [First circuit](#blink-your-first-led) · [Simulation](#simulation-and-measurements) · [PCB workflow](#pcb-workflow) · [CLI and agents](#command-line-and-agent-access) · [Current limits](#model-fidelity-and-current-limits)
 
+**Development continuity** · [Session guide](AGENTS.md) · [Current state](docs/CURRENT_STATE.md) · [Cross-device handoff](docs/HANDOFF.md)
+
 ## Quick start
 
 Install a current patch of **Node.js 24 LTS (24.22.3 or later)** or **Node.js 26 LTS (26.13.1 or later)** and use a modern browser. Ohmwork has no package dependencies and needs no account for local editing. [Node.js downloads](https://nodejs.org/en/download)
