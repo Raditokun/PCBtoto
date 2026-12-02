@@ -1,0 +1,14 @@
+circuit "decoded-counter"
+board off
+part U cd4017
+part C ceramic capacitance=100nF
+net VCC U.vdd C.p1
+net GND U.gnd U.inhibit C.p2
+port input "Supply" U.vdd
+port input "Return" U.gnd
+port input "Clock" U.clk
+port input "Reset" U.reset
+port output "Q0" U.q0
+port output "Q1" U.q1
+port output "Q2" U.q2
+sim duration=8us step=50ns

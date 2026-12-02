@@ -1,0 +1,15 @@
+circuit "npn-switch"
+board off
+part Q 2n3904
+part RL resistor resistance=1k
+part RB resistor resistance=10k
+net VCC RL.p1
+net GND Q.e
+wire RB.p2 Q.b
+wire RL.p2 Q.c
+port input "Supply" RL.p1
+port input "Input" RB.p1
+port input "Return" Q.e
+port output "Collector" Q.c
+probe "Collector" Q.c
+sim duration=4ms step=20us

@@ -105,9 +105,15 @@ For the counter, open **Schematic**, select **Oscilloscope**, and choose **Digit
 
 The inspector reports measurements for the selected part. The **Console** shows explanations and suggested fixes for checks such as missing supply pins, shorted sources, floating CMOS inputs, logic-level incompatibilities, mismatched display polarity, missing series resistors or decoupling capacitors, and excess driver load. Export numerical data from the **Export** menu or the console. Transient JSON includes sampled readings and, for physical digital outputs, a timestamped `digitalEvents` list. The digital timing view distinguishes unknown (`X`) and high impedance (`Z`). AC frames report magnitude and phase by frequency.
 
+## Windows desktop
+
+The desktop package uses Tauri 2 and the shared editor. It runs locally without a separately launched browser or server. Use the desktop **Agent** panel when you need the optional workspace service. Transfer browser projects with **Project JSON**. [Windows install, build, and compatibility guide](docs/DESKTOP_WINDOWS.md)
+
 ## Describe a circuit in code
 
 **Circuit code** edits a declarative text format called **Circuit Description Language** (CDL). Each part has an ID and a type. Wire endpoints use `part.pin`, and the simulator reads the resulting connections. The format supports named probes, interface ports, reusable modules, and parameters.
+
+For coordinate-free schematics, write `board off` and omit the `at x y` clauses on parts, junctions, and module instances. Import the `.cdl` through the project menu or paste it into **Circuit code** and apply it. The editor places the symbols and keeps the source text. Use physical catalog IDs and pin names from `node tools/cli.mjs catalog`. Expose each external input and its return with named ports, then drive those ports with source components in a simulation copy. Keep the physical source for **Generate Breadboard**. [Coordinate-free examples and testbench convention](benchmarks/beta/README.md)
 
 To start in code, create a new project, open **Circuit code**, and replace its contents with this steady LED circuit. Apply it, then open **Schematic** for the symbol view.
 

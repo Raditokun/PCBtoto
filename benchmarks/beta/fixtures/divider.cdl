@@ -1,0 +1,12 @@
+circuit "divider"
+board off
+part RT resistor resistance=10k
+part RB resistor resistance=10k
+junction Tap
+net VIN RT.p1
+net GND RB.p2
+net OUT RT.p2 RB.p1 &Tap
+port input "Supply" RT.p1
+port input "Return" RB.p2
+port output "Output" &Tap
+probe "Output" &Tap

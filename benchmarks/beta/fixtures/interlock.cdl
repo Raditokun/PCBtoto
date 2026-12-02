@@ -1,0 +1,14 @@
+circuit "interlock"
+board off
+part C ceramic capacitance=100nF
+port input "Supply" U.vcc
+port input "Return" U.gnd
+part U 74hc08
+part V 74hc04
+net VCC U.vcc V.vcc C.p1
+net GND U.gnd U.2a U.2b U.3a U.3b U.4a U.4b V.gnd V.2a V.3a V.4a V.5a V.6a C.p2
+wire U.1y V.1a
+port input "A" U.1a
+port input "B" U.1b
+port output "Output" V.1y
+sim duration=2us step=20ns

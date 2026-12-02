@@ -1,0 +1,15 @@
+circuit "bridge"
+board off
+part RA resistor resistance=1k
+part RB resistor resistance=1k
+part RC resistor resistance=1k
+part RD resistor resistance=1.2k
+net VIN RA.p1 RC.p1
+net GND RB.p2 RD.p2
+net LEFT RA.p2 RB.p1
+net RIGHT RC.p2 RD.p1
+port input "Supply" RA.p1
+port input "Return" RB.p2
+port output "Left" RB.p1
+port output "Right" RD.p1
+probe "Bridge" RD.p1 RB.p1

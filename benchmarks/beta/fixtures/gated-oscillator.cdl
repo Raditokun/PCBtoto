@@ -1,0 +1,19 @@
+circuit "gated-oscillator"
+board off
+part U ne555
+part RA resistor resistance=4.7k
+part RB resistor resistance=4.7k
+part C ceramic capacitance=100nF
+net GND U.gnd C.p2
+net DIS U.disch RA.p2 RB.p1
+net T U.thresh U.trig RB.p2 C.p1
+port input "Supply" U.vcc
+port input "Return" U.gnd
+port output "Output" U.out
+probe "Output" U.out
+part CR ceramic capacitance=10nF
+net VCC U.vcc RA.p1
+net GND CR.p2
+wire U.ctrl CR.p1
+port input "Reset" U.reset
+sim duration=6ms step=10us

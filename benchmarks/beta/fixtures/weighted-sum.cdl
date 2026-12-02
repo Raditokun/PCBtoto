@@ -1,0 +1,12 @@
+circuit "weighted-sum"
+board off
+part RA resistor resistance=1k
+part RB resistor resistance=1k
+part R0 resistor resistance=2k
+net GND R0.p2
+net OUT RA.p2 RB.p2 R0.p1
+port input "A" RA.p1
+port input "B" RB.p1
+port input "Return" R0.p2
+port output "Output" R0.p1
+probe "Output" R0.p1

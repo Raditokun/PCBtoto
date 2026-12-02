@@ -353,7 +353,7 @@ function tokenize(line, index) {
   return tokens;
 }
 
-export function parseCDL(source, { logical = false } = {}) {
+export function parseCDL(source, { logical = false, placeOmitted = false } = {}) {
   if (typeof source !== 'string' || source.length > 1000000) issue('Circuit Description must be text under 1 MB');
   const project = emptyProject();
   if (logical) project.board = false;
@@ -381,6 +381,7 @@ export function parseCDL(source, { logical = false } = {}) {
   const globals = Object.create(null);
   let hasTitle = false;
   let hasBoardDirective = false, hasOmittedPose = false;
+  const omitted = new Set();
   let instructionsLeft = 20000;
   let charactersLeft = 4000000;
   const emissionLimits = {boards:16,junctions:500,labels:1000,assertions:100,stimuli:1000,probes:100,ports:100};
@@ -392,7 +393,7 @@ export function parseCDL(source, { logical = false } = {}) {
     charactersLeft -= count;
     if (charactersLeft < 0) issue('Expanded CDL exceeds the text budget', line);
   }
-  function execute(list, values, prefix = '', offset = { x: 0, y: 0 }, depth = 0) {
+  function execute(list, values, prefix = '', offset = { x: 0, y: 0 }, depth = 0, placeInstance = false) {
     if (depth > 8) issue('Circuit modules may nest up to eight levels');
     for (const { command, args: tokens, line } of list) {
       if (--instructionsLeft < 0) issue('Expanded CDL exceeds the instruction budget', line);
@@ -423,6 +424,8 @@ export function parseCDL(source, { logical = false } = {}) {
         } else if (command === 'junction' && (b === 'at' && args.length === 4 || logical && args.length === 1)) {
           if (b !== 'at') hasOmittedPose = true;
           emit('junctions',{ id:`${prefix}${a}`,x:b==='at'?Number(c)+offset.x:0,y:b==='at'?Number(d)+offset.y:0 });
+          const junction = project.junctions.at(-1);
+          if (placeOmitted && (b !== 'at' || placeInstance && finite(junction.x,-10000,10000) && finite(junction.y,-10000,10000))) omitted.add(junction);
         } else if (command === 'net' && args.length >= 2) {
           for (const pin of args.slice(1)) emit('labels',{ name:a,pin:endpoint(pin) });
         } else if (command === 'assert' && a === 'at' && args.length >= 5) {
@@ -447,6 +450,8 @@ export function parseCDL(source, { logical = false } = {}) {
           if (!placed) hasOmittedPose = true;
           const { rotate = 0, note, locked, ...props } = options(placed?rest:args.slice(2), line);
           project.parts.push({ id: `${prefix}${a}`, type: b, x: placed?Number(d)+offset.x:0, y: placed?Number(e)+offset.y:0, rotation: rotate, props, ...(note===undefined?{}:{note}),...(locked===undefined?{}:{locked}) });
+          const part = project.parts.at(-1);
+          if (placeOmitted && (!placed || placeInstance && finite(part.x,-10000,10000) && finite(part.y,-10000,10000))) omitted.add(part);
         } else if (command === 'wire' && a && b) {
           if (project.wires.length >= 2000) issue('Circuit exceeds the wire limit');
           const { id, color = 'green', via: route, kind, ...unknown } = options(args.slice(2), line);
@@ -464,7 +469,7 @@ export function parseCDL(source, { logical = false } = {}) {
           const placed=c==='at';
           if (!placed) hasOmittedPose = true;
           execute(module.entries, { ...values, ...module.params, ...options(placed?rest:args.slice(2), line) }, `${prefix}${b}-`,
-            placed?{ x: Number(d) + offset.x, y: Number(e) + offset.y }:offset, depth + 1);
+            placed?{ x: Number(d) + offset.x, y: Number(e) + offset.y }:offset, depth + 1, placeInstance || !placed);
         } else if (command === 'meta' && !prefix) {
           const data = JSON.parse(tokens[0]);
           if (!plain(data)) issue('Metadata must be an object');
@@ -479,6 +484,19 @@ export function parseCDL(source, { logical = false } = {}) {
   execute(entries, globals);
   if (!hasTitle) issue('Add a circuit "Name" declaration');
   if (logical && !hasBoardDirective && !hasOmittedPose) project.board = true;
+  if (omitted.size) {
+    if (project.board || project.boards.length) issue('Use board off for coordinate-free CDL, or add coordinates for the physical layout');
+    const columns = 12;
+    const cell = (x, y) => `${Math.round((x - 140) / 160)},${Math.round((y - 120) / 135)}`;
+    const occupied = new Set([...project.parts, ...project.junctions].filter(item => !omitted.has(item)).map(({ x, y }) => cell(x, y)));
+    let index = 0;
+    for (const item of omitted) {
+      while (occupied.has(`${index % columns},${Math.floor(index / columns)}`)) index++;
+      item.x = 140 + (index % columns) * 160;
+      item.y = 120 + Math.floor(index / columns) * 135;
+      index++;
+    }
+  }
   return validateProject(project);
 }
 

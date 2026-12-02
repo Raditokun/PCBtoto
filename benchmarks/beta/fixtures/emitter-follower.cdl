@@ -1,0 +1,12 @@
+circuit "emitter-follower"
+board off
+part Q 2n3904
+part RE resistor resistance=1k
+net VCC Q.c
+net GND RE.p2
+wire Q.e RE.p1
+port input "Supply" Q.c
+port input "Input" Q.b
+port input "Return" RE.p2
+port output "Emitter" Q.e
+probe "Emitter" Q.e

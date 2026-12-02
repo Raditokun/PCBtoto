@@ -1,10 +1,10 @@
 # Current state
 
-**Updated 2026-12-02.** V4.4 is committed at `ab3d17e` on `main` and `origin/main` at session start. The current increment extends preflight guidance and verified package support.
+**Updated 2026-12-02.** V4.4 is complete. The committed baseline `786cac4` includes the TO-220 and preflight improvements. Beta stabilization is in progress.
 
 The editor generates a verified single breadboard from a supported schematic or a coordinate-free CDL draft. Apply saves a separate editable project. Project JSON carries the logical snapshot, settings, junctions, and external ports. Reopen rechecks physical placement, connectivity, and access. [V4.4 guide and evidence](breadboard-generation-v44.md)
 
-**Next priority — real-world usability and component compatibility.** The first increment used bundled templates and the existing 7805 simulation circuit. Observe users with their own circuits and use their findings to prioritize further package support and scope V5. [Handoff](HANDOFF.md) · [Roadmap](ROADMAP.md)
+**Next priority.** Finish Beta acceptance with measurements from five physical builds and workflow feedback from three testers. V5 automatic PCB placement and trace routing follows Beta. Broader footprint and module compatibility follows V5. [Beta report](BETA_TEST_REPORT.md) · [Handoff](HANDOFF.md) · [Roadmap](ROADMAP.md)
 
 | Status | Functionality |
 | --- | --- |
@@ -15,7 +15,7 @@ The editor generates a verified single breadboard from a supported schematic or 
 | Partial | Model fidelity varies by catalog part. Firmware editing and physical serial work, while simulated firmware execution and MCU-driven GPIO are unimplemented. PCB exchange and fabrication tools cover the documented subset. |
 | Current generation scope | One explicitly selected solderless board. Perfboard, stripboard, PCB, and multi-board work remain available through their existing editors. |
 
-**Latest verification.** All **192 automated tests** passed on Node 24.22.3. The Chromium replay passed all **17 editor checks**, including the 7805 preview and the revised simulation diagnostics. A fresh V4.3 replay matched the recorded search results and geometry and independently verified **66 circuits in each of five modes** after CDL reopen. Generate Only matched all 78 V4.2 outcomes, and all 32 V4.0 validation cases matched. [Testing and compatibility baselines](TESTING.md)
+**Latest verification.** All **203 automated tests** and **17 V4.4 browser checks** passed. The Beta matrix returned **450/450** independently verified layouts across 30 circuits, five board configurations, and three modes. Chromium completed all 30 editor workflows. Simulation met **60/61** frozen checks. The NPN low-side switch missed its 0 V floor by about 21 µV in the simplified model. [Beta evidence and remaining checks](BETA_TEST_REPORT.md)
 
 Full optimization still has transient allocation and residual wire clutter. The independent validator continues to reject candidates with label-masked physical opens. [Known issues](KNOWN_ISSUES.md)
 

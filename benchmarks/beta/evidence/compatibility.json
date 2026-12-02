@@ -1,0 +1,65 @@
+{
+  "node": "v24.22.3",
+  "results": [
+    {
+      "version": "V2.1",
+      "reference": "benchmarks/auto-clean/results-v21.json",
+      "cases": 71,
+      "matches": 71
+    },
+    {
+      "version": "V3.3",
+      "reference": "benchmarks/physical-placement/results-v33.json",
+      "cases": 148,
+      "matches": 148
+    },
+    {
+      "version": "V4.0",
+      "reference": "benchmarks/breadboard-mapping/results-v40.json",
+      "cases": 32,
+      "matches": 32
+    },
+    {
+      "version": "V4.2",
+      "reference": "benchmarks/breadboard-generation/results-v42.json",
+      "cases": 78,
+      "matches": 78,
+      "v41": {
+        "cases": 42,
+        "differences": [
+          {
+            "id": "isolated-dense/bb170",
+            "before": "search-budget-exhausted",
+            "after": "generated",
+            "fields": [
+              "status",
+              "issues",
+              "search",
+              "validation",
+              "generated"
+            ]
+          },
+          {
+            "id": "unsupported-multi-pin",
+            "before": "unsupported",
+            "after": "generated",
+            "fields": [
+              "status",
+              "issues",
+              "search",
+              "validation",
+              "generated"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "V4.3",
+      "reference": "benchmarks/breadboard-generation/results-v43.json",
+      "cases": 78,
+      "matches": 78,
+      "v42GenerateOnlyMatches": 78
+    }
+  ]
+}

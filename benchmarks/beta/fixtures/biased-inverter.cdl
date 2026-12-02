@@ -1,0 +1,18 @@
+circuit "biased-inverter"
+board off
+part U lm358
+part RL resistor resistance=10k
+part C ceramic capacitance=100nF
+net VCC U.vcc C.p1
+net GND U.vee U.in2p RL.p2 C.p2
+wire U.out2 U.in2n
+port input "Supply" U.vcc
+port input "Return" U.vee
+port output "Output" U.out1
+probe "Output" U.out1
+part RF resistor resistance=20k
+part RI resistor resistance=10k
+net FB U.in1n RF.p2 RI.p2
+net OUT U.out1 RL.p1 RF.p1
+port input "Input" RI.p1
+port input "Reference" U.in1p

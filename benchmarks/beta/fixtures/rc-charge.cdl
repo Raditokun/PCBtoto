@@ -1,0 +1,11 @@
+circuit "rc-charge"
+board off
+part R resistor resistance=10k
+part C capacitor capacitance=1uF
+wire R.p2 C.p1
+net GND C.p2
+port input "Input" R.p1
+port input "Return" C.p2
+port output "Output" C.p1
+probe "Output" C.p1
+sim duration=20ms step=50us

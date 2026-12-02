@@ -1,0 +1,15 @@
+circuit "astable"
+board off
+part U ne555
+part RA resistor resistance=3.3k
+part RB resistor resistance=6.8k
+part C ceramic capacitance=100nF
+net GND U.gnd C.p2
+net DIS U.disch RA.p2 RB.p1
+net T U.thresh U.trig RB.p2 C.p1
+port input "Supply" U.vcc
+port input "Return" U.gnd
+port output "Output" U.out
+probe "Output" U.out
+net VCC U.vcc U.reset RA.p1
+sim duration=8ms step=10us

@@ -1,0 +1,17 @@
+circuit "common-emitter"
+board off
+part Q bc547b
+part RC resistor resistance=1k
+part RE resistor resistance=470
+part RB resistor resistance=1k
+net VCC RC.p1
+net GND RE.p2
+wire Q.b RB.p2
+wire Q.c RC.p2
+wire Q.e RE.p1
+port input "Supply" RC.p1
+port input "Input" RB.p1
+port input "Return" RE.p2
+port output "Collector" Q.c
+probe "Collector" Q.c
+sim duration=2ms step=10us

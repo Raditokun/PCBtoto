@@ -1,0 +1,10 @@
+circuit "rc-lowpass"
+board off
+part R resistor resistance=1k
+part C ceramic capacitance=100nF
+wire R.p2 C.p1
+net GND C.p2
+port input "Input" R.p1
+port input "Return" C.p2
+port output "Output" C.p1
+probe "Output" C.p1

@@ -1,0 +1,10 @@
+circuit "rc-highpass"
+board off
+part C film capacitance=100nF
+part R resistor resistance=10k
+wire C.p2 R.p1
+net GND R.p2
+port input "Input" C.p1
+port input "Return" R.p2
+port output "Output" R.p1
+probe "Output" R.p1

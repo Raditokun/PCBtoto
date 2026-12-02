@@ -120,9 +120,13 @@ export function inspectorPanel(project, state, topology, frame, result) {
 }
 
 function agentPanel(project, state) {
-  const status = state.agentOnline ? 'Local API connected' : state.agentPaired ? 'Local API unavailable' : 'Open the private owner link from the server terminal';
+  const status = state.agentOnline ? 'Local API connected' : state.agentPaired ? 'Local API unavailable' :
+    state.desktop ? 'Local workspace service is stopped' : 'Open the private owner link from the server terminal';
+  const service = state.desktop ? action('desktop-workspace',state.agentPaired?'Stop local service':'Start local service','link',
+    '','soft-button action-wide',state.workspaceBusy?'disabled':'') : '';
+  const requireService = state.desktop&&!state.agentOnline?'disabled':'';
   const proposal = state.proposal ? `<p class="muted-copy">${esc(state.proposal.title)}</p>${action('proposal-review','Review changes','eye','','solid-button action-wide')}` : '<p class="muted-copy">Submitted agent changes will appear here for review.</p>';
-  return empty('sparkles','Agent workspace','Share the circuit with an external coding assistant and review proposed edits here.') + section('Connection',`<div class="field-row"><span>${status}</span>${state.agentOnline?'<span class="status-dot"></span>':''}</div><div class="inspect-buttons">${action('publish','Share current circuit','upload','','soft-button action-wide')}${action('copy-agent','Copy agent instructions','filecode','','soft-button action-wide')}</div>`) + section('Proposed changes',proposal) + section('Circuit assistant',`<p class="muted-copy">Suggest a starter circuit from a short description or inspect the current simulation.</p><div class="inspect-buttons">${action('agent-prompt','Describe a circuit','sparkles','','soft-button action-wide')}${action('agent-analyze','Inspect simulation','wave','','soft-button action-wide')}</div>`);
+  return empty('sparkles','Agent workspace','Share the circuit with an external coding assistant and review proposed edits here.') + section('Connection',`<div class="field-row"><span>${status}</span>${state.agentOnline?'<span class="status-dot"></span>':''}</div><div class="inspect-buttons">${service}${action('publish','Share current circuit','upload','','soft-button action-wide',requireService)}${action('copy-agent','Copy agent instructions','filecode','','soft-button action-wide',requireService)}</div>`) + section('Proposed changes',proposal) + section('Circuit assistant',`<p class="muted-copy">Suggest a starter circuit from a short description or inspect the current simulation.</p><div class="inspect-buttons">${action('agent-prompt','Describe a circuit','sparkles','','soft-button action-wide')}${action('agent-analyze','Inspect simulation','wave','','soft-button action-wide')}</div>`);
 }
 
 export function consolePanel(result, validation, error, logs) {

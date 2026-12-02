@@ -1,6 +1,6 @@
 import { action, byId } from './panels.mjs';
 
-export function createSerialMonitor() {
+export function createSerialMonitor(desktop = false) {
   let port;
   let reader;
   let reading;
@@ -15,7 +15,8 @@ export function createSerialMonitor() {
     button.disabled = !capabilities || connecting;
     button.querySelector('span').textContent = port ? 'Disconnect' : 'Connect device';
     byId('serial-baud').disabled = !!port || connecting;
-    byId('serial-status').textContent = capabilities ? connecting ? 'Opening serial port…' : port ? `Connected at ${rate} baud` : 'No device connected' : 'This browser does not expose Web Serial.';
+    byId('serial-status').textContent = capabilities ? connecting ? 'Opening serial port…' : port ? `Connected at ${rate} baud` : 'No device connected' :
+      desktop ? 'Web Serial is unavailable in this WebView. Open the browser version to use a device.' : 'This browser does not expose Web Serial.';
     const output = byId('serial-output');
     output.textContent = log;
     output.scrollTop = output.scrollHeight;

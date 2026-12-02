@@ -60,6 +60,26 @@ The replay opens real editor controls, imports and exports through the editor, r
 
 The TO-220 increment replay on Headless Chrome 158 passed all 17 checks and terminated all 81 generation workers. The regulator preview showed the three ports and the protected output junction. The timer and shift-register project reloaded with six ports and three protected junctions after Project JSON import.
 
+## Beta reproduction
+
+Run the analytical, placement, and access regression tests and the full matrix apart from performance replays.
+
+```sh
+node --test test/beta.test.mjs
+node benchmarks/beta/run.mjs --out .ohmwork/beta-results.json
+```
+
+Start the server on a disposable loopback origin as above. The Beta browser runner restarts its gstack browser to verify transfer into a fresh Chromium context. Use an isolated gstack session for the replay.
+
+```powershell
+node tools/beta-browser-replay.mjs 'C:/path/to/browse.exe' http://127.0.0.1:4198 .ohmwork/beta-browser.json
+node tools/beta-browser-replay.mjs 'C:/path/to/browse.exe' http://127.0.0.1:4198 .ohmwork/beta-profile.json latched-indicator
+```
+
+The browser replay imports every coordinate-free case and its testbench, runs the analysis, exports readings, generates and applies a board, and verifies the saved project after switching. It also exercises repeated cancellation and saves resource samples for both workloads. [Beta report](BETA_TEST_REPORT.md) · [Physical and human testing](BETA_MANUAL_TESTING.md)
+
+The optional case argument profiles one circuit with Full Auto Clean and records long-task phases, synchronous markup assignment, and local storage write times.
+
 ## Compatibility baselines
 
 V4.4 reran the generation and mapping suites against the working code and replayed V3.3 and V2.1 in an isolated checkout of their unchanged modules. [Verification summary](breadboard-generation-v44.md#verification)

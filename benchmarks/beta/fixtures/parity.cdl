@@ -1,0 +1,14 @@
+circuit "parity"
+board off
+part C ceramic capacitance=100nF
+port input "Supply" U.vcc
+port input "Return" U.gnd
+part U 74hc86
+net VCC U.vcc C.p1
+net GND U.gnd U.3a U.3b U.4a U.4b C.p2
+wire U.1y U.2a
+port input "A" U.1a
+port input "B" U.1b
+port input "C" U.2b
+port output "Output" U.2y
+sim duration=2us step=20ns

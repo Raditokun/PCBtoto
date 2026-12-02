@@ -1,0 +1,12 @@
+circuit "loaded-divider"
+board off
+part RT resistor resistance=3.3k
+part RB resistor resistance=6.8k
+part RL resistor resistance=10k
+net VIN RT.p1
+net GND RB.p2 RL.p2
+net OUT RT.p2 RB.p1 RL.p1
+port input "Supply" RT.p1
+port input "Return" RB.p2
+port output "Output" RL.p1
+probe "Output" RL.p1

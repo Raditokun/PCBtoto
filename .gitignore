@@ -1,5 +1,8 @@
 node_modules/
 .ohmwork/
 .gstack/
+/src-tauri/staged/
+/src-tauri/target/
+/src-tauri/gen/
 *.log
 .gstack/

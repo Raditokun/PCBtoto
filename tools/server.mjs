@@ -19,6 +19,10 @@ const root = fileURLToPath(new URL('..',import.meta.url));
 const file = resolve(process.env.OHMWORK_DATA_DIR ?? resolve(root,'.ohmwork'),'workspace.json');
 const host = '127.0.0.1';
 const port = Number(process.env.PORT ?? 4173);
+const managedDesktop = process.argv.includes('--managed-desktop');
+if (managedDesktop && (process.stdin.isTTY || process.stdout.isTTY)) {
+  throw new Error('The managed desktop service requires private parent-process pipes');
+}
 const types = { '.html':'text/html','.css':'text/css','.mjs':'text/javascript','.svg':'image/svg+xml','.md':'text/plain' };
 const security = { 'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin' };
 const revisionOf = project => createHash('sha256').update(JSON.stringify(project)).digest('hex');
@@ -170,6 +174,16 @@ const server = createServer(async (request,response)=>{
 server.requestTimeout = 30000;
 server.listen(port,host,()=>{
   const url = `http://${host}:${server.address().port}`;
+  if (managedDesktop) {
+    // The desktop parent owns these pipes. Never print credentials to an inherited terminal.
+    process.stdin.on('end', () => {
+      server.close(() => void writes.finally(() => process.exit(0)));
+      setTimeout(() => process.exit(0), 1200).unref();
+    });
+    process.stdin.resume();
+    process.stdout.write(JSON.stringify({ url, owner: credentials.owner, agent: credentials.agent }) + '\n');
+    return;
+  }
   process.stdout.write(`Ohmwork Circuit Studio is available at ${url}\n`);
   if (process.stdout.isTTY) {
     process.stdout.write(`Private owner link: ${url}/#access=${credentials.owner}\nAgent token: ${credentials.agent}\n`);

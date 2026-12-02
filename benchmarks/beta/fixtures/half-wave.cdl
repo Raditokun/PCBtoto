@@ -1,0 +1,11 @@
+circuit "half-wave"
+board off
+part D diode_1n4148
+part R resistor resistance=2.2k
+wire D.cathode R.p1
+net GND R.p2
+port input "Input" D.anode
+port input "Return" R.p2
+port output "Output" R.p1
+probe "Output" R.p1
+sim duration=10ms step=50us

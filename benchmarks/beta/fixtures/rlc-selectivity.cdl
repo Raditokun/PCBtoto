@@ -1,0 +1,12 @@
+circuit "rlc-selectivity"
+board off
+part C ceramic capacitance=100nF
+part L inductor inductance=10mH
+part R resistor resistance=100
+wire C.p2 L.p1
+wire L.p2 R.p1
+net GND R.p2
+port input "Input" C.p1
+port input "Return" R.p2
+port output "Output" R.p1
+probe "Output" R.p1

@@ -1,0 +1,13 @@
+circuit "divide-by-two"
+board off
+part C ceramic capacitance=100nF
+port input "Supply" U.vcc
+port input "Return" U.gnd
+part U 74hc74
+net VCC U.vcc U.1pre U.2pre U.2clr C.p1
+net GND U.gnd U.2clk U.2d C.p2
+wire U.1nq U.1d
+port input "Clock" U.1clk
+port input "Clear" U.1clr
+port output "Q" U.1q
+sim duration=3us step=20ns

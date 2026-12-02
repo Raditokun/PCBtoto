@@ -1,0 +1,14 @@
+circuit "one-shot"
+board off
+part U ne555
+part R resistor resistance=22k
+part C ceramic capacitance=100nF
+net VCC U.vcc U.reset R.p1
+net GND U.gnd C.p2
+net T U.thresh U.disch R.p2 C.p1
+port input "Supply" U.vcc
+port input "Return" U.gnd
+port output "Output" U.out
+probe "Output" U.out
+port input "Trigger" U.trig
+sim duration=6ms step=10us

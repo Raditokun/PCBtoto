@@ -1,0 +1,14 @@
+circuit "schmitt"
+board off
+part U ne555
+part C ceramic capacitance=10nF
+net VCC U.vcc U.reset
+net GND U.gnd C.p2
+net SENSE U.thresh U.trig
+wire U.ctrl C.p1
+port input "Supply" U.vcc
+port input "Return" U.gnd
+port output "Output" U.out
+probe "Output" U.out
+port input "Input" U.trig
+sim duration=6ms step=10us

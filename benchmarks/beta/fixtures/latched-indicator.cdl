@@ -1,0 +1,19 @@
+circuit "latched-indicator"
+board off
+part C ceramic capacitance=100nF
+port input "Supply" U.vcc
+port input "Return" U.gnd
+part U 74hc595
+part V 74hc04
+part R resistor resistance=1k
+part D led_3mm
+net VCC U.vcc U.mr V.vcc D.anode C.p1
+net GND U.gnd U.oe V.gnd V.2a V.3a V.4a V.5a V.6a C.p2
+wire U.qa V.1a
+wire V.1y R.p2
+wire R.p1 D.cathode
+port input "Data" U.ds
+port input "Shift" U.shclk
+port input "Latch" U.stclk
+port output "Latched bit" U.qa
+sim duration=3us step=20ns

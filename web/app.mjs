@@ -13,6 +13,7 @@ import { bom, projectDiff, resultsCSV, spice, zipFiles } from '../core/exports.m
 import { availableSignals, chart } from './chart.mjs';
 import { draw, esc, pcbViewport, wirePreviewPath } from './drawing.mjs';
 import { makeEditor } from './editor.mjs';
+import { desktop } from './desktop.mjs';
 import { icon } from './icons.mjs';
 import { action, byId, consolePanel, filesPanel, inspectorPanel, libraryPanel, number, query, readings } from './panels.mjs';
 import { createSerialMonitor } from './serial.mjs';
@@ -41,22 +42,30 @@ const dialog = byId('dialog');
 const popover = byId('popover');
 const world = { width: 900, height: 483 };
 const fallback = fromTemplate('blink');
-const serial = createSerialMonitor();
+const serial = createSerialMonitor(Boolean(desktop));
 const now = () => new Date().toISOString();
 const cleanName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'circuit';
 
-function readLibrary() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved?.records && saved.records[saved.active]) {
-      saved.records[saved.active].project = validateProject(saved.records[saved.active].project);
-      return saved;
-    }
-  } catch { /* A damaged local record should not prevent opening the studio. */ }
+function readLibrary(text) {
+  if (text !== null) {
+    const saved = JSON.parse(text);
+    if (!saved?.records || !Object.hasOwn(saved.records, saved.active)) throw new Error('The project library is invalid');
+    saved.records[saved.active].project = validateProject(saved.records[saved.active].project);
+    return saved;
+  }
   return { active:'starter-blink', records:{'starter-blink':{ project:fallback, source:toCDL(fallback), draft:null, edited:now() }} };
 }
 
-const library = readLibrary();
+function readBrowserLibrary() {
+  try { return readLibrary(localStorage.getItem(storageKey)); }
+  catch { return readLibrary(null); }
+}
+
+let libraryLoadError;
+const library = desktop ? await desktop.load().then(readLibrary).catch(error => {
+  libraryLoadError = error;
+  return readLibrary(null);
+}) : readBrowserLibrary();
 const record = library.records[library.active];
 const state = {
   project: record.project, source: record.source ?? toCDL(record.project), draft: record.draft ?? null, draftStale: false, codeError: '', file: 'circuit.cdl',
@@ -67,7 +76,8 @@ const state = {
   tool:'select', wireColor:'green', wireStart:'', bends:[], pointer:null, snap:true, grid:true, labels:true, zoom:1, pan:{x:0,y:0}, transform:{x:0,y:0,scale:1},
   pcb3d:false, pcbLayer:'front', orbit:-29, drag:null, positions:null,
   analysis:'transient', sweep:{from:10,to:100000,samples:100}, simulation:null, requested:0, pending:false, speed:1, cursor:0, transport:'stopped', signal:'probes|LED forward voltage', simError:'', logs:[], live:null, heldButtons:new Set(),
-  agentOnline:false, agentPaired:Boolean(workspaceToken), proposal:null, localProposal:null, revision:null
+  desktop:Boolean(desktop), workspaceBusy:false, agentOnline:false, agentPaired:!desktop&&Boolean(workspaceToken),
+  proposal:null, localProposal:null, revision:null
 };
 let topology = buildNets(state.project);
 let validation = electricalChecks(state.project, topology);
@@ -89,12 +99,32 @@ let animation;
 let playbackStart;
 let lastPaint = 0;
 let lastGlow = '';
+let desktopWorkspaceTimer;
+let saveRevision = 0;
 
 function persist() {
   const current = { project:state.project, source:state.source, draft:state.draft, edited:now() };
   if (state.derivation) current.breadboardDerivation = state.derivation;
   library.records[library.active] = current;
   const status = byId('save-state');
+  if (desktop) {
+    const revision = ++saveRevision;
+    status.textContent = 'Saving locally…';
+    const write = (libraryLoadError ? Promise.reject(libraryLoadError) : desktop.save(library)).then(() => {
+      if (revision !== saveRevision) return;
+      status.classList.remove('error');
+      status.innerHTML = '<span class="status-dot"></span> Saved locally';
+    }, error => {
+      if (revision === saveRevision) {
+        status.classList.add('error');
+        status.textContent = 'Project library could not be saved';
+        status.title = String(error);
+      }
+      throw error;
+    });
+    void write.catch(() => {});
+    return write;
+  }
   try {
     const stored=JSON.parse(localStorage.getItem(storageKey));
     for(const [id,item] of Object.entries(stored?.records??{})) {
@@ -216,7 +246,7 @@ const editor = makeEditor(text => {
 
 async function readSourceInWorker({source,filename,cdlOnly},signal) {
   signal.throwIfAborted();
-  if (typeof Worker !== 'function') return readProjectFile(source,{filename,cdlOnly});
+  if (typeof Worker !== 'function') return readProjectFile(source,{filename,cdlOnly,positionlessCDL:true});
   return new Promise((resolve,reject)=>{
     const parser = new Worker('/web/project-worker.mjs',{type:'module'});
     function finish(error,project) {
@@ -1357,6 +1387,7 @@ function exportMenu(element) {
 }
 
 function download(file,content,type='text/plain') {
+  if (desktop) return desktop.exportFile(file,content).then(saved => { if (saved) toast(`Exported ${file}`); });
   const url=URL.createObjectURL(new Blob([content],{type}));
   const link=document.createElement('a');
   link.href=url; link.download=file; link.click();
@@ -1366,12 +1397,12 @@ function download(file,content,type='text/plain') {
 
 function exportFile(value) {
   const project=state.project,name=cleanName(project.name);
-  if(value==='json')download(`${name}.ohm.json`,JSON.stringify(state.derivation ? {...project,breadboardDerivation:state.derivation} : project,null,2)+'\n','application/json');
-  if(value==='cdl')download(`${name}.cdl`,state.source);
-  if(value==='bom')download(`${name}-bom.csv`,bom(project),'text/csv');
-  if(value==='spice')download(`${name}.cir`,spice(project));
-  if(value==='gerber')download(`${name}-fabrication.zip`,zipFiles(gerbers(project)),'application/zip');
-  if(value==='kicad')download(`${name}.kicad_pcb`,toKiCad(project));
+  if(value==='json')return download(`${name}.ohm.json`,JSON.stringify(state.derivation ? {...project,breadboardDerivation:state.derivation} : project,null,2)+'\n','application/json');
+  if(value==='cdl')return download(`${name}.cdl`,state.source);
+  if(value==='bom')return download(`${name}-bom.csv`,bom(project),'text/csv');
+  if(value==='spice')return download(`${name}.cir`,spice(project));
+  if(value==='gerber')return download(`${name}-fabrication.zip`,zipFiles(gerbers(project)),'application/zip');
+  if(value==='kicad')return download(`${name}.kicad_pcb`,toKiCad(project));
 }
 
 function showTemplates() {
@@ -1537,6 +1568,7 @@ function addCopperDialog() {
 }
 
 async function agentRequest(path,method='GET',data) {
+  if (desktop) return desktop.workspaceRequest(path,method,data);
   if (!workspaceToken) throw new Error('Open the private owner link from the Ohmwork server terminal');
   const token=workspaceToken;
   const headers={Authorization:`Bearer ${token}`,...(data?{'Content-Type':'application/json'}:{})};
@@ -1553,15 +1585,18 @@ async function agentRequest(path,method='GET',data) {
 }
 
 async function refreshAgent() {
-  if (!workspaceToken) return;
+  if (!(desktop ? state.agentPaired : workspaceToken)) return;
+  const poll = desktopWorkspaceTimer;
   try {
     const result=await agentRequest('workspace');
+    if (desktop && desktopWorkspaceTimer !== poll) return;
     const changed=state.agentOnline!==true||state.proposal?.id!==result.proposal?.id;
     state.agentOnline=true;
     state.revision=result.revision;
     state.proposal=result.proposal;
     if(changed && state.inspectorTab==='agent')renderInspector();
   } catch {
+    if (desktop && desktopWorkspaceTimer !== poll) return;
     const changed=state.agentOnline||!state.agentPaired;
     state.agentOnline=false;
     state.proposal=null;
@@ -1605,11 +1640,43 @@ async function resolveProposal(accept) {
 }
 
 async function copyAgentInstructions() {
-  const instructions=`Use Ohmwork at ${location.origin}.\nSet OHMWORK_TOKEN to the agent token from the Ohmwork server terminal. Send it as an Authorization: Bearer header for workspace requests.\nGET /api/workspace to read the published project and revision.\nPOST /api/simulate with { project, options: { mode: "transient" } } for structured results.\nPOST /api/proposal with { title, revision, project } to preview your changes in the editor.\nGET /api/catalog for configurable component models. Run node tools/mcp.mjs for the stdio server. See README.md for the CDL grammar and exports.`;
-  if(navigator.clipboard){await navigator.clipboard.writeText(instructions);toast('Agent instructions copied');}
-  else showDialog('Agent instructions',`<div class="dialog-body"><textarea aria-label="Agent instructions" readonly>${esc(instructions)}</textarea></div>`);
+  const connection = desktop ? await desktop.workspaceConnection() : null;
+  const instructions=`Use Ohmwork at ${connection?.url ?? location.origin}.\n${connection ?
+    `Set OHMWORK_URL to ${connection.url} and OHMWORK_TOKEN to ${connection.agentToken}.\nFor MCP, run "${connection.nodePath}" "${connection.mcpPath}".` :
+    'Set OHMWORK_TOKEN to the agent token from the Ohmwork server terminal. Run node tools/mcp.mjs for the stdio server.'}\nSend the agent token as an Authorization: Bearer header for workspace requests.\nGET /api/workspace to read the published project and revision.\nPOST /api/simulate with { project, options: { mode: "transient" } } for structured results.\nPOST /api/proposal with { title, revision, project } to preview your changes in the editor.\nGET /api/catalog for configurable component models. See README.md for the CDL grammar and exports.`;
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(instructions);
+      toast('Agent instructions copied');
+      return;
+    }
+  } catch { /* The WebView can deny clipboard access. Offer selectable instructions. */ }
+  showDialog('Agent instructions',`<div class="dialog-body"><textarea aria-label="Agent instructions" readonly>${esc(instructions)}</textarea></div>`);
 }
 
+async function toggleDesktopWorkspace() {
+  if (!desktop || state.workspaceBusy) return;
+  state.workspaceBusy = true;
+  renderInspector();
+  try {
+    if (state.agentPaired) {
+      clearInterval(desktopWorkspaceTimer);
+      desktopWorkspaceTimer = undefined;
+      state.agentPaired = state.agentOnline = false;
+      state.revision = state.proposal = null;
+      await desktop.stopWorkspace();
+      byId('agent-indicator').hidden = !state.localProposal;
+    } else {
+      await desktop.startWorkspace();
+      state.agentPaired = true;
+      desktopWorkspaceTimer = setInterval(refreshAgent,4000);
+      await refreshAgent();
+    }
+  } finally {
+    state.workspaceBusy = false;
+    renderInspector();
+  }
+}
 function handleAction(button) {
   const {action:name,value}=button.dataset;
   const fromMenu=popover.contains(button);
@@ -1691,14 +1758,14 @@ function handleAction(button) {
   else if(name==='checks'){state.dockTab='console';state.dockSize='normal';render();}
   else if(name==='analysis-setup')analysisDialog();
   else if(name==='download')exportFile(value);
-  else if(name==='results-csv'||name==='results-json'){if(state.simulation){const csv=name==='results-csv';download(`${cleanName(state.project.name)}-${state.analysis}.${csv?'csv':'json'}`,csv?resultsCSV(state.simulation):JSON.stringify(state.simulation,null,2),csv?'text/csv':'application/json');}}
+  else if(name==='results-csv'||name==='results-json'){if(state.simulation){const csv=name==='results-csv';return download(`${cleanName(state.project.name)}-${state.analysis}.${csv?'csv':'json'}`,csv?resultsCSV(state.simulation):JSON.stringify(state.simulation,null,2),csv?'text/csv':'application/json');}}
   else if(name==='new-project')formDialog('New circuit project','new',inputField('name','Project name','Untitled Circuit','required maxlength="120"'),'Create project');
   else if(name==='rename')formDialog('Rename project','rename',inputField('name','Project name',state.project.name,'required maxlength="120"'),'Save name');
   else if(name==='saved-projects')showSaved();
   else if(name==='open-saved'){openProject(value);closeDialog();}
   else if(name==='templates')showTemplates();
   else if(name==='open-template'){openProject(crypto.randomUUID(),fromTemplate(value),templates[value].source);closeDialog();toast(`Opened ${templates[value].name}`);}
-  else if(name==='import')byId('import-input').click();
+  else if(name==='import'){if (desktop) return importProject(desktop.importFile);byId('import-input').click();}
   else if(name==='toggle-board')toggleBoard();
   else if(name==='arrange')arrange();
   else if(name==='add-custom')showCustomEditor();
@@ -1721,6 +1788,7 @@ function handleAction(button) {
   }
   else if(name==='publish')return publish();
   else if(name==='copy-agent')return copyAgentInstructions();
+  else if(name==='desktop-workspace')return toggleDesktopWorkspace();
   else if(name==='proposal-review')reviewProposal();
   else if(name==='reject-proposal'||name==='apply-proposal')return resolveProposal(name==='apply-proposal');
   else if(name==='agent-prompt')formDialog('Describe a circuit','prompt','<p>Starter suggestions are available for LED blink, RC filters, and four-bit counters.</p><label>Circuit description<textarea name="prompt" placeholder="Build a 4-bit counter with a 1 Hz clock and LEDs" required maxlength="500"></textarea></label>','Suggest circuit');
@@ -1875,24 +1943,32 @@ dialog.addEventListener('submit',event=>{
   } catch(error){const message=form.querySelector('.dialog-error');if(message){message.hidden=false;message.textContent=error.message;}else errorToast(error);}
 });
 
-byId('import-input').addEventListener('change',async event=>{
-  const file=event.target.files[0];
-  if(!file)return;
-  event.target.value='';
+async function importProject(readFile) {
   pendingImport?.abort();
   const controller=new AbortController();
   pendingImport=controller;
   try {
-    if(file.size>5_000_000)throw new Error('Import a project smaller than 5 MB');
-    const source=await file.text();
-    const {project,format}=await readSourceInWorker({source,filename:file.name},controller.signal);
+    const selected = await readFile();
+    if (!selected || controller.signal.aborted) return;
+    const {source,filename}=selected;
+    const {project,format}=await readSourceInWorker({source,filename},controller.signal);
     if(controller.signal.aborted)return;
     openProject(crypto.randomUUID(),project,format==='cdl'?source:undefined);
     if(format==='kicad'||format==='eagle')setMode('pcb');
     libraryPanel(state.project,state.category,state.search);
-    toast(`Imported ${file.name}`);
+    toast(`Imported ${filename}`);
   } catch(error){if(!controller.signal.aborted)errorToast(error);}
   finally{if(pendingImport===controller)pendingImport=null;}
+}
+
+byId('import-input').addEventListener('change',event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+  event.target.value='';
+  void importProject(async () => {
+    if(file.size>5_000_000)throw new Error('Import a project smaller than 5 MB');
+    return {source:await file.text(),filename:file.name};
+  });
 });
 
 document.addEventListener('keydown',event=>{
@@ -1948,5 +2024,10 @@ libraryPanel(state.project,state.category,state.search);
 requestSimulation();
 render();
 if (state.derivation) verifyDerivedBreadboard();
-void refreshAgent();
-setInterval(refreshAgent,4000);
+if (desktop) {
+  if (libraryLoadError) toast(`The local project library could not be opened. Its file is preserved. ${libraryLoadError}`,true);
+  void desktop.onClose(() => { flushFirmware(); return persist(); }).catch(errorToast);
+} else {
+  void refreshAgent();
+  setInterval(refreshAgent,4000);
+}

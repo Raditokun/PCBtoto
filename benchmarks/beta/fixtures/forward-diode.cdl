@@ -1,0 +1,10 @@
+circuit "forward-diode"
+board off
+part R resistor resistance=1k
+part D diode_1n4148
+wire R.p2 D.anode
+net GND D.cathode
+port input "Supply" R.p1
+port input "Return" D.cathode
+port output "Diode" D.anode
+probe "Diode" D.anode D.cathode

@@ -1,0 +1,3922 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "creation": {
+    "created": true,
+    "parameterEdit": true,
+    "undoRedo": true
+  },
+  "runs": [
+    {
+      "rows": [
+        {
+          "id": "divider",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 38.29999998211861,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 2.49,
+                "max": 2.51,
+                "actual": 2.4999837500606255,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 50.099999994039536,
+          "previewMs": 86.90000000596046,
+          "applyMs": 52.400000005960464,
+          "reopenMs": 108.7000000178814,
+          "fallback": false,
+          "profile": [],
+          "ports": 3,
+          "junctions": 1
+        }
+      ],
+      "idle": {
+        "nodes": 6473,
+        "rendererHeapEstimate": 5567394,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7498,
+        "rendererHeapEstimate": 7338016,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 2883.0999999940395,
+          "duration": 67
+        },
+        {
+          "startTime": 3174.300000011921,
+          "duration": 79
+        }
+      ],
+      "workers": [
+        {
+          "created": 2949.4000000059605,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 2949.800000011921
+        },
+        {
+          "created": 2949.9000000059605,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 2950.0999999940395
+        },
+        {
+          "created": 2950.0999999940395,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 3027.199999988079
+        },
+        {
+          "created": 3036.5,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 3114.699999988079,
+          "terminated": 3114.699999988079
+        },
+        {
+          "created": 3240.0999999940395,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 3322
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "loaded-divider",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 41.5,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 2.74,
+                "max": 2.77,
+                "actual": 2.754329110977314,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 73.69999998807907,
+          "previewMs": 145,
+          "applyMs": 61.80000001192093,
+          "reopenMs": 110.30000001192093,
+          "fallback": true,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7498,
+        "rendererHeapEstimate": 7405864,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7560,
+        "rendererHeapEstimate": 7574234,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 4086.5,
+          "duration": 106
+        },
+        {
+          "startTime": 4496.5999999940395,
+          "duration": 89
+        }
+      ],
+      "workers": [
+        {
+          "created": 4191.4000000059605,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 4192.0999999940395
+        },
+        {
+          "created": 4192.300000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 4192.5999999940395
+        },
+        {
+          "created": 4192.800000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 4274.800000011921
+        },
+        {
+          "created": 4291.4000000059605,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 4402.5999999940395,
+          "terminated": 4402.699999988079
+        },
+        {
+          "created": 4572.4000000059605,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 4653
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "bridge",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 33.5,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Bridge",
+                "min": 0.22,
+                "max": 0.235,
+                "actual": 0.2272466734346752,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 42.19999998807907,
+          "previewMs": 336.90000000596046,
+          "applyMs": 71.39999997615814,
+          "reopenMs": 149.59999999403954,
+          "fallback": false,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7560,
+        "rendererHeapEstimate": 7638634,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7644,
+        "rendererHeapEstimate": 5253054,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 5384.5999999940395,
+          "duration": 59
+        },
+        {
+          "startTime": 5884.0999999940395,
+          "duration": 51
+        },
+        {
+          "startTime": 5955.5,
+          "duration": 91
+        }
+      ],
+      "workers": [
+        {
+          "created": 5442.800000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 5443.0999999940395
+        },
+        {
+          "created": 5443.199999988079,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 5443.300000011921
+        },
+        {
+          "created": 5443.4000000059605,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 5539.800000011921
+        },
+        {
+          "created": 5549.0999999940395,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 5861.300000011921,
+          "terminated": 5861.300000011921
+        },
+        {
+          "created": 6031.199999988079,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 6143.5
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "weighted-sum",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 34.69999998807907,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 1.59,
+                "max": 1.61,
+                "actual": 1.5999615368977735,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 37.599999994039536,
+          "previewMs": 80,
+          "applyMs": 46.099999994039536,
+          "reopenMs": 131.89999997615814,
+          "fallback": false,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7644,
+        "rendererHeapEstimate": 5316822,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7609,
+        "rendererHeapEstimate": 5682526,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 6837.5,
+          "duration": 52
+        },
+        {
+          "startTime": 7081.5999999940395,
+          "duration": 87
+        }
+      ],
+      "workers": [
+        {
+          "created": 6889.0999999940395,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 6889.4000000059605
+        },
+        {
+          "created": 6889.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 6889.5
+        },
+        {
+          "created": 6889.5999999940395,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 6955.699999988079
+        },
+        {
+          "created": 6957.9000000059605,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 7030.300000011921,
+          "terminated": 7030.300000011921
+        },
+        {
+          "created": 7153.9000000059605,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 7251.800000011921
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "trim-reference",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 32.599999994039536,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 1.23,
+                "max": 1.27,
+                "actual": 1.2476454217076154,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 35.900000005960464,
+          "previewMs": 97.59999999403954,
+          "applyMs": 46.599999994039536,
+          "reopenMs": 132.5,
+          "fallback": true,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7604,
+        "rendererHeapEstimate": 5745914,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7583,
+        "rendererHeapEstimate": 6041670,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 7900,
+          "duration": 50
+        },
+        {
+          "startTime": 8179.9000000059605,
+          "duration": 83
+        }
+      ],
+      "workers": [
+        {
+          "created": 7949.5999999940395,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 7949.9000000059605
+        },
+        {
+          "created": 7950,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 7950.0999999940395
+        },
+        {
+          "created": 7950.199999988079,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 8020.300000011921
+        },
+        {
+          "created": 8037.0999999940395,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 8119.800000011921,
+          "terminated": 8119.800000011921
+        },
+        {
+          "created": 8249.300000011921,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 8347
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "rc-charge",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 42.099999994039536,
+            "frames": 401,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 3.1,
+                "max": 3.22,
+                "at": 0.0101,
+                "actual": 3.165164569828467,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 37.599999994039536,
+          "previewMs": 147,
+          "applyMs": 47.19999998807907,
+          "reopenMs": 125.30000001192093,
+          "fallback": true,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7583,
+        "rendererHeapEstimate": 6105078,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7572,
+        "rendererHeapEstimate": 6503407,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 8996.800000011921,
+          "duration": 53
+        },
+        {
+          "startTime": 9319.300000011921,
+          "duration": 81
+        }
+      ],
+      "workers": [
+        {
+          "created": 9049.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 9049.699999988079
+        },
+        {
+          "created": 9049.800000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 9049.800000011921
+        },
+        {
+          "created": 9049.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 9116.199999988079
+        },
+        {
+          "created": 9126.699999988079,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 9257.199999988079,
+          "terminated": 9257.300000011921
+        },
+        {
+          "created": 9386.300000011921,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 9484.800000011921
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "rc-discharge",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 42.900000005960464,
+            "frames": 801,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 4.96,
+                "max": 5.01,
+                "at": 0.029,
+                "actual": 4.989176448421886,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 1.79,
+                "max": 1.89,
+                "at": 0.0347,
+                "actual": 1.826428674696647,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 39,
+          "previewMs": 83.69999998807907,
+          "applyMs": 63,
+          "reopenMs": 139.5,
+          "fallback": false,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7572,
+        "rendererHeapEstimate": 6567415,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7596,
+        "rendererHeapEstimate": 6992843,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 10154.09999999404,
+          "duration": 57
+        },
+        {
+          "startTime": 10434.800000011921,
+          "duration": 99
+        }
+      ],
+      "workers": [
+        {
+          "created": 10210.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 10211
+        },
+        {
+          "created": 10211.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 10211.09999999404
+        },
+        {
+          "created": 10211.199999988079,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 10281.5
+        },
+        {
+          "created": 10289.5,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 10368.40000000596,
+          "terminated": 10368.40000000596
+        },
+        {
+          "created": 10518.300000011921,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 10622.800000011921
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "rc-lowpass",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 33.29999998211861,
+            "frames": 2,
+            "checks": [
+              {
+                "kind": "magnitude",
+                "name": "Output",
+                "min": 0.7,
+                "max": 0.715,
+                "at": 0,
+                "actual": 0.707064320690844,
+                "passed": true
+              },
+              {
+                "kind": "phase",
+                "name": "Output",
+                "min": -46,
+                "max": -44,
+                "at": 0,
+                "actual": -45.0034346753816,
+                "passed": true
+              },
+              {
+                "kind": "magnitude",
+                "name": "Output",
+                "min": 0.09,
+                "max": 0.11,
+                "at": 1,
+                "actual": 0.09949189809470102,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 36.900000005960464,
+          "previewMs": 105.90000000596046,
+          "applyMs": 47.89999997615814,
+          "reopenMs": 125.30000001192093,
+          "fallback": true,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7591,
+        "rendererHeapEstimate": 7056823,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7610,
+        "rendererHeapEstimate": 7095937,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 11257.199999988079,
+          "duration": 51
+        },
+        {
+          "startTime": 11526.40000000596,
+          "duration": 80
+        }
+      ],
+      "workers": [
+        {
+          "created": 11308.300000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 11308.59999999404
+        },
+        {
+          "created": 11308.699999988079,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 11308.800000011921
+        },
+        {
+          "created": 11308.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 11360.40000000596
+        },
+        {
+          "created": 11374.300000011921,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 11464.59999999404,
+          "terminated": 11464.59999999404
+        },
+        {
+          "created": 11593,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 11686
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "rc-highpass",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 32.30000001192093,
+            "frames": 2,
+            "checks": [
+              {
+                "kind": "magnitude",
+                "name": "Output",
+                "min": 0.7,
+                "max": 0.715,
+                "at": 0,
+                "actual": 0.7071021849989224,
+                "passed": true
+              },
+              {
+                "kind": "phase",
+                "name": "Output",
+                "min": 44,
+                "max": 46,
+                "at": 0,
+                "actual": 44.99968487491723,
+                "passed": true
+              },
+              {
+                "kind": "magnitude",
+                "name": "Output",
+                "min": 0.985,
+                "max": 1.01,
+                "at": 1,
+                "actual": 0.9950253582504361,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 34.599999994039536,
+          "previewMs": 196.7000000178814,
+          "applyMs": 44.69999998807907,
+          "reopenMs": 127.7999999821186,
+          "fallback": false,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7605,
+        "rendererHeapEstimate": 7159805,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7621,
+        "rendererHeapEstimate": 7482718,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 12702.199999988079,
+          "duration": 79
+        }
+      ],
+      "workers": [
+        {
+          "created": 12382.800000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 12383.09999999404
+        },
+        {
+          "created": 12383.199999988079,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 12383.300000011921
+        },
+        {
+          "created": 12383.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 12454.90000000596
+        },
+        {
+          "created": 12462,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 12643.800000011921,
+          "terminated": 12643.800000011921
+        },
+        {
+          "created": 12767.199999988079,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 12860.09999999404
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "rlc-selectivity",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 32.39999997615814,
+            "frames": 2,
+            "checks": [
+              {
+                "kind": "magnitude",
+                "name": "Output",
+                "min": 0.985,
+                "max": 1.01,
+                "at": 0,
+                "actual": 0.9988013384777343,
+                "passed": true
+              },
+              {
+                "kind": "magnitude",
+                "name": "Output",
+                "min": 0.026,
+                "max": 0.038,
+                "at": 1,
+                "actual": 0.0319258762771194,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 37.70000001788139,
+          "previewMs": 97.2999999821186,
+          "applyMs": 45.20000001788139,
+          "reopenMs": 130.09999999403954,
+          "fallback": false,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7616,
+        "rendererHeapEstimate": 7546858,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7659,
+        "rendererHeapEstimate": 7891581,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 13505.699999988079,
+          "duration": 52
+        },
+        {
+          "startTime": 13785.09999999404,
+          "duration": 80
+        }
+      ],
+      "workers": [
+        {
+          "created": 13557.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 13557.699999988079
+        },
+        {
+          "created": 13557.800000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 13557.800000011921
+        },
+        {
+          "created": 13557.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 13628.199999988079
+        },
+        {
+          "created": 13643.800000011921,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 13727.5,
+          "terminated": 13727.5
+        },
+        {
+          "created": 13851.199999988079,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 13945.90000000596
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "forward-diode",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 35.19999998807907,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Diode",
+                "min": 0.6,
+                "max": 0.95,
+                "actual": 0.7128598769697906,
+                "passed": true
+              },
+              {
+                "kind": "current",
+                "name": "R",
+                "min": 0.004,
+                "max": 0.0045,
+                "actual": 0.00428662572788287,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 35.400000005960464,
+          "previewMs": 102.30000001192093,
+          "applyMs": 43.80000001192093,
+          "reopenMs": 125.90000000596046,
+          "fallback": true,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7654,
+        "rendererHeapEstimate": 7955137,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7660,
+        "rendererHeapEstimate": 8239804,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 14871.5,
+          "duration": 80
+        }
+      ],
+      "workers": [
+        {
+          "created": 14652.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 14652.800000011921
+        },
+        {
+          "created": 14652.800000011921,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 14652.90000000596
+        },
+        {
+          "created": 14652.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 14717.300000011921
+        },
+        {
+          "created": 14726.59999999404,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 14814.09999999404,
+          "terminated": 14814.199999988079
+        },
+        {
+          "created": 14936.40000000596,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 15029.300000011921
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "half-wave",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 39.5,
+            "frames": 201,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 2.05,
+                "max": 2.55,
+                "at": 0.0025,
+                "actual": 2.2967428003668973,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": -0.02,
+                "max": 0.02,
+                "at": 0.0075,
+                "actual": -6.599997095842878e-7,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 35.29999998211861,
+          "previewMs": 152.60000002384186,
+          "applyMs": 43.5,
+          "reopenMs": 138.5,
+          "fallback": true,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7655,
+        "rendererHeapEstimate": 8303404,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7666,
+        "rendererHeapEstimate": 8611333,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 15703.300000011921,
+          "duration": 50
+        },
+        {
+          "startTime": 16020.300000011921,
+          "duration": 81
+        }
+      ],
+      "workers": [
+        {
+          "created": 15753.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 15753.300000011921
+        },
+        {
+          "created": 15753.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 15753.5
+        },
+        {
+          "created": 15753.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 15820.09999999404
+        },
+        {
+          "created": 15826,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 15965.199999988079,
+          "terminated": 15965.199999988079
+        },
+        {
+          "created": 16087.5,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 16192.699999988079
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "npn-switch",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 43.79999998211861,
+            "frames": 201,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Collector",
+                "min": 4.9,
+                "max": 5.05,
+                "at": 0.0005,
+                "actual": 4.999997749622257,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Collector",
+                "min": 0,
+                "max": 0.35,
+                "at": 0.002,
+                "actual": -0.000020534840544323977,
+                "passed": false
+              },
+              {
+                "kind": "probe",
+                "name": "Collector",
+                "min": 4.9,
+                "max": 5.05,
+                "at": 0.0035,
+                "actual": 4.999997749622257,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 42.69999998807907,
+          "previewMs": 111.80000001192093,
+          "applyMs": 63.19999998807907,
+          "reopenMs": 136.69999998807907,
+          "fallback": false,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7661,
+        "rendererHeapEstimate": 8676473,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7729,
+        "rendererHeapEstimate": 9018721,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 16866,
+          "duration": 57
+        },
+        {
+          "startTime": 17179.90000000596,
+          "duration": 104
+        }
+      ],
+      "workers": [
+        {
+          "created": 16923.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 16923.40000000596
+        },
+        {
+          "created": 16923.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 16923.59999999404
+        },
+        {
+          "created": 16923.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 16993.30000001192
+        },
+        {
+          "created": 17006.59999999404,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 17096.69999998808,
+          "terminated": 17096.80000001192
+        },
+        {
+          "created": 17268.80000001192,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 17369.09999999404
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "emitter-follower",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 33.89999997615814,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Emitter",
+                "min": 1.67,
+                "max": 1.98,
+                "actual": 1.8290923358182776,
+                "passed": true
+              },
+              {
+                "kind": "current",
+                "name": "RE",
+                "min": 0.00167,
+                "max": 0.00198,
+                "actual": 0.0018290923358182775,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 36.30000001192093,
+          "previewMs": 104,
+          "applyMs": 46.79999998211861,
+          "reopenMs": 131.5,
+          "fallback": true,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7724,
+        "rendererHeapEstimate": 9082849,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7711,
+        "rendererHeapEstimate": 9405772,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 18023.69999998808,
+          "duration": 50
+        },
+        {
+          "startTime": 18294.69999998808,
+          "duration": 85
+        }
+      ],
+      "workers": [
+        {
+          "created": 18073.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 18073.90000000596
+        },
+        {
+          "created": 18074,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 18074.09999999404
+        },
+        {
+          "created": 18074.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 18141.59999999404
+        },
+        {
+          "created": 18146,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 18235.09999999404,
+          "terminated": 18235.09999999404
+        },
+        {
+          "created": 18365.5,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 18464.40000000596
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "common-emitter",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 47.30000001192093,
+            "frames": 201,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Collector",
+                "min": 3.25,
+                "max": 3.75,
+                "at": 0.0005,
+                "actual": 3.495288166646652,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Collector",
+                "min": 3,
+                "max": 3.55,
+                "at": 0.0015,
+                "actual": 3.2891634940961048,
+                "passed": true
+              },
+              {
+                "kind": "difference",
+                "name": "Collector",
+                "min": -0.25,
+                "max": -0.16,
+                "at": 0.0015,
+                "actual": -0.20612467255054723,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 50.29999998211861,
+          "previewMs": 168.59999999403954,
+          "applyMs": 52.70000001788139,
+          "reopenMs": 151.80000001192093,
+          "fallback": true,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7706,
+        "rendererHeapEstimate": 9471364,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7788,
+        "rendererHeapEstimate": 9829094,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 19142.90000000596,
+          "duration": 69
+        },
+        {
+          "startTime": 19507.30000001192,
+          "duration": 92
+        }
+      ],
+      "workers": [
+        {
+          "created": 19211.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 19211.59999999404
+        },
+        {
+          "created": 19211.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 19211.80000001192
+        },
+        {
+          "created": 19211.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 19286.40000000596
+        },
+        {
+          "created": 19287.90000000596,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 19446.09999999404,
+          "terminated": 19446.09999999404
+        },
+        {
+          "created": 19582.90000000596,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 19699.5
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "follower",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 34.599999994039536,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 1.96,
+                "max": 2.04,
+                "actual": 1.999919723198031,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 41.599999994039536,
+          "previewMs": 97.2000000178814,
+          "applyMs": 50.900000005960464,
+          "reopenMs": 136.80000001192093,
+          "fallback": false,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7788,
+        "rendererHeapEstimate": 9894030,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7866,
+        "rendererHeapEstimate": 10286969,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 20355.90000000596,
+          "duration": 60
+        },
+        {
+          "startTime": 20647.30000001192,
+          "duration": 90
+        }
+      ],
+      "workers": [
+        {
+          "created": 20415.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 20415.59999999404
+        },
+        {
+          "created": 20415.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 20415.80000001192
+        },
+        {
+          "created": 20415.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 20484.69999998808
+        },
+        {
+          "created": 20500.59999999404,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 20582.59999999404,
+          "terminated": 20582.69999998808
+        },
+        {
+          "created": 20722.19999998808,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 20823.40000000596
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "noninverting",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 47.599999994039536,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 1.96,
+                "max": 2.04,
+                "actual": 1.9998401727490236,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 40.900000005960464,
+          "previewMs": 99.90000000596046,
+          "applyMs": 50.69999998807907,
+          "reopenMs": 144.59999999403954,
+          "fallback": false,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7861,
+        "rendererHeapEstimate": 10352525,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8011,
+        "rendererHeapEstimate": 10760192,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 21524.90000000596,
+          "duration": 56
+        },
+        {
+          "startTime": 21805.59999999404,
+          "duration": 93
+        }
+      ],
+      "workers": [
+        {
+          "created": 21580.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 21580.69999998808
+        },
+        {
+          "created": 21580.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 21580.80000001192
+        },
+        {
+          "created": 21581,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 21653
+        },
+        {
+          "created": 21656.59999999404,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 21750.40000000596,
+          "terminated": 21750.5
+        },
+        {
+          "created": 21884,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 21982.59999999404
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "biased-inverter",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 36.29999998211861,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 0.95,
+                "max": 1.05,
+                "actual": 0.9998958032851161,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 42.400000005960464,
+          "previewMs": 201.90000000596046,
+          "applyMs": 52.39999997615814,
+          "reopenMs": 145.7999999821186,
+          "fallback": false,
+          "profile": [],
+          "ports": 5,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8006,
+        "rendererHeapEstimate": 10826288,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8024,
+        "rendererHeapEstimate": 11121043,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 22657.30000001192,
+          "duration": 57
+        },
+        {
+          "startTime": 23041.09999999404,
+          "duration": 91
+        }
+      ],
+      "workers": [
+        {
+          "created": 22714.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 22714.5
+        },
+        {
+          "created": 22714.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 22714.69999998808
+        },
+        {
+          "created": 22714.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 22780.40000000596
+        },
+        {
+          "created": 22788.69999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 22974.30000001192,
+          "terminated": 22974.30000001192
+        },
+        {
+          "created": 23117.59999999404,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 23226.90000000596
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "biased-summer",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 39,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 1.24,
+                "max": 1.36,
+                "actual": 1.2998474575717975,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 41.099999994039536,
+          "previewMs": 99.59999999403954,
+          "applyMs": 52.80000001192093,
+          "reopenMs": 148.30000001192093,
+          "fallback": false,
+          "profile": [],
+          "ports": 6,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8024,
+        "rendererHeapEstimate": 11188103,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8061,
+        "rendererHeapEstimate": 11557796,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 23902.90000000596,
+          "duration": 56
+        },
+        {
+          "startTime": 24180.69999998808,
+          "duration": 95
+        }
+      ],
+      "workers": [
+        {
+          "created": 23958.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 23959.09999999404
+        },
+        {
+          "created": 23959.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 23959.19999998808
+        },
+        {
+          "created": 23959.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 24019.09999999404
+        },
+        {
+          "created": 24029.80000001192,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 24111.09999999404,
+          "terminated": 24111.09999999404
+        },
+        {
+          "created": 24260,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 24367.19999998808
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "difference",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 39.400000005960464,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 0.95,
+                "max": 1.05,
+                "actual": 0.9999077279921054,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 42.70000001788139,
+          "previewMs": 114.09999999403954,
+          "applyMs": 54.900000005960464,
+          "reopenMs": 156.40000000596046,
+          "fallback": true,
+          "profile": [],
+          "ports": 5,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8061,
+        "rendererHeapEstimate": 11624636,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8141,
+        "rendererHeapEstimate": 11989892,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 25036.19999998808,
+          "duration": 57
+        },
+        {
+          "startTime": 25330,
+          "duration": 97
+        }
+      ],
+      "workers": [
+        {
+          "created": 25093.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 25093.69999998808
+        },
+        {
+          "created": 25093.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 25093.90000000596
+        },
+        {
+          "created": 25094,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 25155.5
+        },
+        {
+          "created": 25162.80000001192,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 25260.69999998808,
+          "terminated": 25260.69999998808
+        },
+        {
+          "created": 25411.5,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 25528.5
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "astable",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 51.900000005960464,
+            "frames": 801,
+            "checks": [
+              {
+                "kind": "period",
+                "name": "Output",
+                "min": 0.0011,
+                "max": 0.00125,
+                "actual": 0.00116,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 40.70000001788139,
+          "previewMs": 210.5,
+          "applyMs": 53.599999994039536,
+          "reopenMs": 157.30000001192093,
+          "fallback": false,
+          "profile": [],
+          "ports": 3,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8141,
+        "rendererHeapEstimate": 12054380,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7999,
+        "rendererHeapEstimate": 12592576,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 26225.40000000596,
+          "duration": 59
+        },
+        {
+          "startTime": 26617.80000001192,
+          "duration": 89
+        }
+      ],
+      "workers": [
+        {
+          "created": 26284.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 26285
+        },
+        {
+          "created": 26285,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 26285.09999999404
+        },
+        {
+          "created": 26285.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 26354.30000001192
+        },
+        {
+          "created": 26355.80000001192,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 26560.09999999404,
+          "terminated": 26560.09999999404
+        },
+        {
+          "created": 26693,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 26806.40000000596
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "one-shot",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 67,
+            "frames": 601,
+            "checks": [
+              {
+                "kind": "pulse",
+                "name": "Output",
+                "min": 0.0023,
+                "max": 0.00255,
+                "actual": 0.0024200000000000003,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 41.400000005960464,
+          "previewMs": 108.69999998807907,
+          "applyMs": 56.5,
+          "reopenMs": 150.7000000178814,
+          "fallback": false,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7999,
+        "rendererHeapEstimate": 12658000,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7957,
+        "rendererHeapEstimate": 12785906,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 27414.40000000596,
+          "duration": 64
+        },
+        {
+          "startTime": 27530.69999998808,
+          "duration": 60
+        },
+        {
+          "startTime": 27828.80000001192,
+          "duration": 95
+        }
+      ],
+      "workers": [
+        {
+          "created": 27590.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 27590.40000000596
+        },
+        {
+          "created": 27590.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 27590.5
+        },
+        {
+          "created": 27590.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 27656.40000000596
+        },
+        {
+          "created": 27665.30000001192,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 27754.5,
+          "terminated": 27754.5
+        },
+        {
+          "created": 27907.90000000596,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 28017
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "gated-oscillator",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 59.400000005960464,
+            "frames": 601,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 0,
+                "max": 0.35,
+                "at": 0.0005,
+                "actual": 0.12999999980500002,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 3,
+                "max": 4.3,
+                "at": 0.0013,
+                "actual": 3.7499355920324033,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 0,
+                "max": 0.35,
+                "at": 0.0055,
+                "actual": 0.12999999980500002,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 47.400000005960464,
+          "previewMs": 109.80000001192093,
+          "applyMs": 64.40000000596046,
+          "reopenMs": 118.30000001192093,
+          "fallback": true,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7957,
+        "rendererHeapEstimate": 12852262,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8046,
+        "rendererHeapEstimate": 25485579,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 28591.40000000596,
+          "duration": 61
+        },
+        {
+          "startTime": 28704.30000001192,
+          "duration": 65
+        },
+        {
+          "startTime": 29040.09999999404,
+          "duration": 94
+        }
+      ],
+      "workers": [
+        {
+          "created": 28769.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 28769.59999999404
+        },
+        {
+          "created": 28769.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 28769.80000001192
+        },
+        {
+          "created": 28769.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 28858.19999998808
+        },
+        {
+          "created": 28867.5,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 28961.69999998808,
+          "terminated": 28961.69999998808
+        },
+        {
+          "created": 29120.59999999404,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 29204.59999999404
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "schmitt",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 57.400000005960464,
+            "frames": 601,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 3,
+                "max": 4.3,
+                "at": 0.0015,
+                "actual": 3.7499699918913154,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 0,
+                "max": 0.35,
+                "at": 0.0025,
+                "actual": 0.12999999980500002,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 0,
+                "max": 0.35,
+                "at": 0.0035,
+                "actual": 0.12999999980500002,
+                "passed": true
+              },
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 3,
+                "max": 4.3,
+                "at": 0.0045,
+                "actual": 3.7499699918913154,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 44.10000002384186,
+          "previewMs": 138.10000002384186,
+          "applyMs": 52.29999998211861,
+          "reopenMs": 130.5,
+          "fallback": true,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8041,
+        "rendererHeapEstimate": 25551387,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7932,
+        "rendererHeapEstimate": 24022734,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 29920.5,
+          "duration": 64
+        },
+        {
+          "startTime": 30271.30000001192,
+          "duration": 89
+        }
+      ],
+      "workers": [
+        {
+          "created": 29983.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 29984
+        },
+        {
+          "created": 29984.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 29984.19999998808
+        },
+        {
+          "created": 29984.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 30071.80000001192
+        },
+        {
+          "created": 30082.90000000596,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 30205.90000000596,
+          "terminated": 30206
+        },
+        {
+          "created": 30346.59999999404,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 30433.19999998808
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "dual-oscillator",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 108.10000002384186,
+            "frames": 1101,
+            "checks": [
+              {
+                "kind": "period",
+                "name": "A",
+                "min": 0.00091,
+                "max": 0.00105,
+                "actual": 0.0009800000000000002,
+                "passed": true
+              },
+              {
+                "kind": "period",
+                "name": "B",
+                "min": 0.00182,
+                "max": 0.0021,
+                "actual": 0.0019425,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 48.30000001192093,
+          "previewMs": 99.2000000178814,
+          "applyMs": 57.5,
+          "reopenMs": 151.2000000178814,
+          "fallback": false,
+          "profile": [],
+          "ports": 4,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7932,
+        "rendererHeapEstimate": 24089998,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8285,
+        "rendererHeapEstimate": 45635504,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 31041.09999999404,
+          "duration": 71
+        },
+        {
+          "startTime": 31231.59999999404,
+          "duration": 71
+        },
+        {
+          "startTime": 31552.09999999404,
+          "duration": 100
+        }
+      ],
+      "workers": [
+        {
+          "created": 31302.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 31302.69999998808
+        },
+        {
+          "created": 31302.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 31302.90000000596
+        },
+        {
+          "created": 31303,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 31396
+        },
+        {
+          "created": 31397.59999999404,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 31490,
+          "terminated": 31490
+        },
+        {
+          "created": 31636.59999999404,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 31735.40000000596
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "interlock",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 58.400000005960464,
+            "frames": 101,
+            "checks": [
+              {
+                "kind": "logic",
+                "name": "V.1y",
+                "min": 1,
+                "max": 1,
+                "at": 7.5e-7,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "V.1y",
+                "min": 0,
+                "max": 0,
+                "at": 0.00000125,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "V.1y",
+                "min": 1,
+                "max": 1,
+                "at": 0.00000175,
+                "actual": 1,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 42.69999998807907,
+          "previewMs": 103.90000000596046,
+          "applyMs": 57.599999994039536,
+          "reopenMs": 155.80000001192093,
+          "fallback": true,
+          "profile": [],
+          "ports": 5,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8280,
+        "rendererHeapEstimate": 45701688,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8276,
+        "rendererHeapEstimate": 14074708,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 32386,
+          "duration": 54
+        },
+        {
+          "startTime": 32486.5,
+          "duration": 59
+        },
+        {
+          "startTime": 32796.09999999404,
+          "duration": 97
+        }
+      ],
+      "workers": [
+        {
+          "created": 32545.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 32546
+        },
+        {
+          "created": 32546.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 32546.30000001192
+        },
+        {
+          "created": 32546.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 32621.90000000596
+        },
+        {
+          "created": 32636.80000001192,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 32718.80000001192,
+          "terminated": 32718.80000001192
+        },
+        {
+          "created": 32878.09999999404,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 32985.30000001192
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "parity",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 58,
+            "frames": 101,
+            "checks": [
+              {
+                "kind": "logic",
+                "name": "U.2y",
+                "min": 1,
+                "max": 1,
+                "at": 2.5e-7,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.2y",
+                "min": 0,
+                "max": 0,
+                "at": 7.5e-7,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.2y",
+                "min": 1,
+                "max": 1,
+                "at": 0.00000125,
+                "actual": 1,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 46.099999994039536,
+          "previewMs": 152.30000001192093,
+          "applyMs": 58.5,
+          "reopenMs": 173.19999998807907,
+          "fallback": false,
+          "profile": [],
+          "ports": 6,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8271,
+        "rendererHeapEstimate": 14140608,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8050,
+        "rendererHeapEstimate": 14506419,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 33606.80000001192,
+          "duration": 63
+        },
+        {
+          "startTime": 33713,
+          "duration": 62
+        },
+        {
+          "startTime": 34076.09999999404,
+          "duration": 109
+        }
+      ],
+      "workers": [
+        {
+          "created": 33774.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 33774.80000001192
+        },
+        {
+          "created": 33774.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 33775
+        },
+        {
+          "created": 33775.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 33856
+        },
+        {
+          "created": 33867.09999999404,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 34003.59999999404,
+          "terminated": 34003.69999998808
+        },
+        {
+          "created": 34162,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 34292.69999998808
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "divide-by-two",
+          "mode": "none",
+          "simulation": {
+            "readyMs": 50.599999994039536,
+            "frames": 151,
+            "checks": [
+              {
+                "kind": "logic",
+                "name": "U.1q",
+                "min": 0,
+                "max": 0,
+                "at": 2.5e-7,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.1q",
+                "min": 1,
+                "max": 1,
+                "at": 0.00000125,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.1q",
+                "min": 0,
+                "max": 0,
+                "at": 0.00000225,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "edge",
+                "name": "U.1q",
+                "min": 0.000001005,
+                "max": 0.00000103,
+                "at": 1,
+                "actual": 0.000001014,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 46.20000001788139,
+          "previewMs": 85.80000001192093,
+          "applyMs": 52.900000005960464,
+          "reopenMs": 137.2999999821186,
+          "fallback": false,
+          "profile": [],
+          "ports": 5,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8050,
+        "rendererHeapEstimate": 14572663,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8076,
+        "rendererHeapEstimate": 14917365,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 34910.30000001192,
+          "duration": 50
+        },
+        {
+          "startTime": 34996.80000001192,
+          "duration": 67
+        },
+        {
+          "startTime": 35322.90000000596,
+          "duration": 95
+        }
+      ],
+      "workers": [
+        {
+          "created": 35061.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 35062.59999999404
+        },
+        {
+          "created": 35063,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 35063.40000000596
+        },
+        {
+          "created": 35063.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 35174.90000000596
+        },
+        {
+          "created": 35187.09999999404,
+          "phases": [
+            "generation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 35265.69999998808,
+          "terminated": 35265.69999998808
+        },
+        {
+          "created": 35402.80000001192,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 35507.59999999404
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "decoded-counter",
+          "mode": "wires",
+          "simulation": {
+            "readyMs": 50.19999998807907,
+            "frames": 161,
+            "checks": [
+              {
+                "kind": "logic",
+                "name": "U.q0",
+                "min": 1,
+                "max": 1,
+                "at": 6e-7,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.q1",
+                "min": 1,
+                "max": 1,
+                "at": 0.0000028,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.q2",
+                "min": 1,
+                "max": 1,
+                "at": 0.0000048,
+                "actual": 1,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 43.400000005960464,
+          "previewMs": 113.40000000596046,
+          "applyMs": 67,
+          "reopenMs": 156.80000001192093,
+          "fallback": false,
+          "profile": [],
+          "ports": 7,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8071,
+        "rendererHeapEstimate": 14983609,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8059,
+        "rendererHeapEstimate": 15325945,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 36190.19999998808,
+          "duration": 59
+        },
+        {
+          "startTime": 36507.30000001192,
+          "duration": 98
+        }
+      ],
+      "workers": [
+        {
+          "created": 36248.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 36249
+        },
+        {
+          "created": 36249,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 36249.09999999404
+        },
+        {
+          "created": 36249.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 36321.09999999404
+        },
+        {
+          "created": 36328.69999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 36421,
+          "terminated": 36421
+        },
+        {
+          "created": 36589.5,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 36697.09999999404
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "latched-indicator",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 59.5,
+            "frames": 151,
+            "checks": [
+              {
+                "kind": "logic",
+                "name": "U.qa",
+                "min": 0,
+                "max": 0,
+                "at": 0.000001,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.qa",
+                "min": 1,
+                "max": 1,
+                "at": 0.000002,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "V.1y",
+                "min": 0,
+                "max": 0,
+                "at": 0.000002,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "current",
+                "name": "D",
+                "min": 0.002,
+                "max": 0.004,
+                "at": 0.000002,
+                "actual": 0.0030168949192878602,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 45.599999994039536,
+          "previewMs": 261.90000000596046,
+          "applyMs": 58.80000001192093,
+          "reopenMs": 171,
+          "fallback": true,
+          "profile": [],
+          "ports": 6,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 8054,
+        "rendererHeapEstimate": 15393741,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8367,
+        "rendererHeapEstimate": 15835286,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 37324.80000001192,
+          "duration": 57
+        },
+        {
+          "startTime": 37421.5,
+          "duration": 62
+        },
+        {
+          "startTime": 37874.80000001192,
+          "duration": 108
+        }
+      ],
+      "workers": [
+        {
+          "created": 37483.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 37483.5
+        },
+        {
+          "created": 37483.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 37483.69999998808
+        },
+        {
+          "created": 37483.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 37552.90000000596
+        },
+        {
+          "created": 37556.69999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 37811.19999998808,
+          "terminated": 37811.19999998808
+        },
+        {
+          "created": 37967.5,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 38089.30000001192
+        }
+      ]
+    }
+  ],
+  "workloads": [
+    {
+      "rows": [
+        {
+          "id": "divider",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 31.80000001192093,
+            "frames": 1,
+            "checks": [
+              {
+                "kind": "probe",
+                "name": "Output",
+                "min": 2.49,
+                "max": 2.51,
+                "actual": 2.4999837500606255,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 40.80000001192093,
+          "previewMs": 159.59999999403954,
+          "applyMs": 47.29999998211861,
+          "reopenMs": 113.69999998807907,
+          "fallback": false,
+          "profile": [
+            {
+              "cancelPhase": "generation",
+              "ms": 61.5,
+              "nodes": 6552,
+              "rendererHeapEstimate": 15805723,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cancelPhase": "optimization",
+              "ms": 88.80000001192093,
+              "nodes": 6557,
+              "rendererHeapEstimate": 16109951,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cancelPhase": "generation",
+              "ms": 56.19999998807907,
+              "nodes": 6562,
+              "rendererHeapEstimate": 16375937,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cancelPhase": "optimization",
+              "ms": 96.30000001192093,
+              "nodes": 6567,
+              "rendererHeapEstimate": 16644282,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cycle": 0,
+              "previewMs": 168.19999998807907,
+              "nodes": 6552,
+              "rendererHeapEstimate": 18037976,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cycle": 1,
+              "previewMs": 150.69999998807907,
+              "nodes": 6547,
+              "rendererHeapEstimate": 19415144,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cycle": 2,
+              "previewMs": 162.90000000596046,
+              "nodes": 6547,
+              "rendererHeapEstimate": 20835346,
+              "activeGenerationWorkers": 0
+            }
+          ],
+          "ports": 3,
+          "junctions": 1
+        }
+      ],
+      "idle": {
+        "nodes": 6935,
+        "rendererHeapEstimate": 45066177,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 7978,
+        "rendererHeapEstimate": 32275682,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 40681.69999998808,
+          "duration": 55
+        },
+        {
+          "startTime": 43016.19999998808,
+          "duration": 90
+        }
+      ],
+      "workers": [
+        {
+          "created": 40736.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 40737.30000001192
+        },
+        {
+          "created": 40737.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 40737.40000000596
+        },
+        {
+          "created": 40737.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 40823.19999998808
+        },
+        {
+          "created": 40838.5,
+          "phases": [
+            "generation"
+          ],
+          "operation": "generate",
+          "cancelled": "generation",
+          "terminated": 40877.40000000596
+        },
+        {
+          "created": 40917.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 40917.40000000596
+        },
+        {
+          "created": 40917.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 40917.69999998808
+        },
+        {
+          "created": 40917.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 40976.69999998808
+        },
+        {
+          "created": 40982.19999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization"
+          ],
+          "operation": "generate",
+          "cancelled": "optimization",
+          "terminated": 41047.30000001192
+        },
+        {
+          "created": 41088.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41089.09999999404
+        },
+        {
+          "created": 41089.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41089.19999998808
+        },
+        {
+          "created": 41089.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41145.30000001192
+        },
+        {
+          "created": 41154.59999999404,
+          "phases": [
+            "generation"
+          ],
+          "operation": "generate",
+          "cancelled": "generation",
+          "terminated": 41190
+        },
+        {
+          "created": 41228.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41228.59999999404
+        },
+        {
+          "created": 41228.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41228.90000000596
+        },
+        {
+          "created": 41228.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41287.90000000596
+        },
+        {
+          "created": 41293.69999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization"
+          ],
+          "operation": "generate",
+          "cancelled": "optimization",
+          "terminated": 41368.5
+        },
+        {
+          "created": 41408.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41409.09999999404
+        },
+        {
+          "created": 41409.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41409.30000001192
+        },
+        {
+          "created": 41409.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41466.40000000596
+        },
+        {
+          "created": 41474.30000001192,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 41623.59999999404,
+          "terminated": 41623.59999999404
+        },
+        {
+          "created": 41879.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41879.40000000596
+        },
+        {
+          "created": 41879.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41879.5
+        },
+        {
+          "created": 41879.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 41925.19999998808
+        },
+        {
+          "created": 41929.90000000596,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 42074.30000001192,
+          "terminated": 42074.40000000596
+        },
+        {
+          "created": 42319,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 42319.19999998808
+        },
+        {
+          "created": 42319.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 42319.30000001192
+        },
+        {
+          "created": 42319.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 42363.80000001192
+        },
+        {
+          "created": 42368.19999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 42513.69999998808,
+          "terminated": 42513.69999998808
+        },
+        {
+          "created": 42762.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 42762.30000001192
+        },
+        {
+          "created": 42762.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 42762.5
+        },
+        {
+          "created": 42762.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 42806.69999998808
+        },
+        {
+          "created": 42811.30000001192,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 42957,
+          "terminated": 42957
+        },
+        {
+          "created": 43092.30000001192,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 43170.40000000596
+        }
+      ]
+    },
+    {
+      "rows": [
+        {
+          "id": "latched-indicator",
+          "mode": "full",
+          "simulation": {
+            "readyMs": 77.40000000596046,
+            "frames": 151,
+            "checks": [
+              {
+                "kind": "logic",
+                "name": "U.qa",
+                "min": 0,
+                "max": 0,
+                "at": 0.000001,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "U.qa",
+                "min": 1,
+                "max": 1,
+                "at": 0.000002,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "kind": "logic",
+                "name": "V.1y",
+                "min": 0,
+                "max": 0,
+                "at": 0.000002,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "kind": "current",
+                "name": "D",
+                "min": 0.002,
+                "max": 0.004,
+                "at": 0.000002,
+                "actual": 0.0030168949192878602,
+                "passed": true
+              }
+            ]
+          },
+          "switchMs": 46.900000005960464,
+          "previewMs": 258.7999999821186,
+          "applyMs": 60,
+          "reopenMs": 148.7999999821186,
+          "fallback": true,
+          "profile": [
+            {
+              "cancelPhase": "generation",
+              "ms": 55.79999998211861,
+              "nodes": 6816,
+              "rendererHeapEstimate": 20621610,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cancelPhase": "optimization",
+              "ms": 124,
+              "nodes": 6816,
+              "rendererHeapEstimate": 20934108,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cancelPhase": "generation",
+              "ms": 72.59999999403954,
+              "nodes": 6821,
+              "rendererHeapEstimate": 21215256,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cancelPhase": "optimization",
+              "ms": 126.19999998807907,
+              "nodes": 6826,
+              "rendererHeapEstimate": 21491991,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cycle": 0,
+              "previewMs": 276.90000000596046,
+              "nodes": 6826,
+              "rendererHeapEstimate": 23503517,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cycle": 1,
+              "previewMs": 253,
+              "nodes": 6826,
+              "rendererHeapEstimate": 25330697,
+              "activeGenerationWorkers": 0
+            },
+            {
+              "cycle": 2,
+              "previewMs": 247.80000001192093,
+              "nodes": 6816,
+              "rendererHeapEstimate": 27170736,
+              "activeGenerationWorkers": 0
+            }
+          ],
+          "ports": 6,
+          "junctions": 0
+        }
+      ],
+      "idle": {
+        "nodes": 7958,
+        "rendererHeapEstimate": 32358750,
+        "activeGenerationWorkers": 0
+      },
+      "final": {
+        "nodes": 8387,
+        "rendererHeapEstimate": 16897588,
+        "activeGenerationWorkers": 0
+      },
+      "canObserveLongTasks": true,
+      "longTasks": [
+        {
+          "startTime": 45181.90000000596,
+          "duration": 54
+        },
+        {
+          "startTime": 45298.59999999404,
+          "duration": 64
+        },
+        {
+          "startTime": 48188.09999999404,
+          "duration": 102
+        }
+      ],
+      "workers": [
+        {
+          "created": 45361.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45362.19999998808
+        },
+        {
+          "created": 45362.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45362.40000000596
+        },
+        {
+          "created": 45362.40000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45457.5
+        },
+        {
+          "created": 45474.09999999404,
+          "phases": [
+            "generation"
+          ],
+          "operation": "generate",
+          "cancelled": "generation",
+          "terminated": 45508.59999999404
+        },
+        {
+          "created": 45548.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45548.59999999404
+        },
+        {
+          "created": 45548.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45548.90000000596
+        },
+        {
+          "created": 45549,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45608.69999998808
+        },
+        {
+          "created": 45614.5,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization"
+          ],
+          "operation": "generate",
+          "cancelled": "optimization",
+          "terminated": 45711.90000000596
+        },
+        {
+          "created": 45762.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45763.40000000596
+        },
+        {
+          "created": 45763.5,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45763.80000001192
+        },
+        {
+          "created": 45764,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45826.90000000596
+        },
+        {
+          "created": 45844.90000000596,
+          "phases": [
+            "generation"
+          ],
+          "operation": "generate",
+          "cancelled": "generation",
+          "terminated": 45890.80000001192
+        },
+        {
+          "created": 45944.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45944.5
+        },
+        {
+          "created": 45944.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 45944.69999998808
+        },
+        {
+          "created": 45944.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 46004.09999999404
+        },
+        {
+          "created": 46009.69999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization"
+          ],
+          "operation": "generate",
+          "cancelled": "optimization",
+          "terminated": 46101.80000001192
+        },
+        {
+          "created": 46163.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 46163.59999999404
+        },
+        {
+          "created": 46163.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 46163.90000000596
+        },
+        {
+          "created": 46164,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 46224.69999998808
+        },
+        {
+          "created": 46230.09999999404,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 46499.30000001192,
+          "terminated": 46499.30000001192
+        },
+        {
+          "created": 46736.19999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 46736.40000000596
+        },
+        {
+          "created": 46736.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 46736.59999999404
+        },
+        {
+          "created": 46736.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 46781.59999999404
+        },
+        {
+          "created": 46786.5,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 47023.40000000596,
+          "terminated": 47023.40000000596
+        },
+        {
+          "created": 47273.30000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 47273.5
+        },
+        {
+          "created": 47273.69999998808,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 47273.80000001192
+        },
+        {
+          "created": 47273.80000001192,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 47322.19999998808
+        },
+        {
+          "created": 47337.09999999404,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 47579.09999999404,
+          "terminated": 47579.09999999404
+        },
+        {
+          "created": 47823.59999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 47823.80000001192
+        },
+        {
+          "created": 47823.90000000596,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 47824
+        },
+        {
+          "created": 47824.09999999404,
+          "phases": [],
+          "operation": "preflight",
+          "terminated": 47870.19999998808
+        },
+        {
+          "created": 47871.69999998808,
+          "phases": [
+            "generation",
+            "initial-validation",
+            "optimization",
+            "physical-validation",
+            "final-validation",
+            "optimization",
+            "final-validation"
+          ],
+          "operation": "generate",
+          "result": 48113.40000000596,
+          "terminated": 48113.40000000596
+        },
+        {
+          "created": 48276,
+          "phases": [],
+          "operation": "verify",
+          "terminated": 48378.5
+        }
+      ]
+    }
+  ],
+  "simulationProfiles": [
+    {
+      "id": "divider",
+      "before": {
+        "stage": "divider-simulation-before",
+        "Timestamp": 155046.850934,
+        "JSEventListeners": 39,
+        "Nodes": 20118,
+        "WorkerGlobalScopes": 1,
+        "DetachedScriptStates": 0,
+        "ScriptDuration": 1.65336,
+        "TaskDuration": 18.529507,
+        "JSHeapUsedSize": 19900728
+      },
+      "result": {
+        "readyMs": 35.900000005960464,
+        "frames": 1,
+        "checks": [
+          {
+            "kind": "probe",
+            "name": "Output",
+            "min": 2.49,
+            "max": 2.51,
+            "actual": 2.4999837500606255,
+            "passed": true
+          }
+        ]
+      },
+      "after": {
+        "stage": "divider-simulation-after",
+        "Timestamp": 155047.132571,
+        "JSEventListeners": 39,
+        "Nodes": 20880,
+        "WorkerGlobalScopes": 1,
+        "DetachedScriptStates": 0,
+        "ScriptDuration": 1.659031,
+        "TaskDuration": 18.650169,
+        "JSHeapUsedSize": 20098408
+      }
+    },
+    {
+      "id": "dual-oscillator",
+      "before": {
+        "stage": "dual-oscillator-simulation-before",
+        "Timestamp": 155047.729804,
+        "JSEventListeners": 43,
+        "Nodes": 29932,
+        "WorkerGlobalScopes": 1,
+        "DetachedScriptStates": 0,
+        "ScriptDuration": 1.668086,
+        "TaskDuration": 18.765484,
+        "JSHeapUsedSize": 28194580
+      },
+      "result": {
+        "readyMs": 108.7999999821186,
+        "frames": 1101,
+        "checks": [
+          {
+            "kind": "period",
+            "name": "A",
+            "min": 0.00091,
+            "max": 0.00105,
+            "actual": 0.0009800000000000002,
+            "passed": true
+          },
+          {
+            "kind": "period",
+            "name": "B",
+            "min": 0.00182,
+            "max": 0.0021,
+            "actual": 0.0019425,
+            "passed": true
+          }
+        ]
+      },
+      "after": {
+        "stage": "dual-oscillator-simulation-after",
+        "Timestamp": 155048.092407,
+        "JSEventListeners": 43,
+        "Nodes": 32121,
+        "WorkerGlobalScopes": 1,
+        "DetachedScriptStates": 0,
+        "ScriptDuration": 1.708423,
+        "TaskDuration": 18.910193,
+        "JSHeapUsedSize": 40638676
+      }
+    }
+  ],
+  "renderer": [
+    {
+      "stage": "idle-start",
+      "Timestamp": 155008.743815,
+      "JSEventListeners": 31,
+      "Nodes": 15216,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 2,
+      "ScriptDuration": 0.006766,
+      "TaskDuration": 0.056271,
+      "JSHeapUsedSize": 3721684
+    },
+    {
+      "stage": "idle-end",
+      "Timestamp": 155009.974084,
+      "JSEventListeners": 31,
+      "Nodes": 15216,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 2,
+      "ScriptDuration": 0.007784,
+      "TaskDuration": 0.066375,
+      "JSHeapUsedSize": 4043188
+    },
+    {
+      "stage": "divider-before",
+      "Timestamp": 155048.188055,
+      "JSEventListeners": 43,
+      "Nodes": 32121,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 0,
+      "ScriptDuration": 1.70851,
+      "TaskDuration": 18.913875,
+      "JSHeapUsedSize": 40640228
+    },
+    {
+      "stage": "divider-after",
+      "Timestamp": 155051.453423,
+      "JSEventListeners": 132,
+      "Nodes": 22351,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 0,
+      "ScriptDuration": 1.786284,
+      "TaskDuration": 20.025566,
+      "JSHeapUsedSize": 30795400
+    },
+    {
+      "stage": "divider-idle-after",
+      "Timestamp": 155052.645822,
+      "JSEventListeners": 132,
+      "Nodes": 22351,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 0,
+      "ScriptDuration": 1.786556,
+      "TaskDuration": 20.035126,
+      "JSHeapUsedSize": 30801812
+    },
+    {
+      "stage": "latched-indicator-before",
+      "Timestamp": 155052.738912,
+      "JSEventListeners": 132,
+      "Nodes": 22351,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 0,
+      "ScriptDuration": 1.786556,
+      "TaskDuration": 20.035443,
+      "JSHeapUsedSize": 30803336
+    },
+    {
+      "stage": "latched-indicator-after",
+      "Timestamp": 155056.654591,
+      "JSEventListeners": 37,
+      "Nodes": 12042,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 0,
+      "ScriptDuration": 1.902666,
+      "TaskDuration": 21.340644,
+      "JSHeapUsedSize": 16144400
+    },
+    {
+      "stage": "latched-indicator-idle-after",
+      "Timestamp": 155057.84715,
+      "JSEventListeners": 37,
+      "Nodes": 12042,
+      "WorkerGlobalScopes": 1,
+      "DetachedScriptStates": 0,
+      "ScriptDuration": 1.903121,
+      "TaskDuration": 21.354839,
+      "JSHeapUsedSize": 16149532
+    }
+  ],
+  "consoleErrors": "--- BEGIN UNTRUSTED EXTERNAL CONTENT (source: http://127.0.0.1:4201/) ---\n(no console errors)\n--- END UNTRUSTED EXTERNAL CONTENT ---",
+  "transfer": {
+    "fresh": true,
+    "ms": 241.60000002384186,
+    "badge": "Verified against source snapshot · Source project unavailable here",
+    "ports": 3,
+    "junctions": 1,
+    "reloaded": {
+      "badge": "Verified against source snapshot · Source project unavailable here",
+      "source": "divider · Breadboard"
+    }
+  }
+}

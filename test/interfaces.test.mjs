@@ -5,9 +5,39 @@ import { mkdtemp, readFile, rmdir, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
+import { createInterface } from 'node:readline';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { fromTemplate, templates } from '../core/templates.mjs';
+
+test('the managed desktop workspace authenticates requests and stops when its parent pipe closes', { timeout: 8000 }, async t => {
+  const data = await mkdtemp(join(tmpdir(), 'ohmwork-desktop-api-'));
+  const server = spawn(process.execPath, ['tools/server.mjs', '--managed-desktop'],
+    { env: { ...process.env, PORT: '0', OHMWORK_DATA_DIR: data }, stdio: ['pipe', 'pipe', 'ignore'] });
+  const exited = once(server, 'exit');
+  t.after(async () => {
+    server.kill();
+    await exited;
+    await rmdir(data);
+  });
+  const output = createInterface({ input: server.stdout });
+  const [startup] = await once(output, 'line', { signal: AbortSignal.timeout(5000) });
+  const { url, owner, agent } = JSON.parse(startup);
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.match(owner, /^[a-f\d]{64}$/);
+  assert.match(agent, /^[a-f\d]{64}$/);
+  assert.notEqual(owner, agent);
+  assert.equal((await fetch(url + '/api/workspace')).status, 401);
+  const result = await fetch(url + '/api/workspace', { headers: { Authorization: `Bearer ${agent}` } });
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).project.name, 'LED Blink Circuit');
+  assert.equal((await fetch(url + '/api/workspace', {
+    headers: { Authorization: `Bearer ${owner}`, Origin: 'https://tauri.localhost' }
+  })).status, 403);
+  server.stdin.end();
+  assert.equal((await exited)[0], 0);
+  await assert.rejects(fetch(url + '/api/workspace'));
+});
 
 test('localhost API authenticates workspace access and keeps proposal resolution owner-only',async t=>{
   const data=await mkdtemp(join(tmpdir(),'ohmwork-api-'));

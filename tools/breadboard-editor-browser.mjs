@@ -82,7 +82,7 @@ export async function breadboardEditorBrowserTest(fixtures, screenshotView) {
     if (screenshotView === 'memory') {
       await upload('voltage-divider.cdl',fixtures.divider);
       draft(fixtures.large);
-      await wait(() => !$('#code-error').hidden, 'Positionless draft did not finish its ordinary parse');
+      await wait(() => selected().source === fixtures.large, 'Positionless CDL did not apply');
       await delay(300);
       window.openMeasuredGeneration = () => open(null,'bb830','full',undefined,'deep');
       return JSON.stringify({ screenshotView });

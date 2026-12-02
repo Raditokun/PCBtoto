@@ -9,7 +9,12 @@
     "circuit": "node tools/cli.mjs",
     "mcp": "node tools/mcp.mjs",
     "test": "node --test",
+    "desktop:dev": "tauri dev -- --locked",
+    "desktop:exe": "tauri build --no-bundle --target x86_64-pc-windows-msvc -- --locked",
+    "desktop:build": "tauri build --target x86_64-pc-windows-msvc --bundles nsis -- --locked",
     "benchmark:auto-clean": "node benchmarks/auto-clean/run.mjs"
   },
-  "engines": { "node": "^24.22.3 || ^26.13.1" }
+  "engines": { "node": "^24.22.3 || ^26.13.1" },
+  "devDependencies": { "@tauri-apps/cli": "2.13.0" },
+  "optionalDependencies": { "node-win-x64": "24.22.3" }
 }

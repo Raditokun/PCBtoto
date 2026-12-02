@@ -1,0 +1,22 @@
+circuit "dual-oscillator"
+board off
+part U ne556
+part RA resistor resistance=4.7k
+part RB resistor resistance=4.7k
+part RC resistor resistance=4.7k
+part RD resistor resistance=4.7k
+part CA ceramic capacitance=100nF
+part CB film capacitance=200nF
+net VCC U.vcc U.1reset U.2reset RA.p1 RC.p1
+net GND U.gnd CA.p2 CB.p2
+net DA U.1disch RA.p2 RB.p1
+net TA U.1thresh U.1trig RB.p2 CA.p1
+net DB U.2disch RC.p2 RD.p1
+net TB U.2thresh U.2trig RD.p2 CB.p1
+port input "Supply" U.vcc
+port input "Return" U.gnd
+port output "A" U.1out
+port output "B" U.2out
+probe "A" U.1out
+probe "B" U.2out
+sim duration=11ms step=10us

@@ -1,0 +1,11 @@
+circuit "trim-reference"
+board off
+part P potentiometer resistance=10k position=.25
+part R resistor resistance=1M
+net VIN P.b
+net GND P.a R.p2
+wire P.w R.p1
+port input "Supply" P.b
+port input "Return" P.a
+port output "Output" P.w
+probe "Output" P.w

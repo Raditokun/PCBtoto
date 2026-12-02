@@ -1,19 +1,19 @@
 # Development handoff
 
-**Checkpoint 2026-12-02.** V4.4 was already committed at `ab3d17e` on `main` and `origin/main` when this session started. The current increment adds TO-220 regulator generation and more specific preflight guidance. [Current state](CURRENT_STATE.md) · [Verification](TESTING.md)
+**Checkpoint 2026-12-02.** Beta is in progress. The session started at `786cac4` on `main`, with V4.4 and TO-220 support committed. The Beta increment adds the 30-circuit corpus, coordinate-free editor import, and reproducible checks and tester materials. [Current state](CURRENT_STATE.md) · [Beta report](BETA_TEST_REPORT.md)
 
-All 192 tests and the 17-check Chromium replay passed. On the 7805 fixture, Full Balanced fell back to the verified board after independent copper validation rejected the optimized layout. The initial usability findings came from bundled circuits. Observed user sessions and physical builds are still pending.
+All 203 tests, the pinned compatibility replays, and 30 Chromium editor workflows passed. Five physical builds and three human workflow sessions are pending. Retain the frozen NPN result and the GEN-03 regression when evaluating new evidence. Queue V5 after the Beta exit criteria are met.
 
 ## Resume here
 
 1. Read [AGENTS.md](../AGENTS.md), [Current state](CURRENT_STATE.md), and [Known issues](KNOWN_ISSUES.md). Run `git status --short --branch`, `git log -5 --oneline`, and `npm test`.
-2. Start the editor with `npm start`. Paste the [7805 supply fixture](../benchmarks/breadboard-generation/fixtures/7805-supply.cdl) into **Circuit code**. Generate a 170-point board, open the access section, and Apply. Reopen it from the project menu and check the verification badge. Copy it to another browser profile with **Project JSON** and check the three port mappings and the Tap junction again. [Browser replay](TESTING.md#v44-browser-regression)
-3. Observe users doing the workflow with their own schematics or CDL. Record the source, expected behavior, selected board and rails, and exact preflight or fallback message for each unsuccessful attempt. Keep representative cases with the benchmark fixtures when they can be shared.
-4. Start broader footprint compatibility from the observed package failures. Add seating, pin mapping, copper, and access tests before expanding an eligibility check. Keep the label-masked physical-open regression in GEN-03 and use the completed V4.3 cohort for comparison. [Next priority](ROADMAP.md#next-priority--usability-and-component-compatibility)
+2. Use the [Beta test plan](BETA_TEST_PLAN.md) and [Testing](TESTING.md#beta-reproduction) to reproduce the matrix, editor workflows, and portability checks.
+3. Assemble and measure the five circuits in the [manual guide](BETA_MANUAL_TESTING.md). Retain output readings, part orientation, access locations, and any problems and reproduction steps.
+4. Ask three people to complete the [volunteer workflow](BETA_MANUAL_TESTING.md#volunteer-workflow). Have one start from the documentation without coaching. Collect the [feedback template](BETA_FEEDBACK_TEMPLATE.md) and record any supported-workflow defects.
 
 ## Transfer the checkpoint
 
-Review and commit the current changes before syncing them. Footprint rules live in `core/breadboard-footprints.mjs`, regulator artwork in `web/drawing.mjs`, and preflight messages in `web/breadboard-generation.mjs`. The regulator fixture is separate from the pinned V4.3 benchmark cohort.
+Review and commit the Beta working-tree changes before syncing them. The dedicated [Beta fixtures](../benchmarks/beta/README.md) coexist with the pinned compatibility cohorts. The editor opts into positionless parsing through `core/project-file.mjs` and the project worker.
 
 On the destination computer, install a [supported Node version](TESTING.md#setup-on-a-new-computer). If needed, clone the repository, then run the following from a clean checkout after the checkpoint is available on the remote.
 

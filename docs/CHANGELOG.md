@@ -4,6 +4,7 @@ For current progress use [Current state](CURRENT_STATE.md). Dates below correspo
 
 ## 2026-12-02
 
+- Opened Beta stabilization with 30 realistic circuit cases, analytical references, browser evidence, and a manual testing guide. Fixed coordinate-free CDL import and Apply Code in the editor. V5 PCB placement and trace routing follows Beta. [Beta report](BETA_TEST_REPORT.md)
 - Added single-board generation for catalog 7805, 7812, and LM317 TO-220 regulators, with seating, copper, and access regression coverage. Preflight now gives package-specific guidance for adapting simulation schematics. [Editor guide](breadboard-generation-v44.md#adapting-simulation-schematics) · [7805 fixture](../benchmarks/breadboard-generation/fixtures/7805-supply.cdl)
 - **V4.4** added Generate Breadboard in the editor with an on-demand worker, preflight, verified preview, editable derived projects, and JSON portability for access mappings. [V4.4 workflow and results](breadboard-generation-v44.md)
 - Established repository-based project context and a cross-device handoff. Verified `main` and its remote baseline, reran all 182 tests, and passed a five-mode V4.3 timer smoke replay. [Handoff](HANDOFF.md)
