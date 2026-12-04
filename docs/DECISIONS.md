@@ -33,3 +33,11 @@ Use a separate browser library record for each applied generated layout. Store a
 ## ADR-008 · 2026-12-02 · Use package coordinates for regulator seating
 
 Use the catalog leads and a package body envelope for the physical TO-220 regulators. The three leads must seat in a row on separate terminal strips, with clearance for nearby components, jumper sockets, and access holes. The `regulator` alias retains its existing schematic coordinates for older projects. Preflight directs the user to the physical catalog part and leaves source edits under user control. [Footprint rules](../core/breadboard-footprints.mjs) · [Regression tests](../test/breadboard-generation-v42.test.mjs)
+
+## ADR-009 · 2026-12-02 · Derive assembly plans from verified physical layouts
+
+Use the existing circuit model for assembly geometry and the logical source as evidence of intended connectivity. Keep a versioned list of operations with stable physical targets and explicit prerequisites. Check the plan independently of its ordering heuristic and replay its installation effects through the electrical engine. Start with the single-board scope covered by V4.0 and require a declared unpowered or low-energy DC envelope. Add other board types as their physical assembly checks become available. [Assembly planning design](build-assistant-v450.md)
+
+## ADR-010 · 2026-12-04 · Derive Boolean reports from shared logic models
+
+Use project connectivity and the simulation kernels to evaluate selected logic outputs. Trace individual channels and preserve the distinction between the modeled result, a user-declared don't-care, and an exact structural or canonical expression. Check extracted structural equations independently for every binary row. Treat timing and state transitions as separate later stages. [Stage 1 design and scope](logic-analyzer-stage1.md)

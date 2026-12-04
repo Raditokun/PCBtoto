@@ -11,7 +11,9 @@ const bits = (value,count) => Array.from({length:count},(_,index)=>Number.isInte
 const fromBits = (pins,value) => Object.fromEntries(bits(value,pins.length).map((level,index)=>[pins[index],level]));
 const lowAnd = (a,b) => a===0||b===0?0:a===1&&b===1?1:UNKNOWN;
 const highOr = (a,b) => a===1||b===1?1:a===0&&b===0?0:UNKNOWN;
-const gates = {not:invert,and:lowAnd,nand:(a,b)=>invert(lowAnd(a,b)),or:highOr,nor:(a,b)=>invert(highOr(a,b)),xor:(a,b)=>known(a)&&known(b)?a^b:UNKNOWN};
+const xor = (a,b) => known(a)&&known(b)?a^b:UNKNOWN;
+const gates = {not:invert,and:lowAnd,nand:(a,b)=>invert(lowAnd(a,b)),or:highOr,nor:(a,b)=>invert(highOr(a,b)),
+  xor,xnor:(a,b)=>invert(xor(a,b))};
 const segmentPatterns=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg','deg','cdg','bfg','adfg','defg',''];
 const timeTolerance = time => Math.max(epsilon, Math.abs(time)*Number.EPSILON*8);
 
@@ -167,20 +169,31 @@ function shift(behavior,state,read,dc) {
   return { ...fromBits(['qa','qb','qc','qd','qe','qf','qg','qh'],read('oe')===0?latch.value:read('oe')===1?HIGH_Z:UNKNOWN),qh2:Number.isInteger(sr.value)?bit(sr.value,7):UNKNOWN };
 }
 
-function activeOutputs(part,state,read,time,dc) {
-  const {behavior,operation,count}=part.model.digital;
+/** Shared 0/1/X behavior of the ideal schematic components. */
+export function idealLogicOutputs(type,read) {
+  if (type==='decoder') {
+    const selected=word(['a','b'].map(read));
+    return Object.fromEntries([0,1,2,3].map(i=>[`q${i}`,Number.isInteger(selected)?Number(i===selected):UNKNOWN]));
+  }
+  if (type==='mux') {
+    const select=read('sel');
+    return {q:known(select)?read(select?'b':'a'):UNKNOWN};
+  }
+  return {q:gates[type](read('a'),read('b'))};
+}
+
+/** Evaluate the stateless functions used by the chip simulator. */
+export function staticChipOutputs(model,read) {
+  const {behavior,operation,count}=model.digital;
   if (behavior==='custom') {
-    const row=part.model.digital.rows.find(row=>Object.entries(row.if).every(([pin,value])=>read(pin)===value));
+    const row=model.digital.rows.find(row=>Object.entries(row.if).every(([pin,value])=>read(pin)===value));
     return row?.then??{};
   }
   if (behavior==='gate') return Object.fromEntries(Array.from({length:count},(_,index)=>{
     const i=index+1;
     return [`${i}y`,gates[operation](read(`${i}a`),read(`${i}b`))];
   }));
-  if (behavior==='dff'||behavior==='jk') return flip(part,state,read,time,dc);
-  if (['ripple90','ripple93','dualCounter','decade'].includes(behavior)) return counters(behavior,state,read,dc);
-  if (behavior.startsWith('seg')) return segmentDriver(behavior,state,read);
-  if (behavior.startsWith('shift')) return shift(behavior,state,read,dc);
+  if (behavior==='seg47'||behavior==='seg48') return segmentDriver(behavior,undefined,read);
   if (behavior==='mux151') {
     const index=word(['a','b','c'].map(read));
     const y=read('en')===1?0:enabled(read('en'))&&Number.isInteger(index)?read(`d${index}`):UNKNOWN;
@@ -191,6 +204,15 @@ function activeOutputs(part,state,read,time,dc) {
     return Object.fromEntries([1,2].map(i=>[`${i}y`,read(`${i}en`)===1?0:enabled(read(`${i}en`))&&Number.isInteger(index)?read(`${i}d${index}`):UNKNOWN]));
   }
   return Object.fromEntries([1,2,3,4].map(i=>[`${i}y`,read('en')===1?0:enabled(read('en'))&&known(read('sel'))?read(`${i}${read('sel')?'b':'a'}`):UNKNOWN]));
+}
+
+function activeOutputs(part,state,read,time,dc) {
+  const {behavior}=part.model.digital;
+  if (behavior==='dff'||behavior==='jk') return flip(part,state,read,time,dc);
+  if (['ripple90','ripple93','dualCounter','decade'].includes(behavior)) return counters(behavior,state,read,dc);
+  if (behavior==='seg4511') return segmentDriver(behavior,state,read);
+  if (behavior.startsWith('shift')) return shift(behavior,state,read,dc);
+  return staticChipOutputs(part.model,read);
 }
 
 export function updateChip(part,values,memory,time,dc,floatingNodes) {

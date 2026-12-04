@@ -8,13 +8,15 @@ The main users are electronics learners, educators, hobbyists, and prototypers. 
 
 - Edit the same circuit as a schematic, on a breadboard, or in CDL. Use named nets, pin numbers, probes, ports, stimuli, and assertions.
 - Simulate transient, DC, and AC behavior using the shared catalog. Inspect measurements, digital timing, and electrical rule checks.
+- Use the Digital Logic Analyzer core or CLI to classify a circuit and derive truth tables and Boolean equations for supported combinational outputs. [Stage 1](logic-analyzer-stage1.md)
 - Lay out breadboards, perfboards, or stripboards manually. Auto Clean improves existing layouts. Generate Breadboard builds a verified editable breadboard from a supported schematic or CDL draft and preserves its access mappings in Project JSON.
+- Derive and validate structured solderless assembly plans through the core API. The guided editor workflow follows in V4.5.1. [Build Assistant](build-assistant-v450.md)
 - Route and check two-layer PCBs, exchange supported KiCad boards or Tinkercad EAGLE XML exports, and export fabrication and simulation data.
 - Store firmware source, read physical serial output in supporting browsers, create custom components, and review agent proposals through the local workspace. [Usage and feature limits](../README.md)
 
 ## Stack and repository
 
-The application uses plain JavaScript ES modules, HTML, CSS, and SVG. Node runs the local HTTP server, CLI, MCP integration, tests, and benchmarks. The browser uses Web Workers for expensive tasks. There are no npm package dependencies or required build steps. The supported Node versions and setup are in [Testing](TESTING.md).
+The application uses plain JavaScript ES modules, HTML, CSS, and SVG. Node runs the local HTTP server, CLI, MCP integration, tests, and benchmarks. The browser uses Web Workers for expensive tasks. The browser version runs directly from source. The Tauri Windows build uses pinned npm and Cargo dependencies to package the shared editor. [Testing](TESTING.md) · [Windows desktop](DESKTOP_WINDOWS.md)
 
 | Path | Responsibility |
 | --- | --- |

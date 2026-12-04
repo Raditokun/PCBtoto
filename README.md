@@ -216,6 +216,16 @@ The browser automatically saves the active project to its local library, includi
 
 The **Firmware** tab stores and edits Arduino, C, C++, and Python source. The **Serial** tab can receive output from a physical serial device in a browser with Web Serial support. Connect the device, select its baud rate, and click **Connect device** to choose the port.
 
+## Digital logic analysis
+
+Use the Digital Logic Analyzer CLI to classify a circuit and generate exhaustive truth tables and verified Boolean equations for its supported combinational outputs.
+
+```sh
+node tools/cli.mjs logic examples/logic-full-adder.cdl --out full-adder-report.json
+```
+
+The analyzer follows the circuit's actual connections and uses its input and output ports by default. The Stage 1 guide covers selecting signals or subsystems and reading the model diagnostics. [Digital Logic Analyzer](docs/logic-analyzer-stage1.md)
+
 ## Command line and agent access
 
 ### CLI

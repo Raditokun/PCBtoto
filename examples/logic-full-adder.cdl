@@ -1,0 +1,19 @@
+circuit "Full adder"
+board off
+part P xor
+part S xor
+part G and
+part H and
+part C or
+net A P.a G.a
+net B P.b G.b
+net Cin S.b H.b
+wire P.q S.a
+wire P.q H.a
+wire G.q C.a
+wire H.q C.b
+port input "A" P.a
+port input "B" P.b
+port input "Cin" S.b
+port output "Sum" S.q
+port output "Carry" C.q

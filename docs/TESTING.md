@@ -2,7 +2,7 @@
 
 ## Setup on a new computer
 
-Install Git, a modern browser with Web Workers, and Node.js 24.x at 24.22.3 or later or Node.js 26.x at 26.13.1 or later. Use npm bundled with the runtime. `package.json` and the server enforce the supported Node lines. The repository has zero npm dependencies and currently has no tracked npm lockfile. Cloning and starting Node is the full setup. Preserve any future tracked lockfile when transferring the repository.
+Install Git, a modern browser with Web Workers, and Node.js 24.x at 24.22.3 or later or Node.js 26.x at 26.13.1 or later. Use npm bundled with the runtime. `package.json` and the server enforce the supported Node lines. The browser edition and shared tests run directly from the checkout. The Windows build uses the tracked npm and Cargo lockfiles. [Desktop setup](DESKTOP_WINDOWS.md#build-and-test)
 
 ```sh
 git clone https://github.com/Raditokun/PCBtoto.git
@@ -41,6 +41,25 @@ node --test test/breadboard-editor.test.mjs
 Run the full suite at milestone closeout. When integration changes the editor, also exercise the relevant browser controls and record the result in [Handoff](HANDOFF.md). The V4.3 tests cover preserved identity and power domains, loss and rebuilding of port access, protected junctions, fallback, cancellation, CDL reopening, and driven simulation.
 
 The [7805 supply fixture](../benchmarks/breadboard-generation/fixtures/7805-supply.cdl) exercises three external ports and a protected output junction. TO-220 tests check numbered lead order on all three board sizes, illegal orientation, rejection of a physically open net despite matching labels, and rejection of an access hole on the wrong net.
+
+## V4.5.0 assembly planning
+
+```sh
+node --test test/assembly-plan.test.mjs
+node --expose-gc benchmarks/assembly/run.mjs
+```
+
+Run the benchmark separately from the full suite. The fixture set covers bb170, bb400, and split-rail bb830. It records creation and validation time, process RSS, post-GC retained heap, and the serialized plan size. Tests check operation coverage, exact named leads and jumpers, orientation, dependencies, label-masked opens, copper shorts, unchanged source data, and invalid or unsupported inputs. Browser core verification, measurements, and future editor coverage are recorded in the [V4.5.0 report](build-assistant-v450.md#verification-and-runtime).
+
+## Digital Logic Analyzer Stage 1
+
+```sh
+node --test test/logic-analyzer.test.mjs
+node --expose-gc benchmarks/logic-analyzer/run.mjs
+node tools/cli.mjs logic examples/logic-full-adder.cdl
+```
+
+The tests compare tables with arithmetic, parity, decoded combinations, direct DC simulation of a powered NAND, and independent evaluation of emitted SOP and POS. They cover `X` and `Z` with separate don't-care masks, subsystem boundaries, diagnostics, state/clock classification, budget overruns, and cooperative cancellation. The benchmark reports runtime, sampled process and heap memory, and serialized report size. Run it separately from timed regressions. [Analyzer scope and evidence](logic-analyzer-stage1.md)
 
 ## V4.4 browser regression
 

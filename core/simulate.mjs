@@ -1,7 +1,7 @@
 import { logicTypes } from './catalog.mjs';
 import { buildNets, definition, validateProject } from './project.mjs';
 import { analogBranches, transformerAdmittance, updateAnalog } from './analog.mjs';
-import { digitalLevels, driverSpecs, nextDigitalEvent, powered, powerVoltage, updateChip } from './digital.mjs';
+import { digitalLevels, driverSpecs, idealLogicOutputs, nextDigitalEvent, powered, powerVoltage, updateChip } from './digital.mjs';
 import { advancedChecks } from './erc.mjs';
 import { displayReadout, stepDisplay } from './display-models.mjs';
 
@@ -136,14 +136,8 @@ function logicOutput(part, values, state) {
     return [1,2,3,4].map(i => drive(`${i}y`, supply >= 2 && !(span(values, n[`${i}a`], n.gnd) >= supply / 2 && span(values, n[`${i}b`], n.gnd) >= supply / 2), supply));
   }
   if (part.type === 'jk' || part.type === 'dff') return [drive('q', state.value & 1), drive('nq', !(state.value & 1))];
-  if (['counter','register','decoder'].includes(part.type)) {
-    const value = part.type === 'decoder' ? 1 << (Number(read('a')) + 2 * Number(read('b'))) : state.value;
-    return [0,1,2,3].map(i => drive(`q${i}`, value & (1 << i)));
-  }
-  const a = read('a');
-  const b = read('b');
-  const truth = { not: !a, and: a && b, or: a || b, nand: !(a && b), nor: !(a || b), xor: a !== b, xnor: a === b, mux: read('sel') ? b : a };
-  return [drive('q', truth[part.type])];
+  if (part.type==='counter'||part.type==='register') return [0,1,2,3].map(i=>drive(`q${i}`,state.value&(1<<i)));
+  return Object.entries(idealLogicOutputs(part.type,pin=>Number(read(pin)))).map(([pin,value])=>drive(pin,value));
 }
 
 function linearize(part, values, state, time, step, dc, round=0) {

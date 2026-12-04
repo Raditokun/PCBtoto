@@ -2,8 +2,14 @@
 
 For current progress use [Current state](CURRENT_STATE.md). Dates below correspond to the recorded Git checkpoints or verification dates.
 
+## 2026-12-04
+
+- **Digital Logic Analyzer Stage 1** added output-cone classification, bounded truth tables and verified equations, clock and stateful-model metadata, a CLI command, and a one-shot browser worker. [Stage 1 design and usage](logic-analyzer-stage1.md)
+
 ## 2026-12-02
 
+- **V4.5.0** added on-demand solderless assembly plans with exact lead and jumper references, dependency ordering, and independent copper replay. It also added an eligibility guide and performance benchmark. [Build Assistant](build-assistant-v450.md)
+- Rebuilt the Windows x64 0.1.0 installer with V4.5.0 and verified the contents of the NSIS archive. [Windows desktop](DESKTOP_WINDOWS.md)
 - Added a saved Breadboard **Labels** toggle for floating component names, notes, and net labels on the canvas and in breadboard previews. [Breadboard controls](../README.md#breadboards-perfboard-and-stripboard)
 - Opened Beta stabilization with 30 realistic circuit cases, analytical references, browser evidence, and a manual testing guide. Fixed coordinate-free CDL import and Apply Code in the editor. [Beta report](BETA_TEST_REPORT.md)
 - Added single-board generation for catalog 7805, 7812, and LM317 TO-220 regulators, with seating, copper, and access regression coverage. Preflight now gives package-specific guidance for adapting simulation schematics. [Editor guide](breadboard-generation-v44.md#adapting-simulation-schematics) · [7805 fixture](../benchmarks/breadboard-generation/fixtures/7805-supply.cdl)

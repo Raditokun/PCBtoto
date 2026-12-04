@@ -10,6 +10,10 @@ The browser, CLI, and local workspace tools operate on the same version 1 projec
 
 The simulator shares the netlist with ERC. It supports transient analysis with backward Euler, DC operating points, and AC sweeps linearized around DC bias. Catalog models define electrical and timing behavior with explicit fidelity levels. The report includes probes, diagnostics, and digital events where supported. [Simulation](../core/simulate.mjs) · [ERC](../core/erc.mjs) · [Model scope](component-models.md)
 
+## Digital Logic Analyzer
+
+Stage 1 follows output fan-in using the project net graph and per-output catalog dependencies. It identifies external inputs, checked rails, drivers, combinational cycles, and stateful branches. Table evaluation shares the ideal gate and static chip functions used by the simulator. A separate evaluator compares structural Boolean equations against every binary row, and canonical SOP and POS are checked by row index. The report models static logic and carries its assumptions and diagnostics. The core runs on demand through the CLI or a one-shot browser worker. [Analyzer](../core/logic-analyzer.mjs) · [Stage 1 scope, limits, and API](logic-analyzer-stage1.md)
+
 ## Catalog, physical layout, and routing
 
 Catalog definitions provide named and numbered pins, offsets, properties, and package information. `boardIndex` maps board-local geometry into placed holes and strips, including rail splits and stripboard cuts. `breadboardFootprint` and `footprintIssue` define which catalog packages can seat and how they may rotate. DIP packages require lead rows on opposite sides of the center gap. TO-220 regulators require three inline leads on separate terminal strips and keep the holes under the package body clear. [Catalog](../core/catalog.mjs) · [Board geometry](../core/prototyping.mjs) · [Footprint rules](../core/breadboard-footprints.mjs)
@@ -35,6 +39,10 @@ flowchart LR
 ```
 
 V4.3 runs cleanup within the generation deadline and keeps the verified baseline available. A Full candidate can be followed by Wires Only when its result fails validation or regression limits. Protected junctions keep their original holes. A component-pin port may be moved to a verified free hole on the same copper net. Explicit cancellation discards every candidate. [Generator](../core/breadboard-generation.mjs) · [Socket and jumper construction](../core/breadboard-connections.mjs) · [Cleanup adapter](../core/generated-breadboard-cleanup.mjs) · [API and limits](breadboard-generation-v43.md)
+
+## Assembly planning
+
+V4.5.0 runs on demand on one verified modern solderless board. It reuses V4.0 to check a physical project against separately supplied logical intent and to verify port and junction access. The planner emits a versioned list of operations with dependencies and existing component, named terminal, hole, and wire IDs. The plan validator checks coverage, target identity, and prerequisites, then replays installation effects through `buildNets` with labels suppressed. The result describes expected direct connectivity. The original project stays in the normal editor and persistence model. [Assembly core](../core/assembly-plan.mjs) · [Eligibility and API](build-assistant-v450.md)
 
 ## Editor, workers, and storage
 

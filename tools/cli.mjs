@@ -4,6 +4,7 @@ import { toCDL } from '../core/project.mjs';
 import { readProjectFile } from '../core/project-file.mjs';
 import { fromTemplate, templates } from '../core/templates.mjs';
 import { electricalChecks, simulate, truthTable } from '../core/simulate.mjs';
+import { analyzeLogic } from '../core/logic-analyzer.mjs';
 import { autoRoute, drc, gerbers } from '../core/pcb.mjs';
 import { bom, projectDiff, resultsCSV, spice, zipFiles } from '../core/exports.mjs';
 import { toKiCad } from '../core/kicad.mjs';
@@ -18,6 +19,7 @@ const usage = `Ohmwork CLI
   simulate <file> [--mode transient|dc|ac] [--format json|csv]
     [--duration seconds] [--step seconds] [--adaptive true|false] [--from Hz] [--to Hz] [--samples N]
   truth <type>
+  logic <file> [--options analysis-options.json] [--out report.json]
   test <file>
   bom <file>
   spice <file>
@@ -37,15 +39,15 @@ Set OHMWORK_TOKEN for workspace, publish, and propose.
 `;
 
 const json = value => JSON.stringify(value,null,2)+'\n';
-const input = async path => {
+const input = async (path, parseOptions = {}) => {
   if(!path)throw new Error('Supply a project path or - for stdin');
   if(path==='-') {
     const chunks=[];
     for await (const chunk of process.stdin) chunks.push(chunk);
-    return readProjectFile(Buffer.concat(chunks).toString('utf8')).project;
+    return readProjectFile(Buffer.concat(chunks).toString('utf8'),parseOptions).project;
   }
   const text=await readFile(path,'utf8');
-  return readProjectFile(text,{filename:path}).project;
+  return readProjectFile(text,{...parseOptions,filename:path}).project;
 };
 
 async function run(args) {
@@ -75,10 +77,16 @@ async function run(args) {
     if(command==='propose'&&!options.title)throw new Error('Use --title to label the proposal');
     result=json(await workspaceRequest(url,command==='publish'?'/api/workspace':'/api/proposal',command==='publish'?'PUT':'POST',{revision:current.revision,project,...(options.title?{title:options.title}:{})}));
   } else {
-    const project=await input(path);
+    const project=await input(path,{positionlessCDL:command==='logic'});
     if(command==='validate')result=json({valid:true,name:project.name,components:project.parts.length,wires:project.wires.length});
     else if(command==='inspect')result=json({project,warnings:electricalChecks(project)});
     else if(command==='convert')result=options.format==='json'?json(project):toCDL(project);
+    else if(command==='logic') {
+      const settings=options.options ? JSON.parse(await readFile(options.options,'utf8')) : {};
+      const report=analyzeLogic(project,settings);
+      if (['invalid','blocked','limited','cancelled'].includes(report.status)) process.exitCode=1;
+      result=json(report);
+    }
     else if(command==='simulate') {
       const {mode,duration,step,from,to,samples,adaptive}=options;
       if(adaptive!==undefined&&!['true','false'].includes(adaptive))throw new Error('--adaptive expects true or false');
