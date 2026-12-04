@@ -226,6 +226,10 @@ node tools/cli.mjs logic examples/logic-full-adder.cdl --out full-adder-report.j
 
 The analyzer follows the circuit's actual connections and uses its input and output ports by default. The Stage 1 guide covers selecting signals or subsystems and reading the model diagnostics. [Digital Logic Analyzer](docs/logic-analyzer-stage1.md)
 
+Add `--minimize both` for verified minimized SOP and POS, Karnaugh maps for up to four inputs, and grouping explanations in JSON. [Maps and minimization](docs/logic-analyzer-stage2.md)
+
+For a supported synchronous circuit, use `--sequential true` to produce a state table, a state graph, and excitation equations. Use `--initial-state 00` for a two-bit circuit to analyze reachability from that encoding. [Sequential analysis](docs/logic-analyzer-stage3.md)
+
 ## Command line and agent access
 
 ### CLI

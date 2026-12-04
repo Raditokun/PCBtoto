@@ -63,6 +63,26 @@ function edge(cell,clock,active) {
   return fired;
 }
 
+/** A settled D or JK storage update on its active clock edge. */
+export function clockedBit(behavior,present,data) {
+  if (behavior==='dff') return known(data[0])?data[0]:UNKNOWN;
+  const [j,k]=data;
+  if (!known(j)||!known(k)) return UNKNOWN;
+  if (j&&k) return invert(present);
+  return j||k?j:present;
+}
+
+/** Active-low preset and clear for the modeled physical D and JK channels. */
+export function asynchronousBit(clear,preset) {
+  if (clear===0&&preset===0) return { value:UNKNOWN,q:1,nq:1 };
+  if (clear===0||preset===0) {
+    const value=Number(clear!==0);
+    return { value,q:value,nq:1-value };
+  }
+  if (!known(clear)||!known(preset)) return { value:UNKNOWN,q:UNKNOWN,nq:UNKNOWN };
+  return null;
+}
+
 function flip(part,state,read,time,dc) {
   const data = part.model.digital.behavior==='dff'?['d']:['j','k'];
   const falling = data.length===2;
@@ -74,14 +94,14 @@ function flip(part,state,read,time,dc) {
     const pre=read(`${i}pre`),clear=read(`${i}clr`);
     const pins=data.map(key=>`${i}${key}`);
     const since=time-store.edgeTime;
-    if (pre===0 && clear===0) {
-      store.value=UNKNOWN;
-      output[`${i}q`]=output[`${i}nq`]=1;
+    const asynchronous=asynchronousBit(clear,pre);
+    if (asynchronous) {
+      store.value=asynchronous.value;
+      output[`${i}q`]=asynchronous.q;
+      output[`${i}nq`]=asynchronous.nq;
       continue;
     }
-    if (clear===0 || pre===0) store.value=clear===0?0:1;
-    else if (!known(pre)||!known(clear)) store.value=UNKNOWN;
-    else if (!dc && since>epsilon && since+epsilon<part.props.hold*seconds && pins.some(pin=>Math.abs((state.changed[pin]??-Infinity)-time)<=epsilon)) {
+    if (!dc && since>epsilon && since+epsilon<part.props.hold*seconds && pins.some(pin=>Math.abs((state.changed[pin]??-Infinity)-time)<=epsilon)) {
       store.value=UNKNOWN;
       state.violations.push(`${part.id} channel ${i} violated hold time. Keep ${pins.join('/')} stable after the active clock edge.`);
     } else if (fired&&!dc) {
@@ -89,13 +109,7 @@ function flip(part,state,read,time,dc) {
       if (pins.some(pin=>time-(state.changed[pin]??-Infinity)+epsilon<part.props.setup*seconds)) {
         store.value=UNKNOWN;
         state.violations.push(`${part.id} channel ${i} violated setup time. Set ${pins.join('/')} before the active clock edge.`);
-      } else if (!falling) store.value=read(pins[0]);
-      else {
-        const [j,k]=pins.map(read);
-        if (!known(j)||!known(k)) store.value=UNKNOWN;
-        else if (j&&k) store.value=invert(store.value);
-        else if (j||k) store.value=j;
-      }
+      } else store.value=clockedBit(part.model.digital.behavior,store.value,pins.map(read));
     }
     output[`${i}q`]=store.value;
     output[`${i}nq`]=invert(store.value);

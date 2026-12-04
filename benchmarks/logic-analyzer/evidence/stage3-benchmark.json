@@ -1,0 +1,206 @@
+{
+  "node": "v24.22.3",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "warmups": 5,
+  "calls": 30,
+  "cases": [
+    {
+      "name": "D flip-flop",
+      "stateBits": 1,
+      "inputBits": 1,
+      "states": 2,
+      "transitions": 4,
+      "verifiedTransitions": 4,
+      "reachable": 2,
+      "statuses": [
+        "verified",
+        "limited",
+        "cancelled"
+      ],
+      "reportBytes": 9675,
+      "work": 117,
+      "minimizationWork": 82,
+      "classify": {
+        "medianMs": 0.09,
+        "p95Ms": 0.16,
+        "maxMs": 0.38,
+        "sampledPeakRssMiB": 44,
+        "sampledHeapGrowthMiB": 1.34,
+        "retainedHeapDeltaMiB": -0.23
+      },
+      "analysis": {
+        "medianMs": 0.26,
+        "p95Ms": 0.56,
+        "maxMs": 0.81,
+        "sampledPeakRssMiB": 45.09,
+        "sampledHeapGrowthMiB": 2.05,
+        "retainedHeapDeltaMiB": 0.08
+      },
+      "minimization": {
+        "medianMs": 0.28,
+        "p95Ms": 0.63,
+        "maxMs": 0.69,
+        "sampledPeakRssMiB": 46.27,
+        "sampledHeapGrowthMiB": 2.04,
+        "retainedHeapDeltaMiB": 0.02
+      },
+      "combined": {
+        "medianMs": 0.68,
+        "p95Ms": 1.77,
+        "maxMs": 2.19,
+        "sampledPeakRssMiB": 49.21,
+        "sampledHeapGrowthMiB": 2.04,
+        "retainedHeapDeltaMiB": 0.09
+      }
+    },
+    {
+      "name": "Two-bit counter",
+      "stateBits": 2,
+      "inputBits": 0,
+      "states": 4,
+      "transitions": 4,
+      "verifiedTransitions": 4,
+      "reachable": 4,
+      "statuses": [
+        "verified",
+        "limited",
+        "cancelled"
+      ],
+      "reportBytes": 19392,
+      "work": 193,
+      "minimizationWork": 190,
+      "classify": {
+        "medianMs": 0.13,
+        "p95Ms": 0.33,
+        "maxMs": 0.33,
+        "sampledPeakRssMiB": 46.51,
+        "sampledHeapGrowthMiB": 1.96,
+        "retainedHeapDeltaMiB": 0
+      },
+      "analysis": {
+        "medianMs": 0.31,
+        "p95Ms": 0.61,
+        "maxMs": 0.64,
+        "sampledPeakRssMiB": 46.62,
+        "sampledHeapGrowthMiB": 1.98,
+        "retainedHeapDeltaMiB": 0.01
+      },
+      "minimization": {
+        "medianMs": 0.57,
+        "p95Ms": 0.85,
+        "maxMs": 1.02,
+        "sampledPeakRssMiB": 48.71,
+        "sampledHeapGrowthMiB": 2.28,
+        "retainedHeapDeltaMiB": 0.12
+      },
+      "combined": {
+        "medianMs": 1.14,
+        "p95Ms": 1.71,
+        "maxMs": 1.84,
+        "sampledPeakRssMiB": 48.38,
+        "sampledHeapGrowthMiB": 1.96,
+        "retainedHeapDeltaMiB": 0.09
+      }
+    },
+    {
+      "name": "Three-bit up/down counter",
+      "stateBits": 3,
+      "inputBits": 1,
+      "states": 8,
+      "transitions": 16,
+      "verifiedTransitions": 16,
+      "reachable": 8,
+      "statuses": [
+        "verified",
+        "limited",
+        "cancelled"
+      ],
+      "reportBytes": 76827,
+      "work": 1438,
+      "minimizationWork": 3214,
+      "classify": {
+        "medianMs": 0.28,
+        "p95Ms": 0.55,
+        "maxMs": 0.59,
+        "sampledPeakRssMiB": 53.5,
+        "sampledHeapGrowthMiB": 3.97,
+        "retainedHeapDeltaMiB": 0.08
+      },
+      "analysis": {
+        "medianMs": 0.92,
+        "p95Ms": 1.43,
+        "maxMs": 1.54,
+        "sampledPeakRssMiB": 54.75,
+        "sampledHeapGrowthMiB": 4.07,
+        "retainedHeapDeltaMiB": 0.05
+      },
+      "minimization": {
+        "medianMs": 2.23,
+        "p95Ms": 3.11,
+        "maxMs": 3.19,
+        "sampledPeakRssMiB": 55.86,
+        "sampledHeapGrowthMiB": 4,
+        "retainedHeapDeltaMiB": 0.07
+      },
+      "combined": {
+        "medianMs": 4.12,
+        "p95Ms": 5.02,
+        "maxMs": 5.33,
+        "sampledPeakRssMiB": 58.23,
+        "sampledHeapGrowthMiB": 6.61,
+        "retainedHeapDeltaMiB": -0.01
+      }
+    },
+    {
+      "name": "Four-bit up/down counter",
+      "stateBits": 4,
+      "inputBits": 1,
+      "states": 16,
+      "transitions": 32,
+      "verifiedTransitions": 32,
+      "reachable": 16,
+      "statuses": [
+        "verified",
+        "limited",
+        "cancelled"
+      ],
+      "reportBytes": 115973,
+      "work": 4077,
+      "minimizationWork": 22238,
+      "classify": {
+        "medianMs": 0.22,
+        "p95Ms": 0.36,
+        "maxMs": 0.43,
+        "sampledPeakRssMiB": 64,
+        "sampledHeapGrowthMiB": 5.49,
+        "retainedHeapDeltaMiB": -0.05
+      },
+      "analysis": {
+        "medianMs": 1.24,
+        "p95Ms": 1.82,
+        "maxMs": 1.97,
+        "sampledPeakRssMiB": 64.7,
+        "sampledHeapGrowthMiB": 7.72,
+        "retainedHeapDeltaMiB": 0.02
+      },
+      "minimization": {
+        "medianMs": 3.64,
+        "p95Ms": 6.23,
+        "maxMs": 7.24,
+        "sampledPeakRssMiB": 67.04,
+        "sampledHeapGrowthMiB": 8.05,
+        "retainedHeapDeltaMiB": 0.13
+      },
+      "combined": {
+        "medianMs": 5.62,
+        "p95Ms": 9.08,
+        "maxMs": 9.18,
+        "sampledPeakRssMiB": 67.38,
+        "sampledHeapGrowthMiB": 8.32,
+        "retainedHeapDeltaMiB": 0.03
+      }
+    }
+  ]
+}

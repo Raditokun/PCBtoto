@@ -120,7 +120,9 @@ test('a real Full candidate that blocks a mapped junction falls back to the gene
 test('Full cleanup falls back when matching labels hide a proposed physical open', () => {
   const { source, options } = scenario('voltage-divider/bb400');
   const initial = generateBreadboard(source, options);
-  const final = generateBreadboard(source, { ...options, optimization: { mode: 'full' } });
+  // This regression needs the optimizer to reach logical validation even under parallel test load.
+  const final = generateBreadboard(source, { ...options, limits: { ...options.limits, maxTimeMs: 4000 },
+    optimization: { mode: 'full', limits: { timeMs: 3000 } } });
   assert.equal(final.optimization.status, 'fallback');
   assert.equal(final.optimization.reason, 'logical-validation');
   assert.ok(final.optimization.attempts[0].issues.some(issue => issue.code === 'net-open'));

@@ -1,0 +1,15 @@
+circuit "Two-bit synchronous counter"
+board off
+part Hi dff
+part Lo dff
+part Toggle not
+part Carry xor
+wire Hi.clk Lo.clk
+wire Lo.q Toggle.a
+wire Toggle.q Lo.d
+wire Hi.q Carry.a
+wire Lo.q Carry.b
+wire Carry.q Hi.d
+port input "Clock" Hi.clk
+port output "High bit" Hi.q
+port output "Low bit" Lo.q

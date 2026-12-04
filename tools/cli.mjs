@@ -19,7 +19,8 @@ const usage = `Ohmwork CLI
   simulate <file> [--mode transient|dc|ac] [--format json|csv]
     [--duration seconds] [--step seconds] [--adaptive true|false] [--from Hz] [--to Hz] [--samples N]
   truth <type>
-  logic <file> [--options analysis-options.json] [--out report.json]
+  logic <file> [--sequential true|false] [--initial-state bits|reset|preset]
+    [--minimize sop|pos|both] [--options analysis-options.json] [--out report.json]
   test <file>
   bom <file>
   spice <file>
@@ -83,8 +84,29 @@ async function run(args) {
     else if(command==='convert')result=options.format==='json'?json(project):toCDL(project);
     else if(command==='logic') {
       const settings=options.options ? JSON.parse(await readFile(options.options,'utf8')) : {};
+      if(options.sequential!==undefined || options['initial-state']!==undefined) {
+        if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw new Error('Logic options must be a JSON object.');
+        if (options.sequential!==undefined && !['true','false'].includes(options.sequential)) throw new Error('--sequential expects true or false.');
+        if (options.sequential==='false' && options['initial-state']!==undefined) throw new Error('An initial state requires sequential analysis.');
+        const requested=settings.sequential;
+        settings.sequential=options.sequential==='false' ? false : {
+          ...(requested && typeof requested==='object' && !Array.isArray(requested) ? requested : {}),
+          ...(options['initial-state']===undefined ? {} : { initialState:options['initial-state'] })
+        };
+      }
+      if(options.minimize!==undefined) {
+        if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('Logic options must be a JSON object.');
+        if (settings.sequential===true) settings.sequential={};
+        const target=settings.sequential && typeof settings.sequential==='object' && !Array.isArray(settings.sequential) ?
+          settings.sequential : settings;
+        const requested=target.minimize;
+        const configured=requested && typeof requested==='object' && !Array.isArray(requested) ? requested : {};
+        target.minimize={ ...configured,form:options.minimize };
+      }
       const report=analyzeLogic(project,settings);
       if (['invalid','blocked','limited','cancelled'].includes(report.status)) process.exitCode=1;
+      if (['invalid','unverified','cancelled'].includes(report.minimization?.status)) process.exitCode=1;
+      if (['invalid','blocked','unverified','limited','cancelled'].includes(report.sequential?.status)) process.exitCode=1;
       result=json(report);
     }
     else if(command==='simulate') {

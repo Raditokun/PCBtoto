@@ -41,3 +41,11 @@ Use the existing circuit model for assembly geometry and the logical source as e
 ## ADR-010 · 2026-12-04 · Derive Boolean reports from shared logic models
 
 Use project connectivity and the simulation kernels to evaluate selected logic outputs. Trace individual channels and preserve the distinction between the modeled result, a user-declared don't-care, and an exact structural or canonical expression. Check extracted structural equations independently for every binary row. Treat timing and state transitions as separate later stages. [Stage 1 design and scope](logic-analyzer-stage1.md)
+
+## ADR-011 · 2026-12-04 · Add bounded exact minimization to the evaluated report
+
+Keep minimization opt-in. Use Quine–McCluskey to enumerate prime implicants, then find a cover that minimizes terms and, among those covers, literals. Keep don't-care masks separate from the modeled rows. Check the emitted maps, groups, and equations independently. Publish exactness only after the cover search completes within the aggregate request limits. [Stage 2 design and evidence](logic-analyzer-stage2.md)
+
+## ADR-012 · 2026-12-04 · Sample synchronous storage atomically
+
+Reuse the topological settling plan and simulator D/JK characteristic updates. Sample every excitation input from one present-state snapshot, then commit all next bits and settle the outputs. Keep reachability conditional on an explicit initialization and keep asynchronous events separate from clocked transitions. Verify the graph and any jointly minimized excitation equations against the modeled rows. [Stage 3 design and evidence](logic-analyzer-stage3.md)

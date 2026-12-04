@@ -1,0 +1,7 @@
+circuit "D flip-flop"
+board off
+part Q dff
+port input "Clock" Q.clk
+port input "Data" Q.d
+port output "Q" Q.q
+port output "Q bar" Q.nq

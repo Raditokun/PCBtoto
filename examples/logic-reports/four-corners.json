@@ -1,0 +1,345 @@
+{
+  "version": 1,
+  "variables": [
+    {
+      "id": "A",
+      "label": "A"
+    },
+    {
+      "id": "B",
+      "label": "B"
+    },
+    {
+      "id": "C",
+      "label": "C"
+    },
+    {
+      "id": "D",
+      "label": "D"
+    }
+  ],
+  "status": "exact",
+  "map": {
+    "rowVariables": [
+      "A",
+      "B"
+    ],
+    "columnVariables": [
+      "C",
+      "D"
+    ],
+    "rowCodes": [
+      "00",
+      "01",
+      "11",
+      "10"
+    ],
+    "columnCodes": [
+      "00",
+      "01",
+      "11",
+      "10"
+    ],
+    "cells": [
+      {
+        "row": 0,
+        "column": 0,
+        "index": 0,
+        "binary": "0000",
+        "value": 1,
+        "dontCare": false,
+        "display": 1,
+        "minterm": 0,
+        "maxterm": null
+      },
+      {
+        "row": 0,
+        "column": 1,
+        "index": 1,
+        "binary": "0001",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 1
+      },
+      {
+        "row": 0,
+        "column": 2,
+        "index": 3,
+        "binary": "0011",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 3
+      },
+      {
+        "row": 0,
+        "column": 3,
+        "index": 2,
+        "binary": "0010",
+        "value": 1,
+        "dontCare": false,
+        "display": 1,
+        "minterm": 2,
+        "maxterm": null
+      },
+      {
+        "row": 1,
+        "column": 0,
+        "index": 4,
+        "binary": "0100",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 4
+      },
+      {
+        "row": 1,
+        "column": 1,
+        "index": 5,
+        "binary": "0101",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 5
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "index": 7,
+        "binary": "0111",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 7
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "index": 6,
+        "binary": "0110",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 6
+      },
+      {
+        "row": 2,
+        "column": 0,
+        "index": 12,
+        "binary": "1100",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 12
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "index": 13,
+        "binary": "1101",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 13
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "index": 15,
+        "binary": "1111",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 15
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "index": 14,
+        "binary": "1110",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 14
+      },
+      {
+        "row": 3,
+        "column": 0,
+        "index": 8,
+        "binary": "1000",
+        "value": 1,
+        "dontCare": false,
+        "display": 1,
+        "minterm": 8,
+        "maxterm": null
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "index": 9,
+        "binary": "1001",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 9
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "index": 11,
+        "binary": "1011",
+        "value": 0,
+        "dontCare": false,
+        "display": 0,
+        "minterm": null,
+        "maxterm": 11
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "index": 10,
+        "binary": "1010",
+        "value": 1,
+        "dontCare": false,
+        "display": 1,
+        "minterm": 10,
+        "maxterm": null
+      }
+    ]
+  },
+  "forms": {
+    "sop": {
+      "form": "sop",
+      "status": "exact",
+      "cost": {
+        "terms": 1,
+        "literals": 2
+      },
+      "primes": [
+        {
+          "id": "sop:-0-0",
+          "pattern": "-0-0",
+          "literalCount": 2,
+          "requiredRows": [
+            0,
+            2,
+            8,
+            10
+          ],
+          "essential": true
+        }
+      ],
+      "groups": [
+        {
+          "id": "sop:-0-0",
+          "pattern": "-0-0",
+          "essential": true,
+          "size": 4,
+          "includedRows": [
+            0,
+            2,
+            8,
+            10
+          ],
+          "fixed": [
+            {
+              "variable": 1,
+              "value": 0
+            },
+            {
+              "variable": 3,
+              "value": 0
+            }
+          ],
+          "eliminated": [
+            0,
+            2
+          ],
+          "requiredRows": [
+            0,
+            2,
+            8,
+            10
+          ],
+          "dontCareRows": [],
+          "term": {
+            "literals": [
+              {
+                "variable": 1,
+                "negated": true
+              },
+              {
+                "variable": 3,
+                "negated": true
+              }
+            ],
+            "text": "NOT B AND NOT D",
+            "latex": "\\lnot \\text{B} \\land \\lnot \\text{D}"
+          },
+          "explanation": "Covers minterms 0, 2, 8, 10. Fixed variables are \"B\" = 0, \"D\" = 0. Eliminates \"A\", \"C\" because both values occur within the group. The resulting term is NOT B AND NOT D.",
+          "cells": [
+            {
+              "row": 0,
+              "column": 0,
+              "index": 0
+            },
+            {
+              "row": 0,
+              "column": 3,
+              "index": 2
+            },
+            {
+              "row": 3,
+              "column": 0,
+              "index": 8
+            },
+            {
+              "row": 3,
+              "column": 3,
+              "index": 10
+            }
+          ],
+          "axes": {
+            "rows": [
+              0,
+              3
+            ],
+            "columns": [
+              0,
+              3
+            ],
+            "wrapsRows": true,
+            "wrapsColumns": true
+          }
+        }
+      ],
+      "alternatives": [],
+      "equation": {
+        "text": "NOT B AND NOT D",
+        "latex": "\\lnot \\text{B} \\land \\lnot \\text{D}"
+      },
+      "verification": {
+        "equivalent": true,
+        "minimality": "proven"
+      }
+    }
+  },
+  "metrics": {
+    "work": 72,
+    "peakIntermediate": 8,
+    "primeCandidates": 1,
+    "coverNodes": 1
+  }
+}

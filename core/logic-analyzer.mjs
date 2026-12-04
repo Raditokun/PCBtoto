@@ -1,9 +1,11 @@
+import { minimizeLogicReport } from './boolean-minimization.mjs';
+import { binary, canonicalBoolean, settleLogic, symbol } from './logic-evaluation.mjs';
 import { describeLogic } from './logic-models.mjs';
+import { analyzeSequential, sequentialUnavailable } from './sequential-analysis.mjs';
 import { buildNets, definition, parseCDL, validateProject } from './project.mjs';
 
 const limits = { maxInputs: [8, 10], maxOutputs: [16, 32], maxRows: [256, 1024], maxDepth: [128, 512],
   maxWork: [100000, 500000], maxReportBytes: [4000000, 16000000], maxTimeMs: [1500, 10000] };
-const binary = value => value === 0 || value === 1;
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const plain = value => value && typeof value === 'object' && !Array.isArray(value);
 const partId = pin => pin.split('.')[0];
@@ -159,7 +161,7 @@ function inspect(project, options, config, check) {
   }
 
   const supplyChecked = new Set(), visiting = new Set(), resolved = new Map(), usedInputs = new Set(), timedDrivers = new Set();
-  const order = [], stateGroups = new Map(), usedParts = new Set();
+  const order = [], stateGroups = new Map(), usedParts = new Set(), supplyVoltages = new Map();
   function checkSupply(driver) {
     const { part, model } = driver;
     if (!model.power || supplyChecked.has(part.id)) return;
@@ -170,6 +172,7 @@ function inspect(project, options, config, check) {
     const negativePin = `${part.id}.${negative}`;
     const negativeNet = pinNet.get(negativePin);
     const supply = voltageOn(positiveNet, endpoint);
+    supplyVoltages.set(part.id,supply);
     const grounded = negativeNet === reference && voltageOn(negativeNet, negativePin) === 0;
     const loads = [...facts(positiveNet).unsupported, ...facts(negativeNet).unsupported];
     if (loads.length) issue('unsupported-supply-net', endpoint, `${part.id} shares its supply with unsupported circuitry at ${loads.join(', ')}.`);
@@ -232,7 +235,8 @@ function inspect(project, options, config, check) {
     }
     if (waveforms.length) {
       timedDrivers.add(waveforms[0]);
-      resolved.set(net, { kind: 'timed' });
+      const part = inventory.get(partId(waveforms[0])).part;
+      resolved.set(net, { kind:'timed', source:waveforms[0], part, changing:timed.has(part.id) });
       return;
     }
     const driver = drivers[0];
@@ -246,7 +250,7 @@ function inspect(project, options, config, check) {
     if (driver.cell.kind === 'state') {
       const group = `${driver.part.id}:${driver.cell.group}`;
       if (!stateGroups.has(group)) stateGroups.set(group, driver);
-      resolved.set(net, { kind: 'state' });
+      resolved.set(net, { kind:'state', group, driver });
       return;
     }
     if (visiting.size >= config.maxDepth) limit('The logic cone is too deep. Select a smaller subsystem.');
@@ -297,14 +301,12 @@ function inspect(project, options, config, check) {
   }
   const classification = state.length ? (order.length ? 'mixed' : 'sequential') :
     order.length || (outputs.length && !diagnostics.length) ? 'combinational' : 'unsupported';
-  return { classification, diagnostics, inputs, outputs, order, resolved, state,
+  return { classification, diagnostics, inputs, outputs, order, resolved, state, stateGroups, pinNet, reference, supplyVoltages,
     clockDomains: [...clockNets].map(([net, clocks]) => ({ net: net.id, clocks })),
     coverage: { parts: [...usedParts].sort(compare), scope: selectedParts ? 'selected-parts' : 'output-cones' } };
 }
 
 const column = ({ pin, label, net }) => ({ pin, label, net: net.id });
-const symbol = label => /^[A-Za-z_]\w*(?:[.-][\w-]+)*$/.test(label) && !['AND','OR','XOR','NOT'].includes(label) ?
-  label : JSON.stringify(label);
 
 function mapExpression(expression, resolve) {
   if (Array.isArray(expression)) return [expression[0], ...expression.slice(1).map(term => mapExpression(term, resolve))];
@@ -342,32 +344,6 @@ function dontCareRows(request, outputs, rowCount) {
   return masks;
 }
 
-function canonical(rows, index, names, check) {
-  const ones = [], zeros = [], unknownRows = [], highImpedanceRows = [];
-  for (const row of rows) {
-    const value = row.outputs[index];
-    (value === 1 ? ones : value === 0 ? zeros : value === 'Z' ? highImpedanceRows : unknownRows).push(row.index);
-  }
-  if (unknownRows.length || highImpedanceRows.length) return { unknownRows, highImpedanceRows };
-  const high = new Set(ones), low = new Set(zeros);
-  for (const { inputs, outputs } of rows) {
-    check();
-    const address = inputs.reduce((value, level) => value * 2 + level, 0);
-    if (Number(high.has(address)) !== outputs[index] || Number(!low.has(address)) !== outputs[index]) {
-      throw new AnalysisStopped('blocked', 'equation-verification', 'A canonical equation disagreed with the evaluated truth table.');
-    }
-  }
-  function form(indices, sop) {
-    if (!indices.length) return sop ? '0' : '1';
-    if (!names.length) return sop ? '1' : '0';
-    return indices.map(i => {
-      const terms = rows[i].inputs.map((value, slot) => Boolean(value) === sop ? names[slot] : `NOT ${names[slot]}`);
-      return terms.length === 1 ? terms[0] : `(${terms.join(sop ? ' AND ' : ' OR ')})`;
-    }).join(sop ? ' OR ' : ' AND ');
-  }
-  return { canonical: { minterms: ones, maxterms: zeros, sop: form(ones, true), pos: form(zeros, false) } };
-}
-
 function enumerate(cone, options, config, check) {
   const { inputs, outputs, order, resolved } = cone;
   const rowCount = 2 ** inputs.length;
@@ -392,24 +368,15 @@ function enumerate(cone, options, config, check) {
     const values = new Map(constants);
     inputs.forEach(({ net }, slot) => values.set(net, digits[slot]));
     const algebra = new Map(values);
-    const modeled = new Map();
-    for (const { net, driver, inputs: operands } of order) {
-      const { cell, logic, part } = driver;
-      // Reuse evaluation across channels only when the same active input subset was read.
-      const key = part.id + '/' + cell.inputs.join(',');
-      if (!modeled.has(key)) modeled.set(key, logic.evaluate(pin => {
-        const value = values.get(operands.get(pin));
-        return binary(value) ? value : 'X';
-      }));
-      const level = modeled.get(key)[cell.pin] ?? 'X';
-      values.set(net, level);
+    settleLogic(order,values,(net,driver,operands,level) => {
+      const { cell } = driver;
       const computed = cell.expression && expressionValue(cell.expression, pin => algebra.get(operands.get(pin)));
       if (binary(computed) && binary(level) && computed !== level) {
         throw new AnalysisStopped('blocked', 'equation-verification', `The structure extracted for ${driver.endpoint} disagreed with the simulation model.`);
       }
       if (binary(computed) && computed === level) algebra.set(net, computed);
       else badStructure.add(net);
-    }
+    });
     rows.push({ index, binary: digits.join(''), inputs: digits, outputs: outputs.map(({ net }) => values.get(net)) });
   }
   const terminals = new Map(inputs.map(item => [item.net, item.pin]));
@@ -423,7 +390,9 @@ function enumerate(cone, options, config, check) {
     definitions.push({ pin: driver.endpoint, expression, text: formatExpression(expression, ref => names.get(ref) ?? ref) });
   }
   const functions = outputs.map(({ net, pin }, index) => {
-    const result = canonical(rows, index, inputs.map(({ label }) => symbol(label)), check);
+    const result = canonicalBoolean(rows,index,inputs.map(({ label }) => symbol(label)),check,() => {
+      throw new AnalysisStopped('blocked','equation-verification','A canonical equation disagreed with the evaluated truth table.');
+    });
     const dontCares = masks.get(pin) ?? [];
     const excluded = new Set(dontCares);
     const minterms = [], maxterms = [];
@@ -439,8 +408,7 @@ function enumerate(cone, options, config, check) {
   return { rows, functions, structuralDefinitions: definitions };
 }
 
-/** Classify and, where supported, exhaustively analyze the selected outputs of a version 1 project or CDL circuit. */
-export function analyzeLogic(source, options = {}) {
+function analyzeCircuit(source, options) {
   let summary;
   try {
     if (!plain(options) || (options.shouldCancel !== undefined && typeof options.shouldCancel !== 'function') ||
@@ -458,16 +426,31 @@ export function analyzeLogic(source, options = {}) {
     summary = { version: 1, project: project.name, classification, coverage, inputs: inputs.map(column), outputs: outputs.map(column),
       state, clockDomains, assumptions, diagnostics };
     check();
-    if (diagnostics.length) return { ...summary, status: 'blocked' };
-    if (state.length) return { ...summary, status: 'classified', diagnostics: [{
-      code: 'sequential-analysis-pending', message: 'Use state transitions for these clocked or latched outputs. Stage 1 classifies them.'
-    }] };
+    const requested = options.sequential !== undefined && options.sequential !== false;
+    if (diagnostics.length) return { ...summary, status:'blocked',
+      ...(requested ? { sequential:analyzeSequential(cone,options) } : {}) };
+    if (state.length) {
+      if (requested) return { ...summary,status:'classified',sequential:analyzeSequential(cone,options) };
+      return { ...summary, status: 'classified', diagnostics: [{
+        code: 'sequential-analysis-pending', message: 'Use state transitions for these clocked or latched outputs. Stage 1 classifies them.'
+      }] };
+    }
     const table = enumerate(cone, options, config, check);
     const complete = table.functions.every(item => item.verified);
-    return { ...summary, status: complete ? 'verified' : 'partial', ...table };
+    return { ...summary, status: complete ? 'verified' : 'partial', ...table,
+      ...(requested ? { sequential:sequentialUnavailable() } : {}) };
   } catch (error) {
     if (!(error instanceof AnalysisStopped)) throw error;
     return { version: 1, classification: 'unsupported', ...summary, status: error.status,
       diagnostics: [...(summary?.diagnostics ?? []), { code: error.code, message: error.message }] };
   }
+}
+
+/** Analyze the selected outputs of a version 1 project or CDL circuit, with optional Boolean minimization. */
+export function analyzeLogic(source, options = {}) {
+  const report = analyzeCircuit(source,options);
+  const request = options?.minimize;
+  if (request === undefined || request === false) return report;
+  const { signal,shouldCancel } = options;
+  return { ...report,minimization:minimizeLogicReport(report,request,{ signal,shouldCancel }) };
 }

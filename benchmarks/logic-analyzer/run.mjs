@@ -2,17 +2,9 @@ import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { analyzeLogic } from '../../core/logic-analyzer.mjs';
 import { parseCDL } from '../../core/project.mjs';
+import { parity } from './fixtures.mjs';
 
 if (!globalThis.gc) throw new Error('Run with node --expose-gc benchmarks/logic-analyzer/run.mjs');
-
-function parity(count) {
-  const lines = ['circuit "Parity chain"', 'board off', 'part P1 xor', 'port input "A1" P1.a', 'port input "A2" P1.b'];
-  for (let i = 2; i < count; i++) {
-    lines.push(`part P${i} xor`, `wire P${i-1}.q P${i}.a`, `port input "A${i+1}" P${i}.b`);
-  }
-  lines.push(`port output "Parity" P${count-1}.q`);
-  return lines.join('\n');
-}
 
 const fixtures = [
   { id: 'full-adder', source: readFileSync(new URL('../../examples/logic-full-adder.cdl', import.meta.url), 'utf8') },

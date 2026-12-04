@@ -1,0 +1,7 @@
+circuit "2-to-1 multiplexer"
+board off
+part U mux
+port input "Select" U.sel
+port input "A" U.a
+port input "B" U.b
+port output "Y" U.q

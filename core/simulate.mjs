@@ -1,7 +1,7 @@
 import { logicTypes } from './catalog.mjs';
 import { buildNets, definition, validateProject } from './project.mjs';
 import { analogBranches, transformerAdmittance, updateAnalog } from './analog.mjs';
-import { digitalLevels, driverSpecs, idealLogicOutputs, nextDigitalEvent, powered, powerVoltage, updateChip } from './digital.mjs';
+import { clockedBit, digitalLevels, driverSpecs, idealLogicOutputs, nextDigitalEvent, powered, powerVoltage, updateChip } from './digital.mjs';
 import { advancedChecks } from './erc.mjs';
 import { displayReadout, stepDisplay } from './display-models.mjs';
 
@@ -177,13 +177,8 @@ function updateSequence(part, voltages, state) {
   const previous = state.value;
   if (part.type === 'counter' && read('reset')) state.value = 0;
   else if (state.clock !== null && state.clock !== clock) {
-    if (part.type === 'jk' && !clock) {
-      const j = read('j');
-      const k = read('k');
-      if (j && k) state.value ^= 1;
-      else if (j || k) state.value = Number(j);
-    }
-    if (clock && part.type === 'dff') state.value = Number(read('d'));
+    if (!clock && part.type === 'jk') state.value = clockedBit('jk',state.value,[Number(read('j')),Number(read('k'))]);
+    if (clock && part.type === 'dff') state.value = clockedBit('dff',state.value,[Number(read('d'))]);
     if (clock && part.type === 'counter') state.value = (state.value + 1) % 16;
     if (clock && part.type === 'register') state.value = [0,1,2,3].reduce((value, i) => value | (Number(read(`d${i}`)) << i), 0);
   }

@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "project": "2-to-1 multiplexer",
+  "classification": "combinational",
+  "coverage": {
+    "parts": [
+      "U"
+    ],
+    "scope": "output-cones"
+  },
+  "inputs": [
+    {
+      "pin": "U.sel",
+      "label": "Select",
+      "net": "N4"
+    },
+    {
+      "pin": "U.a",
+      "label": "A",
+      "net": "N1"
+    },
+    {
+      "pin": "U.b",
+      "label": "B",
+      "net": "N2"
+    }
+  ],
+  "outputs": [
+    {
+      "pin": "U.q",
+      "label": "Y",
+      "net": "N3"
+    }
+  ],
+  "state": [],
+  "clockDomains": [],
+  "assumptions": [
+    "Stage 1 evaluates settled, ideal logic levels using the project’s modeled connectivity.",
+    "Physical logic models use checked DC supplies. Signals assume compatible drive levels without loading or timing effects.",
+    "Results describe the simulated circuit under these assumptions. Reachability and hardware behavior require additional analysis."
+  ],
+  "diagnostics": [],
+  "status": "verified",
+  "rows": [
+    {
+      "index": 0,
+      "binary": "000",
+      "inputs": [
+        0,
+        0,
+        0
+      ],
+      "outputs": [
+        0
+      ]
+    },
+    {
+      "index": 1,
+      "binary": "001",
+      "inputs": [
+        0,
+        0,
+        1
+      ],
+      "outputs": [
+        0
+      ]
+    },
+    {
+      "index": 2,
+      "binary": "010",
+      "inputs": [
+        0,
+        1,
+        0
+      ],
+      "outputs": [
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "binary": "011",
+      "inputs": [
+        0,
+        1,
+        1
+      ],
+      "outputs": [
+        1
+      ]
+    },
+    {
+      "index": 4,
+      "binary": "100",
+      "inputs": [
+        1,
+        0,
+        0
+      ],
+      "outputs": [
+        0
+      ]
+    },
+    {
+      "index": 5,
+      "binary": "101",
+      "inputs": [
+        1,
+        0,
+        1
+      ],
+      "outputs": [
+        1
+      ]
+    },
+    {
+      "index": 6,
+      "binary": "110",
+      "inputs": [
+        1,
+        1,
+        0
+      ],
+      "outputs": [
+        0
+      ]
+    },
+    {
+      "index": 7,
+      "binary": "111",
+      "inputs": [
+        1,
+        1,
+        1
+      ],
+      "outputs": [
+        1
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "pin": "U.q",
+      "verified": true,
+      "canonical": {
+        "minterms": [
+          2,
+          3,
+          5,
+          7
+        ],
+        "maxterms": [
+          0,
+          1,
+          4,
+          6
+        ],
+        "sop": "(NOT Select AND A AND NOT B) OR (NOT Select AND A AND B) OR (Select AND NOT A AND B) OR (Select AND A AND B)",
+        "pos": "(Select OR A OR B) AND (Select OR A OR NOT B) AND (NOT Select OR A OR B) AND (NOT Select OR NOT A OR B)"
+      },
+      "notation": {
+        "minterms": [
+          2,
+          3,
+          5,
+          7
+        ],
+        "maxterms": [
+          0,
+          1,
+          4,
+          6
+        ],
+        "dontCares": []
+      },
+      "structural": {
+        "ref": "U.q",
+        "text": "U.q"
+      }
+    }
+  ],
+  "structuralDefinitions": [
+    {
+      "pin": "U.q",
+      "expression": [
+        "OR",
+        [
+          "AND",
+          [
+            "NOT",
+            "U.sel"
+          ],
+          "U.a"
+        ],
+        [
+          "AND",
+          "U.sel",
+          "U.b"
+        ]
+      ],
+      "text": "((NOT Select AND A) OR (Select AND B))"
+    }
+  ],
+  "minimization": {
+    "version": 1,
+    "status": "exact",
+    "variables": [
+      {
+        "id": "U.sel",
+        "label": "Select"
+      },
+      {
+        "id": "U.a",
+        "label": "A"
+      },
+      {
+        "id": "U.b",
+        "label": "B"
+      }
+    ],
+    "outputs": [
+      {
+        "pin": "U.q",
+        "label": "Y",
+        "status": "exact",
+        "map": {
+          "rowVariables": [
+            "U.sel"
+          ],
+          "columnVariables": [
+            "U.a",
+            "U.b"
+          ],
+          "rowCodes": [
+            "0",
+            "1"
+          ],
+          "columnCodes": [
+            "00",
+            "01",
+            "11",
+            "10"
+          ],
+          "cells": [
+            {
+              "row": 0,
+              "column": 0,
+              "index": 0,
+              "binary": "000",
+              "value": 0,
+              "dontCare": false,
+              "display": 0,
+              "minterm": null,
+              "maxterm": 0
+            },
+            {
+              "row": 0,
+              "column": 1,
+              "index": 1,
+              "binary": "001",
+              "value": 0,
+              "dontCare": false,
+              "display": 0,
+              "minterm": null,
+              "maxterm": 1
+            },
+            {
+              "row": 0,
+              "column": 2,
+              "index": 3,
+              "binary": "011",
+              "value": 1,
+              "dontCare": false,
+              "display": 1,
+              "minterm": 3,
+              "maxterm": null
+            },
+            {
+              "row": 0,
+              "column": 3,
+              "index": 2,
+              "binary": "010",
+              "value": 1,
+              "dontCare": false,
+              "display": 1,
+              "minterm": 2,
+              "maxterm": null
+            },
+            {
+              "row": 1,
+              "column": 0,
+              "index": 4,
+              "binary": "100",
+              "value": 0,
+              "dontCare": false,
+              "display": 0,
+              "minterm": null,
+              "maxterm": 4
+            },
+            {
+              "row": 1,
+              "column": 1,
+              "index": 5,
+              "binary": "101",
+              "value": 1,
+              "dontCare": false,
+              "display": 1,
+              "minterm": 5,
+              "maxterm": null
+            },
+            {
+              "row": 1,
+              "column": 2,
+              "index": 7,
+              "binary": "111",
+              "value": 1,
+              "dontCare": false,
+              "display": 1,
+              "minterm": 7,
+              "maxterm": null
+            },
+            {
+              "row": 1,
+              "column": 3,
+              "index": 6,
+              "binary": "110",
+              "value": 0,
+              "dontCare": false,
+              "display": 0,
+              "minterm": null,
+              "maxterm": 6
+            }
+          ]
+        },
+        "forms": {
+          "sop": {
+            "form": "sop",
+            "status": "exact",
+            "cost": {
+              "terms": 2,
+              "literals": 4
+            },
+            "primes": [
+              {
+                "id": "sop:-11",
+                "pattern": "-11",
+                "literalCount": 2,
+                "requiredRows": [
+                  3,
+                  7
+                ],
+                "essential": false
+              },
+              {
+                "id": "sop:01-",
+                "pattern": "01-",
+                "literalCount": 2,
+                "requiredRows": [
+                  2,
+                  3
+                ],
+                "essential": true
+              },
+              {
+                "id": "sop:1-1",
+                "pattern": "1-1",
+                "literalCount": 2,
+                "requiredRows": [
+                  5,
+                  7
+                ],
+                "essential": true
+              }
+            ],
+            "groups": [
+              {
+                "id": "sop:01-",
+                "pattern": "01-",
+                "essential": true,
+                "size": 2,
+                "includedRows": [
+                  2,
+                  3
+                ],
+                "fixed": [
+                  {
+                    "variable": 0,
+                    "value": 0
+                  },
+                  {
+                    "variable": 1,
+                    "value": 1
+                  }
+                ],
+                "eliminated": [
+                  2
+                ],
+                "requiredRows": [
+                  2,
+                  3
+                ],
+                "dontCareRows": [],
+                "term": {
+                  "literals": [
+                    {
+                      "variable": 0,
+                      "negated": true
+                    },
+                    {
+                      "variable": 1,
+                      "negated": false
+                    }
+                  ],
+                  "text": "NOT Select AND A",
+                  "latex": "\\lnot \\text{Select} \\land \\text{A}"
+                },
+                "explanation": "Covers minterms 2, 3. Fixed variables are \"Select\" = 0, \"A\" = 1. Eliminates \"B\" because both values occur within the group. The resulting term is NOT Select AND A.",
+                "cells": [
+                  {
+                    "row": 0,
+                    "column": 3,
+                    "index": 2
+                  },
+                  {
+                    "row": 0,
+                    "column": 2,
+                    "index": 3
+                  }
+                ],
+                "axes": {
+                  "rows": [
+                    0
+                  ],
+                  "columns": [
+                    2,
+                    3
+                  ],
+                  "wrapsRows": false,
+                  "wrapsColumns": false
+                }
+              },
+              {
+                "id": "sop:1-1",
+                "pattern": "1-1",
+                "essential": true,
+                "size": 2,
+                "includedRows": [
+                  5,
+                  7
+                ],
+                "fixed": [
+                  {
+                    "variable": 0,
+                    "value": 1
+                  },
+                  {
+                    "variable": 2,
+                    "value": 1
+                  }
+                ],
+                "eliminated": [
+                  1
+                ],
+                "requiredRows": [
+                  5,
+                  7
+                ],
+                "dontCareRows": [],
+                "term": {
+                  "literals": [
+                    {
+                      "variable": 0,
+                      "negated": false
+                    },
+                    {
+                      "variable": 2,
+                      "negated": false
+                    }
+                  ],
+                  "text": "Select AND B",
+                  "latex": "\\text{Select} \\land \\text{B}"
+                },
+                "explanation": "Covers minterms 5, 7. Fixed variables are \"Select\" = 1, \"B\" = 1. Eliminates \"A\" because both values occur within the group. The resulting term is Select AND B.",
+                "cells": [
+                  {
+                    "row": 1,
+                    "column": 1,
+                    "index": 5
+                  },
+                  {
+                    "row": 1,
+                    "column": 2,
+                    "index": 7
+                  }
+                ],
+                "axes": {
+                  "rows": [
+                    1
+                  ],
+                  "columns": [
+                    1,
+                    2
+                  ],
+                  "wrapsRows": false,
+                  "wrapsColumns": false
+                }
+              }
+            ],
+            "alternatives": [],
+            "equation": {
+              "text": "NOT Select AND A OR Select AND B",
+              "latex": "\\lnot \\text{Select} \\land \\text{A} \\lor \\text{Select} \\land \\text{B}"
+            },
+            "verification": {
+              "equivalent": true,
+              "minimality": "proven"
+            }
+          }
+        }
+      }
+    ],
+    "metrics": {
+      "work": 67,
+      "peakIntermediate": 7,
+      "primeCandidates": 3,
+      "coverNodes": 1
+    }
+  }
+}

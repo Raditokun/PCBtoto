@@ -1,0 +1,1204 @@
+{
+  "version": 1,
+  "project": "Physical D flip-flop with clear and preset",
+  "classification": "sequential",
+  "coverage": {
+    "parts": [
+      "U"
+    ],
+    "scope": "output-cones"
+  },
+  "inputs": [
+    {
+      "pin": "U.1clk",
+      "label": "Clock",
+      "net": "N4"
+    },
+    {
+      "pin": "U.1d",
+      "label": "Data",
+      "net": "N3"
+    },
+    {
+      "pin": "U.1clr",
+      "label": "Clear",
+      "net": "N2"
+    },
+    {
+      "pin": "U.1pre",
+      "label": "Preset",
+      "net": "N5"
+    }
+  ],
+  "outputs": [
+    {
+      "pin": "U.1q",
+      "label": "Q",
+      "net": "N6"
+    },
+    {
+      "pin": "U.1nq",
+      "label": "Q bar",
+      "net": "N7"
+    }
+  ],
+  "state": [
+    {
+      "id": "U:1",
+      "part": "U",
+      "type": "74hc74",
+      "behavior": "dff",
+      "outputs": [
+        "U.1q",
+        "U.1nq"
+      ],
+      "observableBits": [
+        "U.1q"
+      ],
+      "controls": [
+        {
+          "pin": "U.1clk",
+          "net": "N4",
+          "role": "clock",
+          "edge": "rising"
+        },
+        {
+          "pin": "U.1clr",
+          "net": "N2",
+          "role": "clear",
+          "active": 0
+        },
+        {
+          "pin": "U.1pre",
+          "net": "N5",
+          "role": "preset",
+          "active": 0
+        }
+      ]
+    }
+  ],
+  "clockDomains": [
+    {
+      "net": "N4",
+      "clocks": [
+        {
+          "pin": "U.1clk",
+          "edge": "rising"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Stage 1 evaluates settled, ideal logic levels using the project’s modeled connectivity.",
+    "Physical logic models use checked DC supplies. Signals assume compatible drive levels without loading or timing effects.",
+    "Results describe the simulated circuit under these assumptions. Reachability and hardware behavior require additional analysis."
+  ],
+  "diagnostics": [],
+  "status": "classified",
+  "sequential": {
+    "version": 1,
+    "status": "verified",
+    "stateVariables": [
+      {
+        "pin": "U.1q",
+        "label": "U.1q",
+        "part": "U",
+        "group": "U:1",
+        "storage": "ff1",
+        "complement": "U.1nq",
+        "behavior": "dff",
+        "data": [
+          "U.1d"
+        ],
+        "position": 0
+      }
+    ],
+    "clock": {
+      "net": "N4",
+      "edge": "rising",
+      "source": "U.1clk",
+      "pins": [
+        "U.1clk"
+      ],
+      "before": 0,
+      "after": 1
+    },
+    "controls": [
+      {
+        "pin": "U.1clr",
+        "role": "clear",
+        "active": 0,
+        "bit": 0,
+        "net": "N2",
+        "level": 1,
+        "source": "external"
+      },
+      {
+        "pin": "U.1pre",
+        "role": "preset",
+        "active": 0,
+        "bit": 0,
+        "net": "N5",
+        "level": 1,
+        "source": "external"
+      }
+    ],
+    "inputs": [
+      {
+        "pin": "U.1d",
+        "label": "Data",
+        "net": "N3"
+      }
+    ],
+    "outputs": [
+      {
+        "pin": "U.1q",
+        "label": "Q",
+        "net": "N6"
+      },
+      {
+        "pin": "U.1nq",
+        "label": "Q bar",
+        "net": "N7"
+      }
+    ],
+    "rows": [
+      {
+        "index": 0,
+        "presentId": "0",
+        "present": [
+          0
+        ],
+        "inputId": "0",
+        "inputs": [
+          0
+        ],
+        "nextId": "0",
+        "next": [
+          0
+        ],
+        "outputsBefore": [
+          0,
+          1
+        ],
+        "outputsAfter": [
+          0,
+          1
+        ],
+        "valid": true,
+        "excitation": [
+          {
+            "actual": [
+              0
+            ],
+            "required": [
+              0
+            ],
+            "compatible": true
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "presentId": "0",
+        "present": [
+          0
+        ],
+        "inputId": "1",
+        "inputs": [
+          1
+        ],
+        "nextId": "1",
+        "next": [
+          1
+        ],
+        "outputsBefore": [
+          0,
+          1
+        ],
+        "outputsAfter": [
+          1,
+          0
+        ],
+        "valid": true,
+        "excitation": [
+          {
+            "actual": [
+              1
+            ],
+            "required": [
+              1
+            ],
+            "compatible": true
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "presentId": "1",
+        "present": [
+          1
+        ],
+        "inputId": "0",
+        "inputs": [
+          0
+        ],
+        "nextId": "0",
+        "next": [
+          0
+        ],
+        "outputsBefore": [
+          1,
+          0
+        ],
+        "outputsAfter": [
+          0,
+          1
+        ],
+        "valid": true,
+        "excitation": [
+          {
+            "actual": [
+              0
+            ],
+            "required": [
+              0
+            ],
+            "compatible": true
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "presentId": "1",
+        "present": [
+          1
+        ],
+        "inputId": "1",
+        "inputs": [
+          1
+        ],
+        "nextId": "1",
+        "next": [
+          1
+        ],
+        "outputsBefore": [
+          1,
+          0
+        ],
+        "outputsAfter": [
+          1,
+          0
+        ],
+        "valid": true,
+        "excitation": [
+          {
+            "actual": [
+              1
+            ],
+            "required": [
+              1
+            ],
+            "compatible": true
+          }
+        ]
+      }
+    ],
+    "graph": {
+      "status": "verified",
+      "nodes": [
+        {
+          "id": "0",
+          "bits": [
+            0
+          ],
+          "outputsBefore": [
+            0,
+            1
+          ],
+          "initial": true,
+          "reachability": "reachable",
+          "terminal": false
+        },
+        {
+          "id": "1",
+          "bits": [
+            1
+          ],
+          "outputsBefore": [
+            1,
+            0
+          ],
+          "initial": false,
+          "reachability": "reachable",
+          "terminal": false
+        }
+      ],
+      "edges": [
+        {
+          "from": "0",
+          "to": "0",
+          "event": "rising",
+          "input": "0",
+          "permitted": true,
+          "outputsBefore": [
+            0,
+            1
+          ],
+          "outputsAfter": [
+            0,
+            1
+          ],
+          "rows": [
+            0
+          ]
+        },
+        {
+          "from": "0",
+          "to": "1",
+          "event": "rising",
+          "input": "1",
+          "permitted": true,
+          "outputsBefore": [
+            0,
+            1
+          ],
+          "outputsAfter": [
+            1,
+            0
+          ],
+          "rows": [
+            1
+          ]
+        },
+        {
+          "from": "1",
+          "to": "0",
+          "event": "rising",
+          "input": "0",
+          "permitted": true,
+          "outputsBefore": [
+            1,
+            0
+          ],
+          "outputsAfter": [
+            0,
+            1
+          ],
+          "rows": [
+            2
+          ]
+        },
+        {
+          "from": "1",
+          "to": "1",
+          "event": "rising",
+          "input": "1",
+          "permitted": true,
+          "outputsBefore": [
+            1,
+            0
+          ],
+          "outputsAfter": [
+            1,
+            0
+          ],
+          "rows": [
+            3
+          ]
+        }
+      ],
+      "unresolvedRows": [],
+      "outputBehavior": "moore",
+      "selfLoops": [
+        0,
+        3
+      ],
+      "cycles": [
+        [
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "reachability": {
+      "status": "known",
+      "initial": {
+        "state": "0",
+        "source": "reset",
+        "drives": [
+          {
+            "net": "N2",
+            "level": 0,
+            "pins": [
+              "U.1clr"
+            ]
+          }
+        ]
+      },
+      "reachable": [
+        "0",
+        "1"
+      ],
+      "unreachable": []
+    },
+    "asynchronous": {
+      "status": "verified",
+      "scope": "storage-before-release",
+      "events": [
+        {
+          "id": "async-1",
+          "drives": [
+            {
+              "net": "N2",
+              "level": 0,
+              "pins": [
+                "U.1clr"
+              ]
+            }
+          ],
+          "rows": [
+            {
+              "presentId": "0",
+              "next": [
+                0
+              ],
+              "nextId": "0",
+              "levels": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "valid": true
+            },
+            {
+              "presentId": "1",
+              "next": [
+                0
+              ],
+              "nextId": "0",
+              "levels": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "valid": true
+            }
+          ]
+        },
+        {
+          "id": "async-2",
+          "drives": [
+            {
+              "net": "N5",
+              "level": 0,
+              "pins": [
+                "U.1pre"
+              ]
+            }
+          ],
+          "rows": [
+            {
+              "presentId": "0",
+              "next": [
+                1
+              ],
+              "nextId": "1",
+              "levels": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "valid": true
+            },
+            {
+              "presentId": "1",
+              "next": [
+                1
+              ],
+              "nextId": "1",
+              "levels": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "valid": true
+            }
+          ]
+        },
+        {
+          "id": "async-3",
+          "drives": [
+            {
+              "net": "N2",
+              "level": 0,
+              "pins": [
+                "U.1clr"
+              ]
+            },
+            {
+              "net": "N5",
+              "level": 0,
+              "pins": [
+                "U.1pre"
+              ]
+            }
+          ],
+          "rows": [
+            {
+              "presentId": "0",
+              "next": [
+                "X"
+              ],
+              "nextId": null,
+              "levels": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "valid": false,
+              "diagnostic": "simultaneous-clear-and-preset"
+            },
+            {
+              "presentId": "1",
+              "next": [
+                "X"
+              ],
+              "nextId": null,
+              "levels": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "valid": false,
+              "diagnostic": "simultaneous-clear-and-preset"
+            }
+          ]
+        }
+      ]
+    },
+    "equations": {
+      "variables": [
+        {
+          "pin": "U.1q",
+          "label": "U.1q"
+        },
+        {
+          "pin": "U.1d",
+          "label": "Data",
+          "net": "N3"
+        }
+      ],
+      "functions": [
+        {
+          "pin": "next:U.1q",
+          "label": "Next U.1q",
+          "kind": "next-state",
+          "bit": 0,
+          "slot": 0,
+          "verified": true,
+          "canonical": {
+            "minterms": [
+              1,
+              3
+            ],
+            "maxterms": [
+              0,
+              2
+            ],
+            "sop": "(NOT U.1q AND Data) OR (U.1q AND Data)",
+            "pos": "(U.1q OR Data) AND (NOT U.1q OR Data)"
+          },
+          "notation": {
+            "dontCares": []
+          }
+        },
+        {
+          "pin": "excitation:U.1d",
+          "label": "Required U.1d",
+          "kind": "required-excitation",
+          "bit": 0,
+          "slot": 0,
+          "verified": true,
+          "canonical": {
+            "minterms": [
+              1,
+              3
+            ],
+            "maxterms": [
+              0,
+              2
+            ],
+            "sop": "(NOT U.1q AND Data) OR (U.1q AND Data)",
+            "pos": "(U.1q OR Data) AND (NOT U.1q OR Data)"
+          },
+          "notation": {
+            "dontCares": []
+          }
+        }
+      ],
+      "actualExcitation": [
+        {
+          "pin": "U.1d",
+          "canonical": {
+            "minterms": [
+              1,
+              3
+            ],
+            "maxterms": [
+              0,
+              2
+            ],
+            "sop": "(NOT U.1q AND Data) OR (U.1q AND Data)",
+            "pos": "(U.1q OR Data) AND (NOT U.1q OR Data)"
+          }
+        }
+      ],
+      "minimization": {
+        "version": 1,
+        "status": "exact",
+        "variables": [
+          {
+            "id": "U.1q",
+            "label": "U.1q"
+          },
+          {
+            "id": "U.1d",
+            "label": "Data"
+          }
+        ],
+        "outputs": [
+          {
+            "pin": "next:U.1q",
+            "label": "Next U.1q",
+            "status": "exact",
+            "map": {
+              "rowVariables": [
+                "U.1q"
+              ],
+              "columnVariables": [
+                "U.1d"
+              ],
+              "rowCodes": [
+                "0",
+                "1"
+              ],
+              "columnCodes": [
+                "0",
+                "1"
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "index": 0,
+                  "binary": "00",
+                  "value": 0,
+                  "dontCare": false,
+                  "display": 0,
+                  "minterm": null,
+                  "maxterm": 0
+                },
+                {
+                  "row": 0,
+                  "column": 1,
+                  "index": 1,
+                  "binary": "01",
+                  "value": 1,
+                  "dontCare": false,
+                  "display": 1,
+                  "minterm": 1,
+                  "maxterm": null
+                },
+                {
+                  "row": 1,
+                  "column": 0,
+                  "index": 2,
+                  "binary": "10",
+                  "value": 0,
+                  "dontCare": false,
+                  "display": 0,
+                  "minterm": null,
+                  "maxterm": 2
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "index": 3,
+                  "binary": "11",
+                  "value": 1,
+                  "dontCare": false,
+                  "display": 1,
+                  "minterm": 3,
+                  "maxterm": null
+                }
+              ]
+            },
+            "forms": {
+              "sop": {
+                "form": "sop",
+                "status": "exact",
+                "cost": {
+                  "terms": 1,
+                  "literals": 1
+                },
+                "primes": [
+                  {
+                    "id": "sop:-1",
+                    "pattern": "-1",
+                    "literalCount": 1,
+                    "requiredRows": [
+                      1,
+                      3
+                    ],
+                    "essential": true
+                  }
+                ],
+                "groups": [
+                  {
+                    "id": "sop:-1",
+                    "pattern": "-1",
+                    "essential": true,
+                    "size": 2,
+                    "includedRows": [
+                      1,
+                      3
+                    ],
+                    "fixed": [
+                      {
+                        "variable": 1,
+                        "value": 1
+                      }
+                    ],
+                    "eliminated": [
+                      0
+                    ],
+                    "requiredRows": [
+                      1,
+                      3
+                    ],
+                    "dontCareRows": [],
+                    "term": {
+                      "literals": [
+                        {
+                          "variable": 1,
+                          "negated": false
+                        }
+                      ],
+                      "text": "Data",
+                      "latex": "\\text{Data}"
+                    },
+                    "explanation": "Covers minterms 1, 3. Fixed variables are \"Data\" = 1. Eliminates \"U.1q\" because both values occur within the group. The resulting term is Data.",
+                    "cells": [
+                      {
+                        "row": 0,
+                        "column": 1,
+                        "index": 1
+                      },
+                      {
+                        "row": 1,
+                        "column": 1,
+                        "index": 3
+                      }
+                    ],
+                    "axes": {
+                      "rows": [
+                        0,
+                        1
+                      ],
+                      "columns": [
+                        1
+                      ],
+                      "wrapsRows": false,
+                      "wrapsColumns": false
+                    }
+                  }
+                ],
+                "alternatives": [],
+                "equation": {
+                  "text": "Data",
+                  "latex": "\\text{Data}"
+                },
+                "verification": {
+                  "equivalent": true,
+                  "minimality": "proven"
+                }
+              },
+              "pos": {
+                "form": "pos",
+                "status": "exact",
+                "cost": {
+                  "terms": 1,
+                  "literals": 1
+                },
+                "primes": [
+                  {
+                    "id": "pos:-0",
+                    "pattern": "-0",
+                    "literalCount": 1,
+                    "requiredRows": [
+                      0,
+                      2
+                    ],
+                    "essential": true
+                  }
+                ],
+                "groups": [
+                  {
+                    "id": "pos:-0",
+                    "pattern": "-0",
+                    "essential": true,
+                    "size": 2,
+                    "includedRows": [
+                      0,
+                      2
+                    ],
+                    "fixed": [
+                      {
+                        "variable": 1,
+                        "value": 0
+                      }
+                    ],
+                    "eliminated": [
+                      0
+                    ],
+                    "requiredRows": [
+                      0,
+                      2
+                    ],
+                    "dontCareRows": [],
+                    "term": {
+                      "literals": [
+                        {
+                          "variable": 1,
+                          "negated": false
+                        }
+                      ],
+                      "text": "Data",
+                      "latex": "\\text{Data}"
+                    },
+                    "explanation": "Covers maxterms 0, 2. Fixed variables are \"Data\" = 0. Eliminates \"U.1q\" because both values occur within the group. The resulting term is Data.",
+                    "cells": [
+                      {
+                        "row": 0,
+                        "column": 0,
+                        "index": 0
+                      },
+                      {
+                        "row": 1,
+                        "column": 0,
+                        "index": 2
+                      }
+                    ],
+                    "axes": {
+                      "rows": [
+                        0,
+                        1
+                      ],
+                      "columns": [
+                        0
+                      ],
+                      "wrapsRows": false,
+                      "wrapsColumns": false
+                    }
+                  }
+                ],
+                "alternatives": [],
+                "equation": {
+                  "text": "Data",
+                  "latex": "\\text{Data}"
+                },
+                "verification": {
+                  "equivalent": true,
+                  "minimality": "proven"
+                }
+              }
+            }
+          },
+          {
+            "pin": "excitation:U.1d",
+            "label": "Required U.1d",
+            "status": "exact",
+            "map": {
+              "rowVariables": [
+                "U.1q"
+              ],
+              "columnVariables": [
+                "U.1d"
+              ],
+              "rowCodes": [
+                "0",
+                "1"
+              ],
+              "columnCodes": [
+                "0",
+                "1"
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "index": 0,
+                  "binary": "00",
+                  "value": 0,
+                  "dontCare": false,
+                  "display": 0,
+                  "minterm": null,
+                  "maxterm": 0
+                },
+                {
+                  "row": 0,
+                  "column": 1,
+                  "index": 1,
+                  "binary": "01",
+                  "value": 1,
+                  "dontCare": false,
+                  "display": 1,
+                  "minterm": 1,
+                  "maxterm": null
+                },
+                {
+                  "row": 1,
+                  "column": 0,
+                  "index": 2,
+                  "binary": "10",
+                  "value": 0,
+                  "dontCare": false,
+                  "display": 0,
+                  "minterm": null,
+                  "maxterm": 2
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "index": 3,
+                  "binary": "11",
+                  "value": 1,
+                  "dontCare": false,
+                  "display": 1,
+                  "minterm": 3,
+                  "maxterm": null
+                }
+              ]
+            },
+            "forms": {
+              "sop": {
+                "form": "sop",
+                "status": "exact",
+                "cost": {
+                  "terms": 1,
+                  "literals": 1
+                },
+                "primes": [
+                  {
+                    "id": "sop:-1",
+                    "pattern": "-1",
+                    "literalCount": 1,
+                    "requiredRows": [
+                      1,
+                      3
+                    ],
+                    "essential": true
+                  }
+                ],
+                "groups": [
+                  {
+                    "id": "sop:-1",
+                    "pattern": "-1",
+                    "essential": true,
+                    "size": 2,
+                    "includedRows": [
+                      1,
+                      3
+                    ],
+                    "fixed": [
+                      {
+                        "variable": 1,
+                        "value": 1
+                      }
+                    ],
+                    "eliminated": [
+                      0
+                    ],
+                    "requiredRows": [
+                      1,
+                      3
+                    ],
+                    "dontCareRows": [],
+                    "term": {
+                      "literals": [
+                        {
+                          "variable": 1,
+                          "negated": false
+                        }
+                      ],
+                      "text": "Data",
+                      "latex": "\\text{Data}"
+                    },
+                    "explanation": "Covers minterms 1, 3. Fixed variables are \"Data\" = 1. Eliminates \"U.1q\" because both values occur within the group. The resulting term is Data.",
+                    "cells": [
+                      {
+                        "row": 0,
+                        "column": 1,
+                        "index": 1
+                      },
+                      {
+                        "row": 1,
+                        "column": 1,
+                        "index": 3
+                      }
+                    ],
+                    "axes": {
+                      "rows": [
+                        0,
+                        1
+                      ],
+                      "columns": [
+                        1
+                      ],
+                      "wrapsRows": false,
+                      "wrapsColumns": false
+                    }
+                  }
+                ],
+                "alternatives": [],
+                "equation": {
+                  "text": "Data",
+                  "latex": "\\text{Data}"
+                },
+                "verification": {
+                  "equivalent": true,
+                  "minimality": "proven"
+                }
+              },
+              "pos": {
+                "form": "pos",
+                "status": "exact",
+                "cost": {
+                  "terms": 1,
+                  "literals": 1
+                },
+                "primes": [
+                  {
+                    "id": "pos:-0",
+                    "pattern": "-0",
+                    "literalCount": 1,
+                    "requiredRows": [
+                      0,
+                      2
+                    ],
+                    "essential": true
+                  }
+                ],
+                "groups": [
+                  {
+                    "id": "pos:-0",
+                    "pattern": "-0",
+                    "essential": true,
+                    "size": 2,
+                    "includedRows": [
+                      0,
+                      2
+                    ],
+                    "fixed": [
+                      {
+                        "variable": 1,
+                        "value": 0
+                      }
+                    ],
+                    "eliminated": [
+                      0
+                    ],
+                    "requiredRows": [
+                      0,
+                      2
+                    ],
+                    "dontCareRows": [],
+                    "term": {
+                      "literals": [
+                        {
+                          "variable": 1,
+                          "negated": false
+                        }
+                      ],
+                      "text": "Data",
+                      "latex": "\\text{Data}"
+                    },
+                    "explanation": "Covers maxterms 0, 2. Fixed variables are \"Data\" = 0. Eliminates \"U.1q\" because both values occur within the group. The resulting term is Data.",
+                    "cells": [
+                      {
+                        "row": 0,
+                        "column": 0,
+                        "index": 0
+                      },
+                      {
+                        "row": 1,
+                        "column": 0,
+                        "index": 2
+                      }
+                    ],
+                    "axes": {
+                      "rows": [
+                        0,
+                        1
+                      ],
+                      "columns": [
+                        0
+                      ],
+                      "wrapsRows": false,
+                      "wrapsColumns": false
+                    }
+                  }
+                ],
+                "alternatives": [],
+                "equation": {
+                  "text": "Data",
+                  "latex": "\\text{Data}"
+                },
+                "verification": {
+                  "equivalent": true,
+                  "minimality": "proven"
+                }
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "work": 82,
+          "peakIntermediate": 3,
+          "primeCandidates": 4,
+          "coverNodes": 4
+        }
+      },
+      "combinedVerification": {
+        "status": "verified",
+        "nextEvaluations": 8,
+        "excitationEvaluations": 8
+      }
+    },
+    "assumptions": [
+      "Every row starts with the shown encoded state and settled binary controls.",
+      "All storage samples the same pre-edge snapshot. External inputs hold their levels across the edge.",
+      "Physical clear and preset are inactive during clocked rows. Asynchronous events describe storage before release.",
+      "Moore and Mealy classification uses the observed pre-edge outputs. Reachability uses the explicit initialization and permitted normal clock edges."
+    ],
+    "verification": {
+      "encoding": true,
+      "transitions": true,
+      "graph": true,
+      "excitation": "checked"
+    },
+    "metrics": {
+      "states": 2,
+      "rows": 4,
+      "verifiedTransitions": 4,
+      "work": 123
+    }
+  }
+}

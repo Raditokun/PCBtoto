@@ -41,7 +41,7 @@ This feature has its own roadmap. The Build Assistant, desktop packaging, Beta, 
 | Stage | Status | Scope |
 | --- | --- | --- |
 | 1 | Complete | Circuit classification, bounded combinational truth tables and verified structural and canonical equations. [Core and CLI](logic-analyzer-stage1.md) |
-| 2 | Planned | Gray-code Karnaugh maps, deterministic grouping, and independently verified SOP/POS minimization. |
-| 3 | Planned | State transition and excitation tables, reachability, and state diagrams for supported sequential models. |
-| 4 | Planned | Interactive analyzer, signal and state selection, and timing diagram integration. |
+| 2 | Complete | Gray-code Karnaugh maps, deterministic grouping, and independently verified SOP/POS minimization. [Stage 2](logic-analyzer-stage2.md) |
+| 3 | Complete | State transition and excitation tables, reachability, and diagram data for supported single-clock D and JK circuits. [Stage 3](logic-analyzer-stage3.md) |
+| 4 | Next analyzer stage | Interactive analyzer, signal and state selection, state diagrams, and timing diagram integration. |
 | 5 | Planned | Editable Excel and Word exports with compatibility and end-to-end performance verification. |

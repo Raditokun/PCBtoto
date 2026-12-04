@@ -4,6 +4,8 @@ For current progress use [Current state](CURRENT_STATE.md). Dates below correspo
 
 ## 2026-12-04
 
+- **Digital Logic Analyzer Stage 3** added opt-in state tables, diagram data, reachability, and verified excitation and next-state equations for single-clock D and JK circuits. [Sequential analysis](logic-analyzer-stage3.md)
+- **Digital Logic Analyzer Stage 2** added opt-in Karnaugh maps, exact bounded SOP/POS covers, and grouping explanations in text and LaTeX. Both forms matched an independent reference for every three- and four-variable function. [Stage 2 design and evidence](logic-analyzer-stage2.md)
 - **Digital Logic Analyzer Stage 1** added output-cone classification, bounded truth tables and verified equations, clock and stateful-model metadata, a CLI command, and a one-shot browser worker. [Stage 1 design and usage](logic-analyzer-stage1.md)
 
 ## 2026-12-02

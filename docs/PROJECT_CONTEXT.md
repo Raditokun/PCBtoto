@@ -8,7 +8,8 @@ The main users are electronics learners, educators, hobbyists, and prototypers. 
 
 - Edit the same circuit as a schematic, on a breadboard, or in CDL. Use named nets, pin numbers, probes, ports, stimuli, and assertions.
 - Simulate transient, DC, and AC behavior using the shared catalog. Inspect measurements, digital timing, and electrical rule checks.
-- Use the Digital Logic Analyzer core or CLI to classify a circuit and derive truth tables and Boolean equations for supported combinational outputs. [Stage 1](logic-analyzer-stage1.md)
+- Use the Digital Logic Analyzer core or CLI to classify a circuit, derive truth tables and Boolean equations, and optionally produce verified Karnaugh maps and minimum SOP/POS for supported combinational outputs. [Stage 1](logic-analyzer-stage1.md) · [Stage 2](logic-analyzer-stage2.md)
+- Use sequential analysis for supported one-clock D and JK circuits to derive state tables, reachability, diagram data, and excitation equations. [Stage 3](logic-analyzer-stage3.md)
 - Lay out breadboards, perfboards, or stripboards manually. Auto Clean improves existing layouts. Generate Breadboard builds a verified editable breadboard from a supported schematic or CDL draft and preserves its access mappings in Project JSON.
 - Derive and validate structured solderless assembly plans through the core API. The guided editor workflow follows in V4.5.1. [Build Assistant](build-assistant-v450.md)
 - Route and check two-layer PCBs, exchange supported KiCad boards or Tinkercad EAGLE XML exports, and export fabrication and simulation data.

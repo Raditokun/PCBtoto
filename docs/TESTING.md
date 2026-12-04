@@ -61,6 +61,26 @@ node tools/cli.mjs logic examples/logic-full-adder.cdl
 
 The tests compare tables with arithmetic, parity, decoded combinations, direct DC simulation of a powered NAND, and independent evaluation of emitted SOP and POS. They cover `X` and `Z` with separate don't-care masks, subsystem boundaries, diagnostics, state/clock classification, budget overruns, and cooperative cancellation. The benchmark reports runtime, sampled process and heap memory, and serialized report size. Run it separately from timed regressions. [Analyzer scope and evidence](logic-analyzer-stage1.md)
 
+## Digital Logic Analyzer Stage 2
+
+```sh
+node --test test/boolean-minimization.test.mjs
+node benchmarks/logic-analyzer/check-covers.mjs --all-four
+node --expose-gc benchmarks/logic-analyzer/run-stage2.mjs
+```
+
+The default test suite includes exhaustive three-variable functions, seeded four-variable functions, targeted map geometry, masks, and CLI verification. The offline command verifies all 65,536 four-variable functions against an independent cube-enumeration and dynamic-programming reference for SOP and POS. The benchmark times Stage 1 alone, minimization of a prepared report, and both stages together. Run timed measurements separately from the regression suite. [Stage 2 evidence](logic-analyzer-stage2.md#correctness-and-performance)
+
+## Digital Logic Analyzer Stage 3
+
+```sh
+node --test test/sequential-analysis.test.mjs
+node --expose-gc benchmarks/logic-analyzer/run-stage3.mjs
+node tools/cli.mjs logic examples/logic-synchronous-counter.cdl --sequential true --initial-state 00
+```
+
+The tests check atomic updates, independent characteristic equations, state graph consistency, initialization, reachability, invalid controls, combinational compatibility, and representative simulator transitions. Stage 3 measures classification, table and graph analysis, minimization of the same derived truth table, and the complete request. Run timed measurements separately from the regressions. [Stage 3 evidence](logic-analyzer-stage3.md#verification-and-performance)
+
 ## V4.4 browser regression
 
 Use a dedicated loopback port for the test library. In PowerShell, start the server in one terminal, then run the replay with the installed gstack browse executable in another.
@@ -105,7 +125,7 @@ V4.4 reran the generation and mapping suites against the working code and replay
 
 The TO-220 increment reran V4.0 and V4.3 against the same fixtures. The V4.0 validation decisions, diagnostics, and geometry matched all 32 rows. All 78 V4.3 cases matched the stored search results, diagnostics, and geometry across all five modes. Generate Only also matched the V4.2 baseline.
 
-Run the full test suite separately from performance replays. During a concurrent run the timed Full cleanup regression hit its search limit before it could exercise the expected logical validation rejection. The standalone test suite passed.
+Run the full test suite separately from performance replays. The label-masked-open regression uses a larger test-only deadline to reach the same logical validation assertions under parallel test load. Product defaults and the pinned performance replay settings keep their recorded budgets.
 
 | Benchmark | Latest recorded reference | Raw data |
 | --- | --- | --- |

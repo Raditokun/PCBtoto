@@ -1,0 +1,20 @@
+circuit "Seven-segment decoder"
+board off
+part V voltage voltage=5
+part U 7448
+wire V.pos U.vcc
+wire V.neg U.gnd
+wire V.pos U.lt
+wire V.pos U.rbi
+wire V.pos U.bi
+port input "D" U.d
+port input "C" U.c
+port input "B" U.b
+port input "A" U.a
+port output "a" U.sa
+port output "b" U.sb
+port output "c" U.sc
+port output "d" U.sd
+port output "e" U.se
+port output "f" U.sf
+port output "g" U.sg

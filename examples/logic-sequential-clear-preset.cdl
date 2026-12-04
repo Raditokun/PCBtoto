@@ -1,0 +1,12 @@
+circuit "Physical D flip-flop with clear and preset"
+board off
+part V voltage voltage=5
+part U 74hc74
+wire V.pos U.vcc
+wire V.neg U.gnd
+port input "Clock" U.1clk
+port input "Data" U.1d
+port input "Clear" U.1clr
+port input "Preset" U.1pre
+port output "Q" U.1q
+port output "Q bar" U.1nq

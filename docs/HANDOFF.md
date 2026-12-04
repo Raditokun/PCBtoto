@@ -1,6 +1,6 @@
 # Development handoff
 
-**Checkpoint 2026-12-04.** Digital Logic Analyzer Stage 1 is complete. All 223 tests passed with standard and serial scheduling. The next analyzer stage is independently verified Karnaugh maps, grouping, and minimization. V4.5.0 also remains complete, with V4.5.1 as the first guided editor stage. [Current state](CURRENT_STATE.md) · [Logic Analyzer](logic-analyzer-stage1.md) · [Build Assistant](build-assistant-v450.md)
+**Checkpoint 2026-12-04.** Digital Logic Analyzer Stage 3 is complete. All 247 tests passed, including simulator comparisons for the synchronous counter and physical D/JK cases. Stage 4 is next on the analyzer roadmap. V4.5.0 is complete, with V4.5.1 as the first guided editor stage. [Current state](CURRENT_STATE.md) · [Logic Analyzer](logic-analyzer-stage3.md) · [Build Assistant](build-assistant-v450.md)
 
 The Beta baseline passed all 203 tests, the pinned compatibility replays, and 30 Chromium editor workflows. Five physical builds and three human workflow sessions are pending. Retain the frozen NPN result and the GEN-03 regression when evaluating new evidence. Desktop release verification remains open, including checking the Breadboard Labels toggle in installed WebView2. V5 follows V4.5 and desktop release verification. [Beta report](BETA_TEST_REPORT.md) · [Windows desktop](DESKTOP_WINDOWS.md) · [Roadmap](ROADMAP.md)
 
@@ -11,7 +11,7 @@ The Beta baseline passed all 203 tests, the pinned compatibility replays, and 30
 3. Use the [Beta test plan](BETA_TEST_PLAN.md) and [Testing](TESTING.md#beta-reproduction) to reproduce the matrix, editor workflows, and portability checks.
 4. Assemble and measure the five circuits in the [manual guide](BETA_MANUAL_TESTING.md). Retain output readings, part orientation, access locations, and problems with reproduction steps.
 5. Ask three people to complete the [volunteer workflow](BETA_MANUAL_TESTING.md#volunteer-workflow). Have one start from the documentation without coaching. Collect the [feedback template](BETA_FEEDBACK_TEMPLATE.md) and record any supported-workflow defects.
-6. For Logic Analyzer Stage 2, consume the evaluated rows and per-output don't-care masks from the [Stage 1 report](logic-analyzer-stage1.md#api-and-verification). Keep `X` and `Z` distinct from user-declared don't-cares and use the same input order for Gray-code maps and verification.
+6. For Logic Analyzer Stage 4, consume the existing version 1 worker results. Use the state graph's edge-to-row references for selection, preserve the before/after output distinction, and use the simulation worker for timing. [Stage 3 report](logic-analyzer-stage3.md#reading-the-report) · [Analyzer roadmap](ROADMAP.md#digital-logic-analyzer)
 
 ## Transfer the checkpoint
 

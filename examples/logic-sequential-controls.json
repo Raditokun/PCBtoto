@@ -1,0 +1,10 @@
+{
+  "sequential": {
+    "initialState": "reset",
+    "controls": {
+      "Clear": 1,
+      "Preset": 1
+    },
+    "asyncControls": true
+  }
+}
